@@ -14,7 +14,7 @@
 - 09 · API Clients & Contracts: en curso ([spec](specs/clients-contracts/README.es.md))
 - 10 · Practical Projects: en curso ([spec](specs/practical-projects/README.es.md))
 - 11 · HTTP & API Reference: en curso ([spec](specs/http-api-reference/README.es.md))
-- 12 · Quizzes & Challenges: planificada
+- 12 · Quizzes & Challenges: en curso ([spec](specs/quizzes-challenges/README.es.md))
 - 13 · Technical Interviews: planificada
 - 14 · Mock Interviews: planificada
 - 15 · Learning Hub Foundation: planificada

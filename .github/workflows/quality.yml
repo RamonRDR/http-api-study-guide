@@ -67,3 +67,7 @@ jobs:
         run: python -m scripts.reference
       - name: M09 reference examples against the Practice API
         run: python -m scripts.m09_smoke
+      - name: M10 assessment pages match the records
+        run: python -m scripts.assessments
+      - name: M10 quiz checks and challenge solutions against the Practice API
+        run: python -m scripts.m10_smoke

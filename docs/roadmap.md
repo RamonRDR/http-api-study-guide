@@ -14,7 +14,7 @@
 - 09 · API Clients & Contracts: in progress ([spec](specs/clients-contracts/README.md))
 - 10 · Practical Projects: in progress ([spec](specs/practical-projects/README.md))
 - 11 · HTTP & API Reference: in progress ([spec](specs/http-api-reference/README.md))
-- 12 · Quizzes & Challenges: planned
+- 12 · Quizzes & Challenges: in progress ([spec](specs/quizzes-challenges/README.md))
 - 13 · Technical Interviews: planned
 - 14 · Mock Interviews: planned
 - 15 · Learning Hub Foundation: planned
