@@ -6,7 +6,7 @@
 
 A free, independent and trilingual guide to HTTP and APIs from Ramon Rodriguez Learning Hub: HTTP messages and methods, status codes and errors, JSON, REST and API design, authentication and authorization, caching and reliability, and API contracts with OpenAPI, independent of any framework. Practice uses curl against a local practice API on your own machine, with fictional data.
 
-Status: in development. No release yet; modules M00 to M04 are published, the other modules are planned.
+Status: in development. No release yet; modules M00 to M05 are published, the other modules are planned.
 
 ## Start here: M00 · Getting Started & Web Fundamentals
 
@@ -62,6 +62,18 @@ Status: in development. No release yet; modules M00 to M04 are published, the ot
 7. [Designing Consistent Errors](modules/m04/error-design/README.md)
 8. [Versioning and Evolution](modules/m04/versioning/README.md)
 9. [Idempotency Keys and Safe Retries](modules/m04/idempotency-keys/README.md)
+
+## Later: M05 · Authentication, Authorization & Security
+
+1. [Authentication vs Authorization](modules/m05/authn-vs-authz/README.md)
+2. [Basic Authentication and API Keys](modules/m05/basic-and-api-keys/README.md)
+3. [Bearer Tokens](modules/m05/bearer-tokens/README.md)
+4. [JSON Web Tokens: Structure and Pitfalls](modules/m05/jwt/README.md)
+5. [OAuth 2.0 and OpenID Connect Concepts](modules/m05/oauth-oidc-overview/README.md)
+6. [HTTPS and Certificates](modules/m05/https-tls/README.md)
+7. [Cross-Origin Resource Sharing (CORS)](modules/m05/cors/README.md)
+8. [Common API Security Risks](modules/m05/api-security-risks/README.md)
+9. [Rate Limiting and Abuse Protection](modules/m05/rate-limiting/README.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Specification](docs/specs/project-foundation/specification.md)

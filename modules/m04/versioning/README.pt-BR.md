@@ -24,7 +24,7 @@ change a field's type or meaning           yes
 make an optional request field required    yes
 ```
 
-Estratégias comuns são a versão no caminho (/v2/products), a versão em um cabeçalho ou media type, ou uma evolução cuidadosa sem versões. Anuncie quebras com antecedência; os cabeçalhos Deprecation e Sunset (RFC 9745 e RFC 8594) dizem aos clientes quando um recurso vai parar de funcionar. Esta Practice API cresceu de 0.1.0 a 0.5.0 só com acréscimos e informa sua versão em /health.
+Estratégias comuns são a versão no caminho (/v2/products), a versão em um cabeçalho ou media type, ou uma evolução cuidadosa sem versões. Anuncie quebras com antecedência; os cabeçalhos Deprecation e Sunset (RFC 9745 e RFC 8594) dizem aos clientes quando um recurso vai parar de funcionar. Esta Practice API cresceu de 0.1.0 a 0.6.0 só com acréscimos e informa sua versão em /health.
 
 ## Exemplos
 
@@ -37,7 +37,7 @@ curl -i http://127.0.0.1:8080/products/1
 
 ## Resultados esperados
 
-O health check devolve `{"apiVersion":"0.5.0","status":"ok"}`, e o produto 1 devolve `{"category":"cables","id":1,"name":"USB-C cable 1 m","priceCents":1290,"quantity":120,"sku":"CBL-001"}`: os mesmos campos que todas as lições anteriores mostraram.
+O health check devolve `{"apiVersion":"0.6.0","status":"ok"}`, e o produto 1 devolve `{"category":"cables","id":1,"name":"USB-C cable 1 m","priceCents":1290,"quantity":120,"sku":"CBL-001"}`: os mesmos campos que todas as lições anteriores mostraram.
 
 ## Erros comuns
 

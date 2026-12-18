@@ -6,7 +6,7 @@
 
 Um guia gratuito, independente e trilíngue de HTTP e APIs do Ramon Rodriguez Learning Hub: mensagens e métodos HTTP, status codes e erros, JSON, REST e design de APIs, autenticação e autorização, cache e confiabilidade, e contratos de API com OpenAPI, independente de framework. A prática usa o curl contra uma API de prática local, na sua própria máquina, com dados fictícios.
 
-Status: em desenvolvimento. Ainda sem release; os módulos M00 a M04 estão publicados, os demais módulos estão planejados.
+Status: em desenvolvimento. Ainda sem release; os módulos M00 a M05 estão publicados, os demais módulos estão planejados.
 
 ## Comece aqui: M00 · Primeiros passos e fundamentos da web
 
@@ -62,6 +62,18 @@ Status: em desenvolvimento. Ainda sem release; os módulos M00 a M04 estão publ
 7. [Projetando erros consistentes](../../modules/m04/error-design/README.pt-BR.md)
 8. [Versionamento e evolução](../../modules/m04/versioning/README.pt-BR.md)
 9. [Chaves de idempotência e retries seguros](../../modules/m04/idempotency-keys/README.pt-BR.md)
+
+## Mais tarde: M05 · Autenticação, autorização e segurança
+
+1. [Autenticação versus autorização](../../modules/m05/authn-vs-authz/README.pt-BR.md)
+2. [Autenticação Basic e API keys](../../modules/m05/basic-and-api-keys/README.pt-BR.md)
+3. [Bearer tokens](../../modules/m05/bearer-tokens/README.pt-BR.md)
+4. [JSON Web Tokens: estrutura e armadilhas](../../modules/m05/jwt/README.pt-BR.md)
+5. [Conceitos de OAuth 2.0 e OpenID Connect](../../modules/m05/oauth-oidc-overview/README.pt-BR.md)
+6. [HTTPS e certificados](../../modules/m05/https-tls/README.pt-BR.md)
+7. [Cross-Origin Resource Sharing (CORS)](../../modules/m05/cors/README.pt-BR.md)
+8. [Riscos comuns de segurança em APIs](../../modules/m05/api-security-risks/README.pt-BR.md)
+9. [Rate limiting e proteção contra abuso](../../modules/m05/rate-limiting/README.pt-BR.md)
 
 - [Roadmap](../roadmap.pt-BR.md)
 - [Especificação](../specs/project-foundation/specification.pt-BR.md)

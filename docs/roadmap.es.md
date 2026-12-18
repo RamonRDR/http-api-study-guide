@@ -9,7 +9,7 @@
 - 04 · Status Codes & Errors: en curso ([spec](specs/status-codes-errors/README.es.md))
 - 05 · JSON & Data Formats: en curso ([spec](specs/json-data-formats/README.es.md))
 - 06 · REST & API Design: en curso ([spec](specs/rest-api-design/README.es.md))
-- 07 · Authentication, Authorization & Security: planificada
+- 07 · Authentication, Authorization & Security: en curso ([spec](specs/auth-security/README.es.md))
 - 08 · Caching, Performance & Reliability: planificada
 - 09 · API Clients & Contracts: planificada
 - 10 · Practical Projects: planificada

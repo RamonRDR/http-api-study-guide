@@ -9,6 +9,7 @@ Stop: press Ctrl+C in the same terminal.
 import argparse
 import base64
 import hashlib
+import hmac
 import email.parser
 import email.policy
 import json
@@ -17,11 +18,12 @@ import re
 import socketserver
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-API_VERSION = "0.5.0"
+API_VERSION = "0.6.0"
 HOST = "127.0.0.1"
 MAX_BODY = 1048576  # bytes; larger bodies are refused and the connection closed
 DATA_FILE = Path(__file__).resolve().parent / "data" / "inventory.json"
@@ -58,12 +60,77 @@ ALLOW_ITEM = ("GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS")
 WRITE_TYPES = {"POST": ("application/json",), "PUT": ("application/json",),
                "PATCH": ("application/merge-patch+json", "application/json")}
 
+# Security practice resources (M05). Every credential below is a fictional,
+# published example for loopback practice: never reuse one anywhere else.
+REALM = 'realm="practice-api"'
+BASIC_USERS = {"learner": ("practice-only", ("read",))}
+API_KEYS = {"practice-key-0001": ("inventory-script", ("read",))}
+BEARER_TOKENS = {"practice-token-reader": ("reader", ("read",)),
+                 "practice-token-admin": ("admin", ("read", "admin"))}
+JWT_KEY = b"practice-only-jwt-key"  # public on purpose: these JWTs prove nothing
+JWT_ISSUER, JWT_AUDIENCE = "practice-api", "inventory"
+CORS_ORIGIN = "http://localhost:3000"
+CORS_METHODS = ("GET",)
+CORS_HEADERS = ("authorization",)
+CORS_MAX_AGE = "600"
+RATE_LIMIT, RATE_BLOCK = 3, 60  # requests allowed, then seconds blocked
+ALLOW_SECURE = ("GET", "HEAD", "OPTIONS")
+SECURE_PATHS = ("/lab/whoami", "/lab/admin", "/lab/jwt", "/lab/cors", "/lab/limited")
+
 
 class ApiError(Exception):
-    def __init__(self, status, detail):
+    def __init__(self, status, detail, headers=()):
         super().__init__(detail)
         self.status = status
         self.detail = detail
+        self.headers = list(headers)
+
+
+def b64url(raw):
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def b64url_decode(text):
+    if not re.fullmatch(r"[A-Za-z0-9_-]*", text) or len(text) % 4 == 1:
+        raise ValueError("not base64url")
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
+def sign_jwt(claims, header=None, key=JWT_KEY):
+    """Build a compact JWS; used to publish the fixed practice tokens."""
+    header = {"alg": "HS256", "typ": "JWT"} if header is None else header
+    signing_input = b64url(encode(header)) + "." + b64url(encode(claims))
+    signature = hmac.new(key, signing_input.encode("ascii"), hashlib.sha256).digest()
+    return signing_input + "." + b64url(signature)
+
+
+def verify_jwt(token, now):
+    """Return the claims of a valid practice JWT or raise ApiError(401)."""
+    def invalid(detail):
+        return ApiError(401, detail, [("WWW-Authenticate", "Bearer " + REALM + ', error="invalid_token"')])
+    parts = token.split(".")
+    if len(parts) != 3:
+        raise invalid("Token is not a JWT with three parts.")
+    try:
+        header = json.loads(b64url_decode(parts[0]).decode("utf-8"), object_pairs_hook=unique_object)
+        claims = json.loads(b64url_decode(parts[1]).decode("utf-8"), object_pairs_hook=unique_object)
+        signature = b64url_decode(parts[2])
+    except (ValueError, UnicodeError, RecursionError):
+        raise invalid("Token parts are not base64url-encoded JSON.") from None
+    if not (isinstance(header, dict) and isinstance(claims, dict)):
+        raise invalid("Token parts are not base64url-encoded JSON.")
+    # The server, not the token, decides the algorithm: alg "none" is refused.
+    if header.get("alg") != "HS256":
+        raise invalid("Token algorithm must be HS256.")
+    expected = hmac.new(JWT_KEY, (parts[0] + "." + parts[1]).encode("ascii"), hashlib.sha256).digest()
+    if not hmac.compare_digest(signature, expected):
+        raise invalid("Token signature is not valid.")
+    if claims.get("iss") != JWT_ISSUER or claims.get("aud") != JWT_AUDIENCE:
+        raise invalid("Token was not issued by practice-api for inventory.")
+    exp = claims.get("exp")
+    if type(exp) is not int or exp <= now:
+        raise invalid("Token has expired.")
+    return claims
 
 
 def load_data(path=DATA_FILE):
@@ -331,8 +398,8 @@ class InventoryHandler(BaseHTTPRequestHandler):
         if self.command != "HEAD" and body:
             self.wfile.write(body)
 
-    def fail(self, status, detail, allow=None):
-        headers = [("Allow", ", ".join(allow))] if allow else []
+    def fail(self, status, detail, allow=None, headers=()):
+        headers = ([("Allow", ", ".join(allow))] if allow else []) + list(headers)
         self.send(status, problem(status, detail), "application/problem+json", headers)
 
     def read_body(self):
@@ -441,6 +508,8 @@ class InventoryHandler(BaseHTTPRequestHandler):
             return self.lab(int(lab.group(1)), body_error)
         if target.path == "/lab/echo":
             return self.echo(body, body_error)
+        if target.path in SECURE_PATHS:
+            return self.secure(target.path, body_error)
         if target.path == "/schemas/product":
             return self.schema(body_error)
         if target.path == "/health":
@@ -527,6 +596,116 @@ class InventoryHandler(BaseHTTPRequestHandler):
             return self.fail(error.status, error.detail)
         self.send(200, report)
 
+    def authenticate(self):
+        """Return (subject, scheme, scopes) for one valid credential, or raise 401/400."""
+        authorization = self.headers.get_all("Authorization") or []
+        api_key = self.headers.get_all("X-API-Key") or []
+        challenge = [("WWW-Authenticate", "Basic " + REALM + ", Bearer " + REALM)]
+        if len(authorization) + len(api_key) > 1:
+            raise ApiError(400, "Send exactly one credential.")
+        if api_key:
+            if api_key[0] not in API_KEYS:
+                raise ApiError(401, "This API key is not valid.", challenge)
+            subject, scopes = API_KEYS[api_key[0]]
+            return subject, "ApiKey", scopes
+        if not authorization:
+            raise ApiError(401, "Send credentials to use this resource.", challenge)
+        scheme, _, value = authorization[0].strip().partition(" ")
+        value = value.strip()
+        if scheme.lower() == "basic":
+            try:
+                user, sep, password = b64url_decode(value.replace("+", "-").replace("/", "_").rstrip("=")
+                                                    ).decode("utf-8").partition(":")
+            except (ValueError, UnicodeError):
+                sep = ""
+            known = BASIC_USERS.get(user) if sep else None
+            # Compare in constant time so the response time does not hint at the password.
+            if known is None or not hmac.compare_digest(password.encode("utf-8"), known[0].encode("utf-8")):
+                raise ApiError(401, "User name or password is not valid.", [("WWW-Authenticate", "Basic " + REALM)])
+            return user, "Basic", known[1]
+        if scheme.lower() == "bearer":
+            if value not in BEARER_TOKENS:
+                raise ApiError(401, "This token is not valid.",
+                               [("WWW-Authenticate", "Bearer " + REALM + ', error="invalid_token"')])
+            subject, scopes = BEARER_TOKENS[value]
+            return subject, "Bearer", scopes
+        raise ApiError(401, "Use the Basic or Bearer scheme, or an X-API-Key header.", challenge)
+
+    def cors_headers(self, preflight):
+        """CORS answers for the one allowed origin; other origins get no CORS headers."""
+        origin = self.headers.get("Origin")
+        headers = [("Vary", "Origin")]
+        if origin != CORS_ORIGIN:
+            return headers
+        if preflight:
+            method = self.headers.get("Access-Control-Request-Method", "")
+            asked = [h.strip().lower() for h in self.headers.get("Access-Control-Request-Headers", "").split(",")
+                     if h.strip()]
+            if method not in CORS_METHODS or any(h not in CORS_HEADERS for h in asked):
+                return headers
+            headers += [("Access-Control-Allow-Methods", ", ".join(CORS_METHODS)),
+                        ("Access-Control-Allow-Headers", "Authorization"),
+                        ("Access-Control-Max-Age", CORS_MAX_AGE)]
+        return headers + [("Access-Control-Allow-Origin", CORS_ORIGIN)]
+
+    def rate_limit(self):
+        """Allow RATE_LIMIT requests, then block for RATE_BLOCK seconds from the first refusal."""
+        server = self.server
+        now = server.clock()
+        with server.lock:
+            if server.blocked_until is not None and now >= server.blocked_until:
+                server.blocked_until, server.used = None, 0
+            if server.blocked_until is None and server.used < RATE_LIMIT:
+                server.used += 1
+                remaining = RATE_LIMIT - server.used
+                return [("X-RateLimit-Limit", str(RATE_LIMIT)), ("X-RateLimit-Remaining", str(remaining))], remaining
+            if server.blocked_until is None:
+                server.blocked_until = now + RATE_BLOCK
+                wait = RATE_BLOCK
+            else:
+                # Clamp: float rounding in blocked_until - now must never exceed the block.
+                wait = min(RATE_BLOCK, max(1, math.ceil(server.blocked_until - now)))
+        raise ApiError(429, "Too many requests to this resource; wait before retrying.",
+                       [("Retry-After", str(wait)), ("X-RateLimit-Limit", str(RATE_LIMIT)),
+                        ("X-RateLimit-Remaining", "0")])
+
+    def secure(self, path, body_error):
+        """Authentication, authorization, CORS and rate-limit practice resources."""
+        method = self.command
+        if method not in ALLOW_SECURE:
+            return self.fail(405, "This resource does not support " + method + ".", ALLOW_SECURE)
+        if body_error:
+            return self.fail(body_error.status, body_error.detail)
+        if method == "OPTIONS":
+            cors = self.cors_headers(preflight=True) if path == "/lab/cors" else []
+            return self.send(204, None, headers=[("Allow", ", ".join(ALLOW_SECURE))] + cors)
+        try:
+            if not accepts(self.headers.get("Accept"), "application/json"):
+                raise ApiError(406, "This resource is only available as application/json.")
+            headers = []
+            if path == "/lab/cors":
+                headers = self.cors_headers(preflight=False)
+                payload = {"message": "CORS practice resource."}
+            elif path == "/lab/limited":
+                headers, remaining = self.rate_limit()
+                payload = {"limit": RATE_LIMIT, "remaining": remaining}
+            elif path == "/lab/jwt":
+                scheme, _, token = (self.headers.get("Authorization") or "").strip().partition(" ")
+                if scheme.lower() != "bearer" or not token.strip():
+                    raise ApiError(401, "Send a JWT as a Bearer token.",
+                                   [("WWW-Authenticate", "Bearer " + REALM)])
+                payload = {"claims": verify_jwt(token.strip(), int(time.time()))}
+            else:
+                subject, scheme, scopes = self.authenticate()
+                if path == "/lab/admin" and "admin" not in scopes:
+                    extra = ([("WWW-Authenticate", "Bearer " + REALM + ', error="insufficient_scope", scope="admin"')]
+                             if scheme == "Bearer" else [])
+                    raise ApiError(403, "This credential does not have the admin scope.", extra)
+                payload = {"subject": subject, "scheme": scheme, "scopes": list(scopes)}
+        except ApiError as error:
+            return self.fail(error.status, error.detail, headers=error.headers)
+        self.send(200, payload, headers=headers)
+
     def schema(self, body_error):
         if self.command not in ALLOW_SCHEMA:
             return self.fail(405, "This resource does not support " + self.command + ".", ALLOW_SCHEMA)
@@ -607,6 +786,8 @@ class InventoryServer(ThreadingHTTPServer):
         self.data["nextId"] = max((p["id"] for p in self.data["products"]), default=0) + 1
         self.lock = threading.Lock()
         self.idempotency = {}
+        self.clock = time.monotonic  # replaced in tests to move time forward
+        self.used, self.blocked_until = 0, None
         self.verbose = verbose
 
     def server_bind(self):

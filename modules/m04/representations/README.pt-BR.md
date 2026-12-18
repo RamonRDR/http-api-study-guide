@@ -28,7 +28,7 @@ curl -i http://127.0.0.1:8080/health
 
 ## Resultados esperados
 
-O produto 2 devolve `{"category":"cables","id":2,"name":"HDMI cable 2 m","priceCents":2450,"quantity":45,"sku":"CBL-002"}`. A lista devolve os mesmos campos para cada item dentro de um envelope com items e count, e /health devolve `{"apiVersion":"0.5.0","status":"ok"}`.
+O produto 2 devolve `{"category":"cables","id":2,"name":"HDMI cable 2 m","priceCents":2450,"quantity":45,"sku":"CBL-002"}`. A lista devolve os mesmos campos para cada item dentro de um envelope com items e count, e /health devolve `{"apiVersion":"0.6.0","status":"ok"}`.
 
 ## Erros comuns
 
