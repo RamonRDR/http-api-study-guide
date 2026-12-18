@@ -69,5 +69,5 @@ jobs:
         run: python -m scripts.m09_smoke
       - name: M10 assessment pages match the records
         run: python -m scripts.assessments
-      - name: M10 quiz checks and challenge solutions against the Practice API
+      - name: M10 assessment commands against the Practice API
         run: python -m scripts.m10_smoke

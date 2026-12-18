@@ -26,8 +26,9 @@ class M10SmokeTests(unittest.TestCase):
         steps, files, problems = m10_smoke.plan(self.records, self.cases)
         self.assertEqual(problems, [])
         commands = list(m10_smoke.commands(self.records))
-        self.assertEqual(len(commands), 36)            # 24 quiz checks and 12 challenge solutions
+        self.assertEqual(len(commands), 53)            # 24 quiz checks, 12 challenge solutions, 17 question checks
         self.assertEqual(sum(1 for c in commands if c[0].startswith("challenge-")), 12)
+        self.assertEqual(sum(1 for c in commands if c[0].startswith("question-")), 17)
         self.assertEqual(len(steps), len(commands))
         for (label, ((command, expected),)), (rid, original, status, _) in zip(steps, commands):
             self.assertTrue(label.startswith(rid + " (as m0"), label)
@@ -44,7 +45,15 @@ class M10SmokeTests(unittest.TestCase):
                 steps, _, problems = m10_smoke.plan(records, self.cases)
                 self.assertEqual(len(problems), 1)
                 self.assertIn("challenge-junior-01", problems[0])
-                self.assertEqual(len(steps), 35)
+                self.assertEqual(len(steps), 52)
+
+    def test_question_checks_are_planned(self):
+        records = copy.deepcopy(self.records)
+        records["questions"]["senior"][6]["check"] = {"command": "curl -i http://127.0.0.1:8080/lab/status/504",
+                                                      "status": 503}
+        _, _, problems = m10_smoke.plan(records, self.cases)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("question-senior-07", problems[0])
 
     def test_conflicting_files_are_reported(self):
         records = copy.deepcopy(self.records)

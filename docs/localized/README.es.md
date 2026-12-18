@@ -6,7 +6,7 @@
 
 Una guía gratuita, independiente y trilingüe de HTTP y APIs del Ramon Rodriguez Learning Hub: mensajes y métodos HTTP, status codes y errores, JSON, REST y diseño de APIs, autenticación y autorización, caché y confiabilidad, y contratos de API con OpenAPI, independiente de cualquier framework. La práctica usa curl contra una API de práctica local, en tu propia máquina, con datos ficticios.
 
-Estado: en desarrollo. Aún sin release; los módulos M00 a M09 están publicados, y del M10 los cuestionarios y desafíos, los demás módulos están planificados.
+Estado: en desarrollo. Aún sin release; los módulos M00 a M09 están publicados, y del M10 los cuestionarios, desafíos y preguntas de entrevista técnica, los demás módulos están planificados.
 
 ## Empieza aquí: M00 · Primeros pasos y fundamentos de la web
 
@@ -129,6 +129,7 @@ Estado: en desarrollo. Aún sin release; los módulos M00 a M09 están publicado
 2. [Quiz Mid-level](../../quizzes/mid/README.es.md)
 3. [Quiz Senior](../../quizzes/senior/README.es.md)
 4. [Desafíos](../../challenges/README.es.md)
+5. [Preguntas de entrevista técnica](../../interviews/questions/README.es.md)
 
 - [Roadmap](../roadmap.es.md)
 - [Especificación](../specs/project-foundation/specification.es.md)
