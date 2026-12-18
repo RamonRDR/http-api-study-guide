@@ -16,19 +16,28 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-API_VERSION = "0.2.0"
+API_VERSION = "0.3.0"
 HOST = "127.0.0.1"
 MAX_BODY = 1048576  # bytes; larger bodies are refused and the connection closed
 DATA_FILE = Path(__file__).resolve().parent / "data" / "inventory.json"
 PRODUCT_PATH = re.compile(r"/products/([1-9][0-9]{0,8})")
+LAB_PATH = re.compile(r"/lab/status/([0-9]{3})")
 SKU = re.compile(r"[A-Z]{3}-[0-9]{3}")
 FIELDS = ("sku", "name", "category", "priceCents", "quantity")
 MAX_NUMBER = 100000000
-TITLES = {400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict",
-          411: "Length Required", 413: "Content Too Large", 415: "Unsupported Media Type",
-          422: "Unprocessable Content"}
+TITLES = {400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found",
+          405: "Method Not Allowed", 409: "Conflict", 411: "Length Required",
+          413: "Content Too Large", 415: "Unsupported Media Type", 422: "Unprocessable Content",
+          429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway",
+          503: "Service Unavailable", 504: "Gateway Timeout"}
 # Fixed reason phrases: Python versions differ (3.12 says Unprocessable Entity).
-REASONS = {200: "OK", 201: "Created", 204: "No Content", **TITLES}
+REASONS = {200: "OK", 201: "Created", 202: "Accepted", 204: "No Content",
+           301: "Moved Permanently", 302: "Found", 303: "See Other", 307: "Temporary Redirect",
+           308: "Permanent Redirect", **TITLES}
+# Status codes the /lab/status/{code} resource simulates for the M02 lessons.
+LAB_CODES = (200, 201, 202, 204, 301, 302, 303, 307, 308, 400, 401, 403, 404, 409, 422,
+             429, 500, 502, 503, 504)
+ALLOW_LAB = ("GET", "HEAD")
 ALLOW_HEALTH = ("GET", "HEAD", "OPTIONS")
 ALLOW_COLLECTION = ("GET", "HEAD", "POST", "OPTIONS")
 ALLOW_ITEM = ("GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS")
@@ -189,6 +198,9 @@ class InventoryHandler(BaseHTTPRequestHandler):
         target = urlsplit(self.path)
         method = self.command
         match = PRODUCT_PATH.fullmatch(target.path)
+        lab = LAB_PATH.fullmatch(target.path)
+        if lab:
+            return self.lab(int(lab.group(1)), body_error)
         if target.path == "/health":
             allow = ALLOW_HEALTH
         elif target.path == "/products":
@@ -217,6 +229,29 @@ class InventoryHandler(BaseHTTPRequestHandler):
         if method == "OPTIONS":
             headers = [("Allow", ", ".join(allow))]
         self.send(status, payload, headers=headers)
+
+    def lab(self, code, body_error):
+        """Simulate a status code: a teaching aid, not a resource."""
+        if self.command not in ALLOW_LAB:
+            return self.fail(405, "This resource does not support " + self.command + ".", ALLOW_LAB)
+        if body_error:
+            return self.fail(body_error.status, body_error.detail)
+        if code not in LAB_CODES:
+            return self.fail(404, "The lab does not simulate this status code.")
+        headers = []
+        if code in (201, 301, 302, 303, 307, 308):
+            headers.append(("Location", "/products/1" if code == 201 else "/products"))
+        if code == 401:
+            headers.append(("WWW-Authenticate", 'Bearer realm="practice-api"'))
+        if code in (429, 503):
+            headers.append(("Retry-After", "30"))
+        if code >= 400:
+            self.send(code, problem(code, "The lab simulated this status code."),
+                      "application/problem+json", headers)
+        elif code in (200, 201, 202):
+            self.send(code, {"code": code, "reason": REASONS[code]}, headers=headers)
+        else:
+            self.send(code, None, headers=headers)
 
     def dispatch(self, target, match, method, document):
         data = self.server.data

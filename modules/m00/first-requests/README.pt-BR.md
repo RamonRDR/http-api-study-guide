@@ -36,7 +36,7 @@ curl.exe -i http://127.0.0.1:8080/products/1
 
 ## Resultados esperados
 
-O primeiro comando imprime `{"apiVersion":"0.2.0","status":"ok"}`. O segundo imprime uma linha de JSON que começa assim, com seis produtos e uma contagem de 6:
+O primeiro comando imprime `{"apiVersion":"0.3.0","status":"ok"}`. O segundo imprime uma linha de JSON que começa assim, com seis produtos e uma contagem de 6:
 
 ```text
 {"count":6,"items":[{"category":"cables","id":1,"name":"USB-C cable 1 m","priceCents":1290,"quantity":120,"sku":"CBL-001"},...]}

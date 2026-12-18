@@ -17,7 +17,7 @@ from scripts.http_smoke import TIMEOUT, curl_name, curl_version
 from scripts.practice_api_smoke import check, curl_call, load_api, urllib_call
 
 LESSON_BASE = "http://127.0.0.1:8080"
-FLAGS = {"-i", "-v", "-s", "-I", "-G"}
+FLAGS = {"-i", "-v", "-s", "-I", "-G", "-L"}
 VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode"}
 
 
@@ -31,12 +31,14 @@ def parse_curl(command, files=None):
     if not words or words[0] not in ("curl", "curl.exe"):
         raise ValueError("not a curl command: " + command)
     method, headers, body, query, get, head, url = None, {}, None, [], False, False, None
+    follow = False
     index = 1
     while index < len(words):
         word = words[index]
         if word in FLAGS:
             head = head or word == "-I"
             get = get or word == "-G"
+            follow = follow or word == "-L"
         elif word in VALUE_OPTIONS:
             index += 1
             if index == len(words):
@@ -79,7 +81,10 @@ def parse_curl(command, files=None):
     if body is not None and "Content-Type" not in headers:
         # curl's default for -d and --data-binary.
         headers["Content-Type"] = "application/x-www-form-urlencoded"
-    return {"method": method, "path": path, "requestHeaders": headers, "requestBody": body}
+    request = {"method": method, "path": path, "requestHeaders": headers, "requestBody": body}
+    if follow:
+        request["follow"] = True
+    return request
 
 
 def normalized(command):

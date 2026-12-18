@@ -41,7 +41,7 @@ class PracticeApiTests(unittest.TestCase):
 
     def test_contract_cases_cover_success_and_errors(self):
         statuses = sorted({case["status"] for case in load_cases()})
-        self.assertEqual(statuses, [200, 201, 204, 400, 404, 405, 409, 415, 422])
+        self.assertEqual(statuses, [200, 201, 202, 204, 301, 308, 400, 401, 403, 404, 405, 409, 415, 422, 429, 500, 502, 503, 504])
         names = [case["name"] for case in load_cases()]
         self.assertEqual(len(names), len(set(names)))
 
@@ -156,7 +156,8 @@ class PracticeApiTests(unittest.TestCase):
         data = self.raw_exchange(b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n"
                                  b"Content-Length: " + str(api.MAX_BODY + 1).encode() + b"\r\n\r\n")
         self.assertTrue(data.startswith(b"HTTP/1.1 413 Content Too Large\r\n"), data[:50])
-        self.assertEqual(set(api.REASONS), {200, 201, 204} | set(api.TITLES))
+        self.assertEqual(set(api.REASONS), {200, 201, 202, 204, 301, 302, 303, 307, 308} | set(api.TITLES))
+        self.assertLessEqual(set(api.LAB_CODES), set(api.REASONS))
 
     def test_problem_details_shape(self):
         status, headers, body = urllib_call(self.server.url, {"method": "GET", "path": "/nope"})

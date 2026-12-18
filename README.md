@@ -6,7 +6,7 @@
 
 A free, independent and trilingual guide to HTTP and APIs from Ramon Rodriguez Learning Hub: HTTP messages and methods, status codes and errors, JSON, REST and API design, authentication and authorization, caching and reliability, and API contracts with OpenAPI, independent of any framework. Practice uses curl against a local practice API on your own machine, with fictional data.
 
-Status: in development. No release yet; modules M00 and M01 are published, the other modules are planned.
+Status: in development. No release yet; modules M00, M01 and M02 are published, the other modules are planned.
 
 ## Start here: M00 · Getting Started & Web Fundamentals
 
@@ -30,6 +30,16 @@ Status: in development. No release yet; modules M00 and M01 are published, the o
 7. [DELETE and OPTIONS](modules/m01/delete-and-options/README.md)
 8. [Safe, Idempotent and Cacheable Methods](modules/m01/safe-idempotent-cacheable/README.md)
 9. [Query Strings and Parameters](modules/m01/query-strings/README.md)
+
+## Then: M02 · Status Codes & Errors
+
+1. [Status Code Classes](modules/m02/status-code-classes/README.md)
+2. [2xx Success](modules/m02/success-codes/README.md)
+3. [3xx Redirection](modules/m02/redirects/README.md)
+4. [4xx Client Errors](modules/m02/client-errors/README.md)
+5. [5xx Server Errors](modules/m02/server-errors/README.md)
+6. [Problem Details (RFC 9457)](modules/m02/problem-details/README.md)
+7. [Diagnosing Failed Requests](modules/m02/diagnosing-failures/README.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Specification](docs/specs/project-foundation/specification.md)
