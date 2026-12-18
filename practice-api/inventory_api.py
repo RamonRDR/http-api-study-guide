@@ -7,6 +7,7 @@ Run:  python practice-api/inventory_api.py --port 8080
 Stop: press Ctrl+C in the same terminal.
 """
 import argparse
+import decimal
 import email.parser
 import email.policy
 import json
@@ -83,11 +84,21 @@ def reject_constant(name):
     raise ValueError("non-standard constant " + name)
 
 
+class JsonNumber(float):
+    """A JSON number with a fraction or exponent; whole is True only if its
+    exact decimal value has no fractional part (2.99e3, 2990.0)."""
+    whole = False
+
+
 def finite_float(text):
-    value = float(text)
+    value = JsonNumber(text)
     if not math.isfinite(value):
         # 1e400 is valid JSON syntax but overflows; echoing it would send Infinity.
         raise ValueError("number out of range")
+    # Decide on the exact decimal text, not the rounded float: 1e-400 and
+    # 0.99999999999999999 round to whole floats but are not whole numbers.
+    exact = decimal.Decimal(text)
+    value.whole = exact == exact.to_integral_value()
     return value
 
 
@@ -123,12 +134,24 @@ def accepts(header, offered):
     for item in header.split(","):
         if not item.strip():
             continue
-        media, params = media_params(item)
+        media, *parts = [part.strip() for part in item.split(";")]
+        media, quality, extra = media.lower(), "1", {}
+        for part in parts:
+            name, _, value = part.partition("=")
+            name = name.strip().lower()
+            if name == "q":
+                quality = value.strip()
+                break  # parameters after q are accept extensions
+            extra[name] = value.strip().strip('"').lower()
         try:
-            quality = float(params.get("q", "1"))
+            quality = float(quality)
         except ValueError:
             continue
         if not 0 <= quality <= 1:
+            continue
+        # A range with media parameters matches only a representation that has
+        # them; this API serves UTF-8 without other parameters.
+        if any(not (name == "charset" and value == "utf-8") for name, value in extra.items()):
             continue
         rank = (3 if media == offered else 2 if media == kind + "/*" else 1 if media == "*/*" else 0)
         if rank and (best is None or rank > best[0]):
@@ -223,7 +246,7 @@ def validate(document, categories, partial):
         if field in ("priceCents", "quantity"):
             # Like JSON Schema, a number with no fractional part is an integer:
             # 2.99e3 and 2990.0 mean 2990 and are stored as 2990.
-            if type(value) is float and value.is_integer():
+            if type(value) is JsonNumber and value.whole:
                 value = document[field] = int(value)
             if not (type(value) is int and 0 <= value <= MAX_NUMBER):
                 return "Field " + field + " must be an integer from 0 to " + str(MAX_NUMBER) + "."
