@@ -40,7 +40,7 @@ Both requests succeed with 200. The first returns product 5 with these response 
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 100
@@ -49,7 +49,7 @@ Cache-Control: no-store
 {"category":"tools","id":5,"name":"Screwdriver set","priceCents":3990,"quantity":18,"sku":"TOL-001"}
 ```
 
-The second returns `{"apiVersion":"0.3.0","status":"ok"}` with Content-Length: 36. The custom User-Agent does not change the response; it would only appear in the server log.
+The second returns `{"apiVersion":"0.4.0","status":"ok"}` with Content-Length: 36. The custom User-Agent does not change the response; it would only appear in the server log.
 
 ## Common errors
 

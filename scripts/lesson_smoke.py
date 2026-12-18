@@ -9,6 +9,7 @@ reviewed subset of curl options is accepted.
 import os
 from pathlib import Path
 import platform
+import re
 import shlex
 import shutil
 from urllib.parse import quote
@@ -18,20 +19,23 @@ from scripts.practice_api_smoke import check, curl_call, load_api, urllib_call
 
 LESSON_BASE = "http://127.0.0.1:8080"
 FLAGS = {"-i", "-v", "-s", "-I", "-G", "-L"}
-VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode"}
+VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode", "-F"}
+FORM_FILE = re.compile(r"([^=@<;]+)=@([A-Za-z0-9._-]+);type=([a-z]+/[a-z0-9.+-]+)")
 
 
 def parse_curl(command, files=None):
     """Return the request a published curl command sends.
 
-    files maps names used with --data-binary @name to their documented content.
+    files maps names used with --data-binary @name or -F field=@name to their
+    documented content: a string, or {"text": ..., "encoding": ...} for a file
+    saved in another encoding.
     """
     files = files or {}
     words = shlex.split(command)
     if not words or words[0] not in ("curl", "curl.exe"):
         raise ValueError("not a curl command: " + command)
-    method, headers, body, query, get, head, url = None, {}, None, [], False, False, None
-    follow = False
+    method, headers, data, query, get, head, url = None, {}, [], [], False, False, None
+    follow, form, encoding = False, [], None
     index = 1
     while index < len(words):
         word = words[index]
@@ -57,9 +61,26 @@ def parse_curl(command, files=None):
             elif word == "--data-binary" and value.startswith("@"):
                 if value[1:] not in files:
                     raise ValueError("undocumented body file: " + value)
-                body = files[value[1:]]
+                content = files[value[1:]]
+                if isinstance(content, dict):
+                    content, encoding = content["text"], content["encoding"]
+                data.append(content)
+            elif word == "-F":
+                upload = FORM_FILE.fullmatch(value)
+                name, _, field = value.partition("=")
+                if upload:
+                    if upload[2] not in files or isinstance(files[upload[2]], dict):
+                        raise ValueError("undocumented upload file: " + value)
+                    form.append({"name": upload[1], "file": upload[2], "type": upload[3],
+                                 "content": files[upload[2]]})
+                elif name and field[:1] not in ("@", "<") and ";" not in field:
+                    form.append({"name": name, "value": field})
+                else:
+                    raise ValueError("unsupported form field: " + value)
+            elif value.startswith("@"):
+                raise ValueError("files are only supported with --data-binary: " + value)
             else:
-                body = value
+                data.append(value)
         elif word.startswith("-"):
             raise ValueError("unsupported curl option: " + word)
         elif url is None:
@@ -70,18 +91,28 @@ def parse_curl(command, files=None):
     if url is None or not url.startswith(LESSON_BASE + "/"):
         raise ValueError("examples must target " + LESSON_BASE + ": " + command)
     path = url[len(LESSON_BASE):]
+    if form and (data or query or get):
+        raise ValueError("-F cannot be combined with other data options")
     if get:
-        if body is not None:
+        if data:
             raise ValueError("-G with a request body is not supported")
         path += ("&" if "?" in path else "?") + "&".join(query)
-    elif query:
-        raise ValueError("--data-urlencode is only supported with -G")
+    else:
+        # curl joins every -d, --data-binary and --data-urlencode value with &.
+        data += query
+    body = "&".join(data) if data else None
     if method is None:
-        method = "HEAD" if head else "POST" if body is not None else "GET"
+        method = "HEAD" if head else "POST" if body is not None or form else "GET"
     if body is not None and "Content-Type" not in headers:
         # curl's default for -d and --data-binary.
         headers["Content-Type"] = "application/x-www-form-urlencoded"
+    if form and "Content-Type" in headers:
+        raise ValueError("-F sets its own Content-Type")
     request = {"method": method, "path": path, "requestHeaders": headers, "requestBody": body}
+    if form:
+        request["form"] = form
+    if encoding:
+        request["requestEncoding"] = encoding
     if follow:
         request["follow"] = True
     return request

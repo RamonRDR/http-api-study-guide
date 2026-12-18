@@ -1,5 +1,5 @@
 {
-  "contractVersion": "0.3.0",
+  "contractVersion": "0.4.0",
   "cases": [
     {
       "name": "health",
@@ -9,7 +9,7 @@
       "mediaType": "application/json",
       "body": {
         "status": "ok",
-        "apiVersion": "0.3.0"
+        "apiVersion": "0.4.0"
       }
     },
     {
@@ -746,6 +746,388 @@
         "title": "Method Not Allowed",
         "status": 405,
         "detail": "This resource does not support POST."
+      }
+    },
+    {
+      "name": "accept-json",
+      "method": "GET",
+      "path": "/products/1",
+      "requestHeaders": {
+        "Accept": "application/json"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "id": 1,
+        "sku": "CBL-001",
+        "name": "USB-C cable 1 m",
+        "category": "cables",
+        "priceCents": 1290,
+        "quantity": 120
+      }
+    },
+    {
+      "name": "accept-wildcard-low-q",
+      "method": "GET",
+      "path": "/health",
+      "requestHeaders": {
+        "Accept": "text/html, */*;q=0.1"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "status": "ok",
+        "apiVersion": "0.4.0"
+      }
+    },
+    {
+      "name": "accept-not-acceptable",
+      "method": "GET",
+      "path": "/products",
+      "requestHeaders": {
+        "Accept": "text/csv"
+      },
+      "status": 406,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Not Acceptable",
+        "status": 406,
+        "detail": "This resource is only available as application/json."
+      }
+    },
+    {
+      "name": "accept-json-excluded",
+      "method": "GET",
+      "path": "/health",
+      "requestHeaders": {
+        "Accept": "application/json;q=0, */*"
+      },
+      "status": 406,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Not Acceptable",
+        "status": 406,
+        "detail": "This resource is only available as application/json."
+      }
+    },
+    {
+      "name": "schema",
+      "method": "GET",
+      "path": "/schemas/product",
+      "status": 200,
+      "mediaType": "application/schema+json",
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Product",
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}-[0-9]{3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S"
+          },
+          "category": {
+            "enum": [
+              "cables",
+              "storage",
+              "tools"
+            ]
+          },
+          "priceCents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "category",
+          "priceCents",
+          "quantity"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "schema-head",
+      "method": "HEAD",
+      "path": "/schemas/product",
+      "status": 200,
+      "mediaType": "application/schema+json",
+      "body": null
+    },
+    {
+      "name": "schema-accept-json",
+      "method": "GET",
+      "path": "/schemas/product",
+      "requestHeaders": {
+        "Accept": "application/json"
+      },
+      "status": 406,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Not Acceptable",
+        "status": 406,
+        "detail": "This resource is only available as application/schema+json."
+      }
+    },
+    {
+      "name": "schema-options",
+      "method": "OPTIONS",
+      "path": "/schemas/product",
+      "status": 204,
+      "mediaType": null,
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "body": null
+    },
+    {
+      "name": "schema-delete",
+      "method": "DELETE",
+      "path": "/schemas/product",
+      "status": 405,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Method Not Allowed",
+        "status": 405,
+        "detail": "This resource does not support DELETE."
+      }
+    },
+    {
+      "name": "echo-json",
+      "method": "POST",
+      "path": "/lab/echo",
+      "requestHeaders": {
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "requestBody": "{\"name\":\"Cabo de força\"}",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "mediaType": "application/json",
+        "json": {
+          "name": "Cabo de força"
+        },
+        "length": 25
+      }
+    },
+    {
+      "name": "echo-form",
+      "method": "POST",
+      "path": "/lab/echo",
+      "requestHeaders": {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "requestBody": "name=Cabo+de+for%C3%A7a&qty=2&qty=3",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "mediaType": "application/x-www-form-urlencoded",
+        "fields": {
+          "name": [
+            "Cabo de força"
+          ],
+          "qty": [
+            "2",
+            "3"
+          ]
+        }
+      }
+    },
+    {
+      "name": "echo-multipart",
+      "method": "POST",
+      "path": "/lab/echo",
+      "form": [
+        {
+          "name": "sku",
+          "value": "CAB-010"
+        },
+        {
+          "name": "upload",
+          "file": "notes.txt",
+          "type": "text/plain",
+          "content": "Cable test notes\n"
+        }
+      ],
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "mediaType": "multipart/form-data",
+        "fields": {
+          "sku": [
+            "CAB-010"
+          ]
+        },
+        "files": [
+          {
+            "field": "upload",
+            "filename": "notes.txt",
+            "contentType": "text/plain",
+            "size": 17
+          }
+        ]
+      }
+    },
+    {
+      "name": "echo-multipart-no-boundary",
+      "method": "POST",
+      "path": "/lab/echo",
+      "requestHeaders": {
+        "Content-Type": "multipart/form-data"
+      },
+      "requestBody": "sku=CAB-010",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Request body is not valid multipart/form-data."
+      }
+    },
+    {
+      "name": "echo-invalid-utf8",
+      "method": "POST",
+      "path": "/lab/echo",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"name\":\"força\"}",
+      "requestEncoding": "latin-1",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Request body is not valid JSON."
+      }
+    },
+    {
+      "name": "echo-other-charset",
+      "method": "POST",
+      "path": "/lab/echo",
+      "requestHeaders": {
+        "Content-Type": "application/json; charset=iso-8859-1"
+      },
+      "requestBody": "{\"name\":\"força\"}",
+      "requestEncoding": "latin-1",
+      "status": 415,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Unsupported Media Type",
+        "status": 415,
+        "detail": "Send text as UTF-8."
+      }
+    },
+    {
+      "name": "echo-text",
+      "method": "POST",
+      "path": "/lab/echo",
+      "requestHeaders": {
+        "Content-Type": "text/plain"
+      },
+      "requestBody": "hello",
+      "status": 415,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Unsupported Media Type",
+        "status": 415,
+        "detail": "Send the body as application/json, application/x-www-form-urlencoded, multipart/form-data."
+      }
+    },
+    {
+      "name": "echo-get",
+      "method": "GET",
+      "path": "/lab/echo",
+      "status": 405,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Allow": "POST, OPTIONS"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Method Not Allowed",
+        "status": 405,
+        "detail": "This resource does not support GET."
+      }
+    },
+    {
+      "name": "post-other-charset",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json; charset=utf-16"
+      },
+      "requestBody": "{}",
+      "status": 415,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Unsupported Media Type",
+        "status": 415,
+        "detail": "Send text as UTF-8."
+      }
+    },
+    {
+      "name": "echo-number-overflow",
+      "method": "POST",
+      "path": "/lab/echo",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"n\":1e400}",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "detail": "Request body is not valid JSON.",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    {
+      "name": "post-whole-number-float",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"sku\":\"TOL-007\",\"name\":\"Wire cutter\",\"category\":\"tools\",\"priceCents\":1.49e3,\"quantity\":10.0}",
+      "status": 201,
+      "mediaType": "application/json",
+      "body": {
+        "category": "tools",
+        "id": 8,
+        "name": "Wire cutter",
+        "priceCents": 1490,
+        "quantity": 10,
+        "sku": "TOL-007"
+      },
+      "headers": {
+        "Location": "/products/8"
       }
     }
   ]

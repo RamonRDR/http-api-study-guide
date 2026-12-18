@@ -40,7 +40,7 @@ As duas requisições dão certo com 200. A primeira devolve o produto 5 com est
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 100
@@ -49,7 +49,7 @@ Cache-Control: no-store
 {"category":"tools","id":5,"name":"Screwdriver set","priceCents":3990,"quantity":18,"sku":"TOL-001"}
 ```
 
-A segunda devolve `{"apiVersion":"0.3.0","status":"ok"}` com Content-Length: 36. O User-Agent personalizado não muda a resposta; ele só apareceria no log do servidor.
+A segunda devolve `{"apiVersion":"0.4.0","status":"ok"}` com Content-Length: 36. O User-Agent personalizado não muda a resposta; ele só apareceria no log do servidor.
 
 ## Erros comuns
 

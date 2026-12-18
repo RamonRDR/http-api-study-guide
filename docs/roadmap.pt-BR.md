@@ -7,7 +7,7 @@
 - 02 · Getting Started & Web Fundamentals: em andamento ([spec](specs/getting-started/README.pt-BR.md))
 - 03 · HTTP Messages & Methods: em andamento ([spec](specs/http-messages-methods/README.pt-BR.md))
 - 04 · Status Codes & Errors: em andamento ([spec](specs/status-codes-errors/README.pt-BR.md))
-- 05 · JSON & Data Formats: planejada
+- 05 · JSON & Data Formats: em andamento ([spec](specs/json-data-formats/README.pt-BR.md))
 - 06 · REST & API Design: planejada
 - 07 · Authentication, Authorization & Security: planejada
 - 08 · Caching, Performance & Reliability: planejada
