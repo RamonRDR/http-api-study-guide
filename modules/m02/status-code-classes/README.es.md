@@ -41,7 +41,7 @@ Class  Meaning        What the client should do
 1xx    Informational  Wait for the final response
 2xx    Success        Use the response
 3xx    Redirection    Look at Location or reuse a cached copy
-4xx    Client error   Fix the request before sending it again
+4xx    Client error   Fix the request (429: wait, then repeat)
 5xx    Server error   Retry later only if the request is safe to repeat
 ```
 
@@ -63,7 +63,7 @@ Retry-After: 30
 
 ## Errores comunes
 
-Comprobar la frase en lugar del número. Tratar todo código distinto de 200 como un fallo: 201 y 204 son éxitos. Tratar igual 4xx y 5xx: solo algunas respuestas 5xx merecen un reintento, mientras que 4xx exige cambiar la solicitud. Esperar que curl falle con 404 o 503: sin opciones adicionales considera éxito cualquier respuesta HTTP.
+Comprobar la frase en lugar del número. Tratar todo código distinto de 200 como un fallo: 201 y 204 son éxitos. Tratar igual 4xx y 5xx: solo algunas respuestas 5xx merecen un reintento, mientras que la mayoría de las respuestas 4xx exige cambiar la solicitud; 429 pide esperar y enviar la misma solicitud otra vez. Esperar que curl falle con 404 o 503: sin opciones adicionales considera éxito cualquier respuesta HTTP.
 
 ## Seguridad
 

@@ -12,7 +12,7 @@ Diagnosticar respostas 400, 401, 403, 404, 405, 409, 415, 422 e 429
 
 ## Conceitos
 
-Uma resposta 4xx diz que a requisição precisa mudar antes de dar certo. 400 Bad Request: sintaxe ou parâmetros malformados. 401 Unauthorized: credenciais ausentes ou inválidas, com um cabeçalho WWW-Authenticate dizendo como autenticar. 403 Forbidden: autenticado, mas sem permissão. 404 Not Found: recurso inexistente. 405 Method Not Allowed: método errado, com Allow.
+Uma resposta 4xx diz que o servidor não vai processar a requisição como foi enviada. Normalmente a requisição precisa mudar; 429 é a exceção, em que a mesma requisição pode dar certo depois de uma pausa. 400 Bad Request: sintaxe ou parâmetros malformados. 401 Unauthorized: credenciais ausentes ou inválidas, com um cabeçalho WWW-Authenticate dizendo como autenticar. 403 Forbidden: autenticado, mas sem permissão. 404 Not Found: recurso inexistente. 405 Method Not Allowed: método errado, com Allow.
 
 409 Conflict: a requisição conflita com o estado atual, como um sku duplicado. 415 Unsupported Media Type: o servidor não aceita o Content-Type do corpo. 422 Unprocessable Content: dados bem formados, mas inválidos. 429 Too Many Requests: diminua o ritmo, muitas vezes com Retry-After.
 
@@ -48,7 +48,7 @@ A resposta 403 não tem cabeçalho WWW-Authenticate, e a resposta 429 traz Retry
 
 ## Erros comuns
 
-Confundir 401 e 403: 401 quer dizer quem é você, 403 quer dizer você não pode. Devolver 404 para esconder um recurso de usuários sem permissão é uma escolha deliberada, não um acidente. Repetir um 4xx sem mudanças: ele vai falhar de novo. Ignorar o Retry-After de um 429 e piorar o limite de taxa.
+Confundir 401 e 403: 401 quer dizer quem é você, 403 quer dizer você não pode. Devolver 404 para esconder um recurso de usuários sem permissão é uma escolha deliberada, não um acidente. Repetir sem mudanças um 4xx que não seja 429: ele vai falhar de novo. Ignorar o Retry-After de um 429 e piorar o limite de taxa.
 
 ## Segurança
 
@@ -60,7 +60,7 @@ Produza um 400, um 404, um 405 e um 409 reais no recurso de produtos usando coma
 
 ## Resumo
 
-Códigos 4xx pedem que o cliente mude a requisição; 401 e 403, 409 e 422, e 429 com Retry-After apontam cada um para uma correção diferente.
+Códigos 4xx pedem que o cliente mude a requisição, ou que espere, no caso do 429; 401 e 403, 409 e 422, e 429 com Retry-After apontam cada um para uma correção diferente.
 
 ## Navegação
 
