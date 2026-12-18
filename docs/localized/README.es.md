@@ -6,7 +6,7 @@
 
 Una guía gratuita, independiente y trilingüe de HTTP y APIs del Ramon Rodriguez Learning Hub: mensajes y métodos HTTP, status codes y errores, JSON, REST y diseño de APIs, autenticación y autorización, caché y confiabilidad, y contratos de API con OpenAPI, independiente de cualquier framework. La práctica usa curl contra una API de práctica local, en tu propia máquina, con datos ficticios.
 
-Estado: en desarrollo. Aún sin release; los módulos M00 a M07 están publicados, los demás módulos están planificados.
+Estado: en desarrollo. Aún sin release; los módulos M00 a M08 están publicados, los demás módulos están planificados.
 
 ## Empieza aquí: M00 · Primeros pasos y fundamentos de la web
 
@@ -96,6 +96,17 @@ Estado: en desarrollo. Aún sin release; los módulos M00 a M07 están publicado
 6. [Escribir un contrato OpenAPI](../../modules/m07/openapi-writing/README.es.md)
 7. [Pruebas de contrato y mocks](../../modules/m07/contract-testing/README.es.md)
 8. [GraphQL, gRPC y WebSockets comparados](../../modules/m07/other-api-styles/README.es.md)
+
+## Más tarde: M08 · Proyectos prácticos
+
+1. [Inventory API Explorer](../../projects/inventory-api-explorer/README.es.md)
+2. [HTTP Message Inspector](../../projects/http-message-inspector/README.es.md)
+3. [Status & Error Triage](../../projects/status-error-triage/README.es.md)
+4. [Inventory API Contract (OpenAPI)](../../projects/inventory-api-contract/README.es.md)
+5. [Paginated Sync Client](../../projects/paginated-sync-client/README.es.md)
+6. [Secure Access Workflow](../../projects/secure-access-workflow/README.es.md)
+7. [Resilient Integration](../../projects/resilient-integration/README.es.md)
+8. [API Review & Versioning Plan](../../projects/api-review-versioning/README.es.md)
 
 - [Roadmap](../roadmap.es.md)
 - [Especificación](../specs/project-foundation/specification.es.md)

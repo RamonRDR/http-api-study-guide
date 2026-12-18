@@ -12,7 +12,7 @@
 - 07 · Authentication, Authorization & Security: en curso ([spec](specs/auth-security/README.es.md))
 - 08 · Caching, Performance & Reliability: en curso ([spec](specs/caching-reliability/README.es.md))
 - 09 · API Clients & Contracts: en curso ([spec](specs/clients-contracts/README.es.md))
-- 10 · Practical Projects: planificada
+- 10 · Practical Projects: en curso ([spec](specs/practical-projects/README.es.md))
 - 11 · HTTP & API Reference: planificada
 - 12 · Quizzes & Challenges: planificada
 - 13 · Technical Interviews: planificada

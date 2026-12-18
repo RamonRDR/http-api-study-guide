@@ -9,7 +9,7 @@ from scripts.validate_curriculum import (
 
 
 # Modules whose lessons are all published; extend once per module sprint.
-PUBLISHED_MODULES = ("M00", "M01", "M02", "M03", "M04", "M05", "M06", "M07")
+PUBLISHED_MODULES = ("M00", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08")
 PUBLISHED_ENTRIES = ()
 
 class CurriculumTests(unittest.TestCase):
@@ -127,6 +127,29 @@ class CurriculumTests(unittest.TestCase):
                  if e["status"] == "published" for p in e["localizedPaths"].values()]
         contents = {p: (ROOT / p).read_text(encoding="utf-8") for p in paths}
         return paths, contents
+
+    def test_projects_use_the_controlled_project_template(self):
+        paths, contents = self.publication_data()
+        projects = self.published["modules"][8]["entries"]
+        entry, neighbors = projects[0], [projects[1]]
+        sections = {"en": ("Rubric", "Validation", "Scenario"), "pt-BR": ("Rubrica", "Validação", "Cenário"),
+                    "es": ("Rúbrica", "Validación", "Escenario")}
+        for locale, (rubric, validation, scenario) in sections.items():
+            original = contents[entry["localizedPaths"][locale]]
+            self.assertEqual(lesson_errors(entry, locale, original, neighbors), [])
+            start = original.index("## " + rubric + "\n")
+            end = original.index("\n## ", start + 1)
+            for changed in (
+                original[:start] + original[end + 1:],                                  # rubric removed
+                original.replace("## " + validation + "\n", "## Checks\n", 1),         # renamed section
+                original.replace("## " + scenario + "\n", "## " + scenario + "\n\n<!-- -->\n", 1),
+            ):
+                with self.subTest(locale=locale, changed=changed[start - 40:start]):
+                    errors = lesson_errors(entry, locale, changed, neighbors)
+                    self.assertTrue(any("lesson" in e for e in errors), errors)
+        lesson = self.published["modules"][0]["entries"][0]
+        project_like = dict(lesson, type="project")
+        self.assertTrue(lesson_errors(project_like, "en", contents[lesson["localizedPaths"]["en"]], []))
 
     def test_published_trilingual_files(self):
         paths, contents = self.publication_data()

@@ -61,3 +61,5 @@ jobs:
         run: python -m scripts.m06_smoke
       - name: M07 examples, urllib client and contract checker against the Practice API
         run: python -m scripts.m07_smoke
+      - name: M08 project validation steps against the Practice API
+        run: python -m scripts.m08_smoke
