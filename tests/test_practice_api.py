@@ -230,6 +230,30 @@ class PracticeApiTests(unittest.TestCase):
         self.assertEqual(report["files"], [{"field": "f", "filename": "nota\u00e7\u00e3o.txt",
                                             "contentType": "text/plain", "size": 3}])
 
+    def test_overflowing_numbers_are_rejected(self):
+        for body in ('{"n":1e400}', '{"n":-1e400}', '[1e999]'):
+            with self.subTest(body=body):
+                status, _, payload = self.echo(body, "application/json")
+                self.assertEqual((status, payload["detail"]), (400, "Request body is not valid JSON."))
+        status, _, payload = self.echo('{"n":1e308}', "application/json")
+        self.assertEqual((status, payload["json"]), (200, {"n": 1e308}))
+
+    def test_whole_number_floats_are_integers_like_json_schema(self):
+        valid = {"sku": "TOL-009", "name": "Pliers", "category": "tools", "priceCents": 100, "quantity": 1}
+        body = json.dumps(valid).replace('"priceCents": 100', '"priceCents": 1.89e3').replace(
+            '"quantity": 1', '"quantity": 12.0')
+        status, _, created = self.post(body)
+        self.assertEqual((status, created["priceCents"], created["quantity"]), (201, 1890, 12))
+        self.assertIs(type(self.server.data["products"][-1]["priceCents"]), int)
+        for value in ("18.9", "1e9", "true"):
+            with self.subTest(value=value):
+                status, _, payload = self.post('{"quantity": %s}' % value, "application/merge-patch+json",
+                                               method="PATCH", path="/products/1")
+                self.assertEqual(status, 422)
+        status, _, patched = self.post('{"quantity": 7.0}', "application/merge-patch+json",
+                                       method="PATCH", path="/products/1")
+        self.assertEqual((status, patched["quantity"]), (200, 7))
+
     def test_byte_order_mark_is_invalid_json(self):
         status, _, payload = self.echo("\ufeff{}", "application/json")
         self.assertEqual((status, payload["detail"]), (400, "Request body is not valid JSON."))

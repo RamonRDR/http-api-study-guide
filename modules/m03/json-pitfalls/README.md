@@ -14,13 +14,13 @@ Avoid precision, date format and null-versus-missing pitfalls in JSON
 
 JSON has one number type and says nothing about integers or precision. Many clients, JavaScript included, read every number as a 64-bit float, which is exact only up to 9007199254740991; larger identifiers silently change. Send big identifiers and money amounts as strings or as integer cents, as this API does with priceCents.
 
-A number written with a decimal point or exponent, such as 29.9 or 2.99e3, is not an integer to this API even when its value is whole. JSON has no date type: send dates as strings in RFC 3339 format with an explicit offset, such as Z for UTC.
+JSON numbers are values, not spellings: 2.99e3 and 2990.0 both mean 2990, and this API, like JSON Schema, accepts them as the integer 2990 and stores 2990. A value with a fractional part, such as 29.9, is not an integer, and a number too large for a float, such as 1e400, is rejected as invalid JSON. JSON has no date type: send dates as strings in RFC 3339 format with an explicit offset, such as Z for UTC.
 
 Null and missing are different. In a JSON Merge Patch, a missing member means leave it unchanged and null means remove it; a required field such as quantity cannot be removed, so the server answers 422.
 
 ## Examples
 
-Two prices that are not integers, a big number, a date, a null and an empty patch. On Windows, type curl.exe and send JSON bodies from a file saved as UTF-8, as in the POST lesson; Windows PowerShell 5.1 can strip the inner quotes of -d arguments.
+A price with a fraction, a whole price written with an exponent, a big number, a date, a null and an empty patch. On Windows, type curl.exe and send JSON bodies from a file saved as UTF-8, as in the POST lesson; Windows PowerShell 5.1 can strip the inner quotes of -d arguments.
 
 ```bash
 curl -i -H 'Content-Type: application/json' -d '{"sku":"TOL-003","name":"Cable crimper","category":"tools","priceCents":29.9,"quantity":25}' http://127.0.0.1:8080/products
@@ -33,7 +33,7 @@ curl -i -X PATCH -H 'Content-Type: application/merge-patch+json' -d '{}' http://
 
 ## Expected results
 
-Both prices return HTTP/1.1 422 Unprocessable Content with `{"detail":"Field priceCents must be an integer from 0 to 100000000.","status":422,"title":"Unprocessable Content","type":"about:blank"}`. The echo keeps the big number and the date exactly as sent, because this server parses integers of any size:
+The price 29.9 returns HTTP/1.1 422 Unprocessable Content with `{"detail":"Field priceCents must be an integer from 0 to 100000000.","status":422,"title":"Unprocessable Content","type":"about:blank"}`; the price 2.99e3 returns 201 Created, and the new product 7 is stored with priceCents 2990. The echo keeps the big number and the date exactly as sent, because this server parses integers of any size:
 
 ```text
 HTTP/1.1 200 OK
@@ -54,7 +54,7 @@ Storing money as floating point. Sending long identifiers as numbers to clients 
 
 ## Safety
 
-The patch examples change only in-memory data, restored when you restart the Practice API; the failed ones change nothing.
+The create and patch examples change only in-memory data, restored when you restart the Practice API; the failed ones change nothing.
 
 ## Guided activity
 

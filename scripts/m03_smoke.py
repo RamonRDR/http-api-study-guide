@@ -114,7 +114,7 @@ LESSONS = (
     )),
     ("m03.json-pitfalls", (
         (DECIMAL_CMD, problem(422, "Unprocessable Content", INT_RULE)),
-        (EXPONENT_CMD, problem(422, "Unprocessable Content", INT_RULE)),
+        (EXPONENT_CMD, response(201, dict(json.loads(product()), id=7), headers={"Location": "/products/7"})),
         (BIG_CMD, echoed(BIG)),
         (DATE_CMD, echoed(DATE)),
         (NULL_CMD, problem(422, "Unprocessable Content", "Field quantity must be an integer from 0 to 100000000.")),

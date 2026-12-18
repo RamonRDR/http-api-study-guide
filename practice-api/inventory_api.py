@@ -10,6 +10,7 @@ import argparse
 import email.parser
 import email.policy
 import json
+import math
 import re
 import socketserver
 import sys
@@ -82,10 +83,18 @@ def reject_constant(name):
     raise ValueError("non-standard constant " + name)
 
 
+def finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        # 1e400 is valid JSON syntax but overflows; echoing it would send Infinity.
+        raise ValueError("number out of range")
+    return value
+
+
 def parse_json_body(raw):
     try:
         document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
-                              parse_constant=reject_constant)
+                              parse_constant=reject_constant, parse_float=finite_float)
         # Escaped lone surrogates such as "\ud800" decode but are not valid
         # Unicode text; reject them before they can reach shared state.
         encode(document)
@@ -190,7 +199,8 @@ def utf8(value):
 
 
 def validate(document, categories, partial):
-    """Return the first validation error for a product document, or None."""
+    """Return the first validation error for a product document, or None.
+    Whole-number floats in priceCents and quantity are converted to int in place."""
     if not isinstance(document, dict):
         return "Request body must be a JSON object."
     unknown = sorted(set(document) - set(FIELDS))
@@ -210,9 +220,13 @@ def validate(document, categories, partial):
             return "Field name must be a non-empty string of at most 80 characters."
         if field == "category" and value not in categories:
             return "Field category must be one of " + ", ".join(categories) + "."
-        if field in ("priceCents", "quantity") and not (
-                type(value) is int and 0 <= value <= MAX_NUMBER):
-            return "Field " + field + " must be an integer from 0 to " + str(MAX_NUMBER) + "."
+        if field in ("priceCents", "quantity"):
+            # Like JSON Schema, a number with no fractional part is an integer:
+            # 2.99e3 and 2990.0 mean 2990 and are stored as 2990.
+            if type(value) is float and value.is_integer():
+                value = document[field] = int(value)
+            if not (type(value) is int and 0 <= value <= MAX_NUMBER):
+                return "Field " + field + " must be an integer from 0 to " + str(MAX_NUMBER) + "."
     return None
 
 

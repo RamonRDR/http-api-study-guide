@@ -14,13 +14,13 @@ Evitar armadilhas de precisão, formato de data e null versus ausente em JSON
 
 O JSON tem um único tipo numérico e não fala nada de inteiros ou precisão. Muitos clientes, inclusive o JavaScript, leem todo número como float de 64 bits, que só é exato até 9007199254740991; identificadores maiores mudam em silêncio. Envie identificadores grandes e valores em dinheiro como strings ou como centavos inteiros, como esta API faz com priceCents.
 
-Um número escrito com ponto decimal ou expoente, como 29.9 ou 2.99e3, não é inteiro para esta API mesmo quando o valor é redondo. O JSON não tem tipo de data: envie datas como strings no formato RFC 3339 com deslocamento explícito, como Z para UTC.
+Números JSON são valores, não grafias: 2.99e3 e 2990.0 significam 2990, e esta API, como o JSON Schema, os aceita como o inteiro 2990 e guarda 2990. Um valor com parte fracionária, como 29.9, não é inteiro, e um número grande demais para um float, como 1e400, é rejeitado como JSON inválido. O JSON não tem tipo de data: envie datas como strings no formato RFC 3339 com deslocamento explícito, como Z para UTC.
 
 Null e ausente são coisas diferentes. Em um JSON Merge Patch, um membro ausente quer dizer deixe como está e null quer dizer remova; um campo obrigatório como quantity não pode ser removido, então o servidor responde 422.
 
 ## Exemplos
 
-Dois preços que não são inteiros, um número grande, uma data, um null e um patch vazio. No Windows, digite curl.exe e envie corpos JSON de um arquivo salvo em UTF-8, como na lição de POST; o Windows PowerShell 5.1 pode remover as aspas internas de argumentos -d.
+Um preço com fração, um preço inteiro escrito com expoente, um número grande, uma data, um null e um patch vazio. No Windows, digite curl.exe e envie corpos JSON de um arquivo salvo em UTF-8, como na lição de POST; o Windows PowerShell 5.1 pode remover as aspas internas de argumentos -d.
 
 ```bash
 curl -i -H 'Content-Type: application/json' -d '{"sku":"TOL-003","name":"Cable crimper","category":"tools","priceCents":29.9,"quantity":25}' http://127.0.0.1:8080/products
@@ -33,7 +33,7 @@ curl -i -X PATCH -H 'Content-Type: application/merge-patch+json' -d '{}' http://
 
 ## Resultados esperados
 
-Os dois preços devolvem HTTP/1.1 422 Unprocessable Content com `{"detail":"Field priceCents must be an integer from 0 to 100000000.","status":422,"title":"Unprocessable Content","type":"about:blank"}`. O eco mantém o número grande e a data exatamente como enviados, porque este servidor interpreta inteiros de qualquer tamanho:
+O preço 29.9 devolve HTTP/1.1 422 Unprocessable Content com `{"detail":"Field priceCents must be an integer from 0 to 100000000.","status":422,"title":"Unprocessable Content","type":"about:blank"}`; o preço 2.99e3 devolve 201 Created, e o novo produto 7 é guardado com priceCents 2990. O eco mantém o número grande e a data exatamente como enviados, porque este servidor interpreta inteiros de qualquer tamanho:
 
 ```text
 HTTP/1.1 200 OK
@@ -54,7 +54,7 @@ Guardar dinheiro em ponto flutuante. Enviar identificadores longos como números
 
 ## Segurança
 
-Os exemplos de patch mudam apenas dados na memória, restaurados quando você reinicia a Practice API; os que falham não mudam nada.
+Os exemplos de criação e de patch mudam apenas dados na memória, restaurados quando você reinicia a Practice API; os que falham não mudam nada.
 
 ## Atividade guiada
 
