@@ -4,6 +4,7 @@ import socket
 import unittest
 from unittest.mock import patch
 
+from scripts import http_smoke as smoke_http
 from scripts import practice_api_smoke as smoke
 from scripts.practice_api_smoke import check, load_api, load_cases, parse_header_dump, urllib_call
 
@@ -19,6 +20,16 @@ class PracticeApiTests(unittest.TestCase):
         self.server.server_close()
         self.thread.join(10)
 
+    def test_server_start_skips_reverse_dns(self):
+        import socket
+        with patch.object(socket, "getfqdn", side_effect=AssertionError("reverse DNS lookup")):
+            other = api.InventoryServer(0)
+            other.server_close()
+            server, thread = smoke_http.start_server()
+            server.shutdown()
+            server.server_close()
+            thread.join(10)
+
     def test_binds_loopback_only(self):
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
         self.assertTrue(self.server.url.startswith("http://127.0.0.1:"))
@@ -30,7 +41,7 @@ class PracticeApiTests(unittest.TestCase):
 
     def test_contract_cases_cover_success_and_errors(self):
         statuses = sorted({case["status"] for case in load_cases()})
-        self.assertEqual(statuses, [200, 404, 405])
+        self.assertEqual(statuses, [200, 201, 204, 400, 404, 405, 409, 415, 422])
         names = [case["name"] for case in load_cases()]
         self.assertEqual(len(names), len(set(names)))
 
@@ -50,8 +61,8 @@ class PracticeApiTests(unittest.TestCase):
             connection.request("GET", "/health")
             response = connection.getresponse()
             response.read()
-            self.assertEqual(response.getheader("Server"), "InventoryPracticeAPI/0.1.0")
-            self.assertIn(b"Server: InventoryPracticeAPI/0.1.0\r\n",
+            self.assertEqual(response.getheader("Server"), "InventoryPracticeAPI/" + api.API_VERSION)
+            self.assertIn(b"Server: InventoryPracticeAPI/" + api.API_VERSION.encode() + b"\r\n",
                           self.raw_exchange(b"GET /health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"))
         finally:
             connection.close()
@@ -59,7 +70,7 @@ class PracticeApiTests(unittest.TestCase):
     def test_small_body_is_drained_and_connection_reused(self):
         connection = http.client.HTTPConnection(*self.server.server_address[:2], timeout=10)
         try:
-            connection.request("POST", "/products", body=b"x" * 70000)
+            connection.request("DELETE", "/products", body=b"x" * 70000)
             first = connection.getresponse()
             first.read()
             self.assertEqual(first.status, 405)
@@ -75,12 +86,12 @@ class PracticeApiTests(unittest.TestCase):
         follow = b"GET /health HTTP/1.1\r\nHost: x\r\n\r\n"
         oversized = str(api.MAX_BODY + 1).encode()
         requests = {
-            "oversized": b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Length: " + oversized
+            "oversized": b"DELETE /products HTTP/1.1\r\nHost: x\r\nContent-Length: " + oversized
                          + b"\r\n\r\nxGET",
-            "chunked": b"POST /products HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked"
+            "chunked": b"DELETE /products HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked"
                        b"\r\n\r\n4\r\nxGET\r\n0\r\n\r\n",
-            "invalid-length": b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Length: 1x\r\n\r\nx",
-            "duplicate-length": b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Length: 1"
+            "invalid-length": b"DELETE /products HTTP/1.1\r\nHost: x\r\nContent-Length: 1x\r\n\r\nx",
+            "duplicate-length": b"DELETE /products HTTP/1.1\r\nHost: x\r\nContent-Length: 1"
                                 b"\r\nContent-Length: 1\r\n\r\nx",
         }
         for name, request in requests.items():
@@ -90,9 +101,62 @@ class PracticeApiTests(unittest.TestCase):
                 self.assertIn(b"\r\nConnection: close\r\n", data)
                 self.assertEqual(data.count(b"HTTP/1.1 "), 1, data)
         # A body cut short by the client end closes the connection too.
-        data = self.raw_exchange(b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nxx")
+        data = self.raw_exchange(b"DELETE /products HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nxx")
         self.assertTrue(data.startswith(b"HTTP/1.1 405 "))
         self.assertIn(b"\r\nConnection: close\r\n", data)
+
+    def test_write_body_framing_errors(self):
+        head = b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n"
+        requests = {
+            411: head + b"Transfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n",
+            413: head + b"Content-Length: " + str(api.MAX_BODY + 1).encode() + b"\r\n\r\n{}",
+            400: head + b"Content-Length: 2x\r\n\r\n{}",
+        }
+        for status, request in requests.items():
+            with self.subTest(status=status):
+                data = self.raw_exchange(request)
+                self.assertTrue(data.startswith(b"HTTP/1.1 %d " % status), data[:40])
+                self.assertIn(b"\r\nConnection: close\r\n", data)
+        self.assertEqual(len(self.server.data["products"]), 6)
+
+    def test_framing_errors_never_reach_a_mutation(self):
+        requests = (
+            b"DELETE /products/6 HTTP/1.1\r\nHost: x\r\nContent-Length: invalid\r\n\r\n",
+            b"DELETE /products/6 HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
+            b"DELETE /products/6 HTTP/1.1\r\nHost: x\r\nContent-Length: " + str(api.MAX_BODY + 1).encode()
+            + b"\r\n\r\n",
+            b"DELETE /products/6 HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\nab",
+            b"GET /products/6 HTTP/1.1\r\nHost: x\r\nContent-Length: 1\r\nContent-Length: 1\r\n\r\nx",
+        )
+        for request in requests:
+            with self.subTest(request=request[:60]):
+                data = self.raw_exchange(request)
+                self.assertRegex(data[:13], rb"HTTP/1.1 4(00|11|13)")
+                self.assertIn(b"\r\nConnection: close\r\n", data)
+        self.assertIsNotNone(next((p for p in self.server.data["products"] if p["id"] == 6), None))
+
+    def test_lone_surrogates_are_rejected_and_state_stays_readable(self):
+        bodies = ('{"name": "\\ud800"}', '{"\\udc00": 1}',
+                  '{"sku":"TOL-009","name":"\\udfff","category":"tools","priceCents":1,"quantity":1}')
+        for method, path, body in (("PATCH", "/products/1", bodies[0]), ("PATCH", "/products/1", bodies[1]),
+                                   ("POST", "/products", bodies[2]), ("PUT", "/products/1", bodies[2])):
+            with self.subTest(method=method, body=body):
+                status, _, payload = self.post(body, method=method, path=path)
+                self.assertEqual((status, payload["detail"]), (400, "Request body is not valid JSON."))
+        status, _, body = urllib_call(self.server.url, {"method": "GET", "path": "/products"})
+        self.assertEqual((status, json.loads(body)["count"]), (200, 6))
+        self.assertEqual(json.loads(urllib_call(self.server.url, {"method": "GET", "path": "/products/1"})[2])["name"],
+                         "USB-C cable 1 m")
+
+    def test_reason_phrases_do_not_depend_on_python_version(self):
+        body = b'{"quantity": 1}'
+        data = self.raw_exchange(b"PUT /products/1 HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n"
+                                 b"Content-Length: " + str(len(body)).encode() + b"\r\nConnection: close\r\n\r\n" + body)
+        self.assertTrue(data.startswith(b"HTTP/1.1 422 Unprocessable Content\r\n"), data[:50])
+        data = self.raw_exchange(b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n"
+                                 b"Content-Length: " + str(api.MAX_BODY + 1).encode() + b"\r\n\r\n")
+        self.assertTrue(data.startswith(b"HTTP/1.1 413 Content Too Large\r\n"), data[:50])
+        self.assertEqual(set(api.REASONS), {200, 201, 204} | set(api.TITLES))
 
     def test_problem_details_shape(self):
         status, headers, body = urllib_call(self.server.url, {"method": "GET", "path": "/nope"})
@@ -100,12 +164,86 @@ class PracticeApiTests(unittest.TestCase):
         self.assertEqual(headers["content-type"], "application/problem+json")
         self.assertEqual(set(json.loads(body)), {"type", "title", "status", "detail"})
 
-    def test_every_method_is_answered(self):
-        for method in ("POST", "PUT", "PATCH", "DELETE", "OPTIONS"):
+    def test_unsupported_methods_list_allowed_ones(self):
+        for method in ("POST", "PUT", "PATCH", "DELETE"):
             with self.subTest(method=method):
                 status, headers, _ = urllib_call(self.server.url, {"method": method, "path": "/health"})
                 self.assertEqual(status, 405)
-                self.assertEqual(headers["allow"], "GET, HEAD")
+                self.assertEqual(headers["allow"], "GET, HEAD, OPTIONS")
+
+    def post(self, body, content_type="application/json", method="POST", path="/products"):
+        case = {"method": method, "path": path, "requestBody": body,
+                "requestHeaders": {"Content-Type": content_type}}
+        status, headers, raw = urllib_call(self.server.url, case)
+        return status, headers, json.loads(raw) if raw else None
+
+    def test_validation_errors(self):
+        valid = {"sku": "TOL-009", "name": "Pliers", "category": "tools", "priceCents": 100, "quantity": 1}
+        cases = {
+            "[]": "Request body must be a JSON object.",
+            json.dumps(dict(valid, id=9)): "Unknown field: id.",
+            json.dumps(dict(valid, sku="tol-009")): "Field sku must be three capital letters, a hyphen and three digits.",
+            json.dumps(dict(valid, name=" ")): "Field name must be a non-empty string of at most 80 characters.",
+            json.dumps(dict(valid, name="x" * 81)): "Field name must be a non-empty string of at most 80 characters.",
+            json.dumps(dict(valid, category="food")): "Field category must be one of cables, storage, tools.",
+            json.dumps(dict(valid, priceCents=-1)): "Field priceCents must be an integer from 0 to 100000000.",
+            json.dumps(dict(valid, priceCents=1.5)): "Field priceCents must be an integer from 0 to 100000000.",
+            json.dumps(dict(valid, quantity=True)): "Field quantity must be an integer from 0 to 100000000.",
+        }
+        for body, detail in cases.items():
+            with self.subTest(body=body):
+                status, _, payload = self.post(body)
+                self.assertEqual((status, payload["detail"]), (422, detail))
+        self.assertEqual(len(self.server.data["products"]), 6)
+
+    def test_invalid_json_variants(self):
+        for body in ('{"sku": "A", "sku": "B"}', '{"priceCents": NaN}', "\ufeff{}", "", "[" * 100000):
+            with self.subTest(body=body[:20]):
+                status, _, payload = self.post(body)
+                self.assertEqual((status, payload["detail"]), (400, "Request body is not valid JSON."))
+
+    def test_patch_media_types_and_partial_validation(self):
+        status, _, payload = self.post('{"quantity": 3}', "application/json", "PATCH", "/products/2")
+        self.assertEqual((status, payload["quantity"], payload["name"]), (200, 3, "HDMI cable 2 m"))
+        status, _, payload = self.post('{"quantity": null}', "application/merge-patch+json", "PATCH", "/products/2")
+        self.assertEqual(status, 422)
+        status, _, payload = self.post('{"sku": "CBL-001"}', "application/merge-patch+json", "PATCH", "/products/2")
+        self.assertEqual(status, 409)
+        status, _, payload = self.post('{"quantity": 1}', "text/plain", "PATCH", "/products/2")
+        self.assertEqual((status, payload["detail"]),
+                         (415, "Send the body as application/merge-patch+json or application/json."))
+        status, _, _ = self.post('{}', "application/json; charset=utf-8", "PATCH", "/products/2")
+        self.assertEqual(status, 200)
+
+    def test_put_and_delete_missing_product(self):
+        body = json.dumps({"sku": "TOL-009", "name": "Pliers", "category": "tools", "priceCents": 1, "quantity": 1})
+        self.assertEqual(self.post(body, method="PUT", path="/products/99")[0], 404)
+        self.assertEqual(urllib_call(self.server.url, {"method": "DELETE", "path": "/products/99"})[0], 404)
+        self.assertEqual(urllib_call(self.server.url, {"method": "OPTIONS", "path": "/products/99"})[0], 404)
+
+    def test_ids_are_not_reused_after_delete(self):
+        body = {"sku": "TOL-009", "name": "Pliers", "category": "tools", "priceCents": 1, "quantity": 1}
+        status, headers, first = self.post(json.dumps(body))
+        self.assertEqual((status, headers["location"], first["id"]), (201, "/products/7", 7))
+        self.assertEqual(urllib_call(self.server.url, {"method": "DELETE", "path": "/products/7"})[0], 204)
+        status, headers, second = self.post(json.dumps(dict(body, sku="TOL-010")))
+        self.assertEqual((status, headers["location"]), (201, "/products/8"))
+
+    def test_options_and_delete_have_no_body_or_length(self):
+        for method, path in (("OPTIONS", "/health"), ("DELETE", "/products/6")):
+            with self.subTest(method=method):
+                status, headers, body = urllib_call(self.server.url, {"method": method, "path": path})
+                self.assertEqual((status, body), (204, b""))
+                self.assertNotIn("content-length", headers)
+                self.assertNotIn("content-type", headers)
+        self.assertEqual(headers.get("cache-control"), "no-store")
+
+    def test_query_parameters(self):
+        for query, count in (("", 6), ("?category=", 0), ("?q=CABLE", 3), ("?q=", 6),
+                             ("?category=tools&q=set", 1), ("?other=1&other=2", 6)):
+            with self.subTest(query=query):
+                status, _, body = urllib_call(self.server.url, {"method": "GET", "path": "/products" + query})
+                self.assertEqual((status, json.loads(body)["count"]), (200, count))
 
     def test_state_resets_on_start(self):
         self.server.data["products"].clear()

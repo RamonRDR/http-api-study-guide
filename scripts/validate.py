@@ -32,7 +32,8 @@ def required_groups():
     for base in ["docs/roadmap", "docs/adr/README"] + [
         "docs/specs/project-foundation/" + n for n in SPEC_DOCS
     ] + ["docs/specs/project-foundation/contracts/README",
-         "docs/specs/getting-started/README"] + [
+         "docs/specs/getting-started/README",
+         "docs/specs/http-messages-methods/README"] + [
         "docs/adr/" + str(i).zfill(4) + "-" + n
          for i, n in enumerate(ADR_SLUGS, 1)]:
         yield [base + ".md"] + [base + s + ".md" for s in LOCALES]
@@ -41,7 +42,7 @@ REGULAR_MODES = {"100644", "100755"}
 REQUIRED_FILES = ("LICENSE", ".gitignore", ".gitattributes", ".editorconfig",
                   ".github/pull_request_template.md", ".github/workflows/quality.yml",
                   "scripts/http_smoke.py", "scripts/validate_curriculum.py",
-                  "scripts/practice_api_smoke.py", "scripts/m00_smoke.py", "practice-api/inventory_api.py",
+                  "scripts/practice_api_smoke.py", "scripts/m00_smoke.py", "scripts/lesson_smoke.py", "scripts/m01_smoke.py", "practice-api/inventory_api.py",
                   "practice-api/data/inventory.json", "curriculum/manifest.json",
                   "schemas/curriculum-manifest.schema.json")
 

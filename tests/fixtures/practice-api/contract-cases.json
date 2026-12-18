@@ -1,5 +1,5 @@
 {
-  "contractVersion": "0.1.0",
+  "contractVersion": "0.2.0",
   "cases": [
     {
       "name": "health",
@@ -9,7 +9,7 @@
       "mediaType": "application/json",
       "body": {
         "status": "ok",
-        "apiVersion": "0.1.0"
+        "apiVersion": "0.2.0"
       }
     },
     {
@@ -137,17 +137,297 @@
     {
       "name": "method-not-allowed",
       "method": "DELETE",
-      "path": "/products/1",
+      "path": "/products",
       "status": 405,
       "mediaType": "application/problem+json",
       "headers": {
-        "Allow": "GET, HEAD"
+        "Allow": "GET, HEAD, POST, OPTIONS"
       },
       "body": {
         "type": "about:blank",
         "title": "Method Not Allowed",
         "status": 405,
         "detail": "This resource does not support DELETE."
+      }
+    },
+    {
+      "name": "filter-category",
+      "method": "GET",
+      "path": "/products?category=storage",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "items": [
+          {
+            "id": 3,
+            "sku": "STO-001",
+            "name": "Storage box small",
+            "category": "storage",
+            "priceCents": 890,
+            "quantity": 300
+          },
+          {
+            "id": 4,
+            "sku": "STO-002",
+            "name": "Storage box large",
+            "category": "storage",
+            "priceCents": 1590,
+            "quantity": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "search-encoded",
+      "method": "GET",
+      "path": "/products?q=box%20large",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "items": [
+          {
+            "id": 4,
+            "sku": "STO-002",
+            "name": "Storage box large",
+            "category": "storage",
+            "priceCents": 1590,
+            "quantity": 0
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "repeated-parameter",
+      "method": "GET",
+      "path": "/products?category=tools&category=cables",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Parameter category must appear at most once."
+      }
+    },
+    {
+      "name": "options-collection",
+      "method": "OPTIONS",
+      "path": "/products",
+      "status": 204,
+      "mediaType": null,
+      "headers": {
+        "Allow": "GET, HEAD, POST, OPTIONS"
+      },
+      "body": null
+    },
+    {
+      "name": "options-item",
+      "method": "OPTIONS",
+      "path": "/products/1",
+      "status": 204,
+      "mediaType": null,
+      "headers": {
+        "Allow": "GET, HEAD, PUT, PATCH, DELETE, OPTIONS"
+      },
+      "body": null
+    },
+    {
+      "name": "create",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"sku\": \"TOL-003\", \"name\": \"Cable crimper\", \"category\": \"tools\", \"priceCents\": 2990, \"quantity\": 25}",
+      "status": 201,
+      "mediaType": "application/json",
+      "headers": {
+        "Location": "/products/7"
+      },
+      "body": {
+        "sku": "TOL-003",
+        "name": "Cable crimper",
+        "category": "tools",
+        "priceCents": 2990,
+        "quantity": 25,
+        "id": 7
+      }
+    },
+    {
+      "name": "created-item",
+      "method": "GET",
+      "path": "/products/7",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "sku": "TOL-003",
+        "name": "Cable crimper",
+        "category": "tools",
+        "priceCents": 2990,
+        "quantity": 25,
+        "id": 7
+      }
+    },
+    {
+      "name": "create-duplicate-sku",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"sku\": \"TOL-003\", \"name\": \"Cable crimper\", \"category\": \"tools\", \"priceCents\": 2990, \"quantity\": 25}",
+      "status": 409,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Conflict",
+        "status": 409,
+        "detail": "A product with this sku already exists."
+      }
+    },
+    {
+      "name": "create-missing-field",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"sku\": \"TOL-004\", \"name\": \"Wire stripper\"}",
+      "status": 422,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Unprocessable Content",
+        "status": 422,
+        "detail": "Missing field: category."
+      }
+    },
+    {
+      "name": "create-wrong-media-type",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "text/plain"
+      },
+      "requestBody": "{\"sku\": \"TOL-003\", \"name\": \"Cable crimper\", \"category\": \"tools\", \"priceCents\": 2990, \"quantity\": 25}",
+      "status": 415,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Unsupported Media Type",
+        "status": 415,
+        "detail": "Send the body as application/json."
+      }
+    },
+    {
+      "name": "create-invalid-json",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"sku\": ",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Request body is not valid JSON."
+      }
+    },
+    {
+      "name": "replace",
+      "method": "PUT",
+      "path": "/products/7",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"sku\": \"TOL-003\", \"name\": \"Cable crimper pro\", \"category\": \"tools\", \"priceCents\": 3490, \"quantity\": 20}",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "sku": "TOL-003",
+        "name": "Cable crimper pro",
+        "category": "tools",
+        "priceCents": 3490,
+        "quantity": 20,
+        "id": 7
+      }
+    },
+    {
+      "name": "replace-incomplete",
+      "method": "PUT",
+      "path": "/products/7",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"quantity\": 5}",
+      "status": 422,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Unprocessable Content",
+        "status": 422,
+        "detail": "Missing field: sku."
+      }
+    },
+    {
+      "name": "partial-update",
+      "method": "PATCH",
+      "path": "/products/7",
+      "requestHeaders": {
+        "Content-Type": "application/merge-patch+json"
+      },
+      "requestBody": "{\"quantity\": 12}",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "sku": "TOL-003",
+        "name": "Cable crimper pro",
+        "category": "tools",
+        "priceCents": 3490,
+        "quantity": 12,
+        "id": 7
+      }
+    },
+    {
+      "name": "delete",
+      "method": "DELETE",
+      "path": "/products/7",
+      "status": 204,
+      "mediaType": null,
+      "body": null
+    },
+    {
+      "name": "delete-again",
+      "method": "DELETE",
+      "path": "/products/7",
+      "status": 404,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Not Found",
+        "status": 404,
+        "detail": "No product has this id."
+      }
+    },
+    {
+      "name": "post-on-item",
+      "method": "POST",
+      "path": "/products/1",
+      "status": 405,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Allow": "GET, HEAD, PUT, PATCH, DELETE, OPTIONS"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Method Not Allowed",
+        "status": 405,
+        "detail": "This resource does not support POST."
       }
     }
   ]

@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import socketserver
 import subprocess
 import sys
 import tempfile
@@ -61,9 +62,16 @@ class Handler(BaseHTTPRequestHandler):
         pass  # keep CI logs to the fixed results
 
 
+class LoopbackServer(ThreadingHTTPServer):
+    def server_bind(self):
+        # Skip HTTPServer's socket.getfqdn lookup, slow on some macOS setups.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def start_server():
-    server = ThreadingHTTPServer((HOST, 0), Handler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server = LoopbackServer((HOST, 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     thread.start()
     return server, thread
 

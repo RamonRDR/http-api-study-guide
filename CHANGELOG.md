@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Sprint 03 candidate: nine M01 lessons in three languages (27 files); Inventory Practice API 0.2.0 with POST, PUT, PATCH, DELETE, OPTIONS, query parameters, validation and problem details; contract cases 0.2.0; per-lesson M01 smoke with urllib and curl.
 - Sprint 02 candidate: eight M00 lessons in three languages (24 files), guide status in-progress, fixed M00 smoke against the Practice API with urllib and curl, publication and lesson-structure tests.
 - Sprint 01D candidate: planned curriculum manifest (11 modules, 93 entries), schema, curriculum validator and negative fixtures, preliminary contracts, Inventory Practice API 0.1.0 skeleton with fixed contract cases, CI on every pull request.
 - Sprint 01B merged (`a3b5879`); Sprint 01C strict required checks configured.
