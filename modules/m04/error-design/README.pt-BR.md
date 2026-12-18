@@ -33,7 +33,7 @@ Toda resposta tem Content-Type: application/problem+json e os mesmos quatro memb
 
 ```text
 HTTP/1.1 405 Method Not Allowed
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 114

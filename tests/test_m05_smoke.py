@@ -74,7 +74,7 @@ class M05SmokeTests(unittest.TestCase):
                     if line.startswith('{"') and "..." not in line}
                 with self.subTest(lesson=entry["id"], locale=locale):
                     self.assertLessEqual(shown, set(bodies) | {
-                        compact({"apiVersion": "0.6.0", "status": "ok"})})
+                        compact({"apiVersion": "0.7.0", "status": "ok"})})
                     self.assertLessEqual(set(re.findall(r"Content-Length: ([0-9]+)", lesson)), lengths)
 
     def test_practice_jwts_are_the_ones_the_server_signs(self):

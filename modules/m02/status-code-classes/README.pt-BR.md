@@ -51,7 +51,7 @@ A primeira requisição devolve HTTP/1.1 200 OK com `{"code":200,"reason":"OK"}`
 
 ```text
 HTTP/1.1 503 Service Unavailable
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 112

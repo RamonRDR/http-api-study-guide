@@ -10,7 +10,7 @@
 - 05 · JSON & Data Formats: in progress ([spec](specs/json-data-formats/README.md))
 - 06 · REST & API Design: in progress ([spec](specs/rest-api-design/README.md))
 - 07 · Authentication, Authorization & Security: in progress ([spec](specs/auth-security/README.md))
-- 08 · Caching, Performance & Reliability: planned
+- 08 · Caching, Performance & Reliability: in progress ([spec](specs/caching-reliability/README.md))
 - 09 · API Clients & Contracts: planned
 - 10 · Practical Projects: planned
 - 11 · HTTP & API Reference: planned

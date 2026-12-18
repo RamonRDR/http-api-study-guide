@@ -39,13 +39,13 @@ La solicitud local funciona sin TLS:
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 36
 Cache-Control: no-store
 
-{"apiVersion":"0.6.0","status":"ok"}
+{"apiVersion":"0.7.0","status":"ok"}
 ```
 
 Por HTTPS, las mismas líneas HTTP aparecen solo después de las líneas del handshake, y curl se detiene con un error si no puede verificar el certificado.

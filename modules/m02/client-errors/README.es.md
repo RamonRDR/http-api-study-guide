@@ -34,7 +34,7 @@ El POST con text/plain devuelve HTTP/1.1 415 Unsupported Media Type con `{"detai
 
 ```text
 HTTP/1.1 401 Unauthorized
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 105

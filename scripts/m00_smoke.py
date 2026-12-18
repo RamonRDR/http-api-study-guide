@@ -27,8 +27,8 @@ ALLOWED_FLAGS = {"-i": None, "-v": None, "-I": "HEAD"}
 URL_EXAMPLE = "http://127.0.0.1:8080/products/1?view=summary#price"
 URL_PARTS = {"scheme": "http", "hostname": "127.0.0.1", "port": 8080,
              "path": "/products/1", "query": "view=summary", "fragment": "price"}
-BANNER = re.compile(r"Inventory Practice API 0\.6\.0 listening on http://127\.0\.0\.1:([0-9]+) \(Ctrl\+C to stop\)")
-LESSON_BANNER = "Inventory Practice API 0.6.0 listening on http://127.0.0.1:8080 (Ctrl+C to stop)"
+BANNER = re.compile(r"Inventory Practice API 0\.7\.0 listening on http://127\.0\.0\.1:([0-9]+) \(Ctrl\+C to stop\)")
+LESSON_BANNER = "Inventory Practice API 0.7.0 listening on http://127.0.0.1:8080 (Ctrl+C to stop)"
 
 
 def products():
@@ -41,10 +41,10 @@ def problem(detail):
 
 def cases():
     items = products()
-    server = {"Server": "InventoryPracticeAPI/0.6.0", "Cache-Control": "no-store"}
+    server = {"Server": "InventoryPracticeAPI/0.7.0", "Cache-Control": "no-store"}
     return (
         {"command": "curl http://127.0.0.1:8080/health", "status": 200,
-         "mediaType": "application/json", "body": {"status": "ok", "apiVersion": "0.6.0"},
+         "mediaType": "application/json", "body": {"status": "ok", "apiVersion": "0.7.0"},
          "headers": dict(server, **{"Content-Length": "36"})},
         {"command": "curl http://127.0.0.1:8080/products", "status": 200,
          "mediaType": "application/json", "body": {"items": items, "count": 6}, "headers": server},
