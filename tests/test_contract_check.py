@@ -143,6 +143,20 @@ class DecodingAndRedirectTests(unittest.TestCase):
         self.assertEqual(checker.errors(document["whole"], {"enum": [2990]}, {}), [])
         self.assertEqual(checker.errors(document["rate"], {"enum": ["x"]}, {}), ['$: 0.1 is not one of ["x"]'])
 
+    def test_contract_and_response_numbers_compare_exactly(self):
+        value = checker.decode(b"0.1")
+        for schema in ({"const": 0.1}, {"enum": [0.1]}, {"minimum": 0.1}, {"maximum": 0.1}, {"type": "number"}):
+            with self.subTest(schema=schema):
+                self.assertEqual(checker.errors(value, schema, {}), [])
+        self.assertEqual(checker.errors(checker.decode(b'[0.1, {"a": 0.25}]'), {"const": [0.1, {"a": 0.25}]}, {}), [])
+        self.assertEqual(checker.errors(checker.decode(b"0.10000000000000001"), {"maximum": 0.1}, {}),
+                         ["$: above maximum 0.1"])
+        with tempfile.TemporaryDirectory() as folder:
+            contract = Path(folder) / "c.json"
+            contract.write_text('{"openapi": "3.1.0", "x": {"const": 0.1}}', encoding="utf-8")
+            loaded = checker.load_contract(contract)
+        self.assertEqual(checker.errors(value, loaded["x"], loaded), [])
+
     def test_non_json_constants_are_not_json(self):
         for raw in (b"NaN", b"Infinity", b"-Infinity", b'{"a": [NaN]}'):
             with self.subTest(raw=raw):

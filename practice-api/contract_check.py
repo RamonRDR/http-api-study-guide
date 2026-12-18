@@ -68,8 +68,18 @@ def decode(raw):
     return json.loads(raw.decode("utf-8"), parse_float=Decimal, parse_constant=reject_constant)
 
 
+def load_contract(path):
+    """Read a contract with the same exact numbers as decode(), so 0.1 in both is equal."""
+    return json.loads(Path(path).read_text(encoding="utf-8"), parse_float=Decimal, parse_constant=reject_constant)
+
+
 def is_number(value):
     return type(value) in (int, float, Decimal)
+
+
+def exact(number):
+    """Compare numbers by the decimal they were written as: a float 0.1 is Decimal 0.1."""
+    return Decimal(repr(number)) if type(number) is float else number
 
 
 def plain(value):
@@ -126,7 +136,7 @@ def same(left, right):
     if isinstance(left, bool) or isinstance(right, bool):
         return type(left) is type(right) and left == right
     if is_number(left) and is_number(right):
-        return left == right
+        return exact(left) == exact(right)
     if isinstance(left, list) and isinstance(right, list):
         return len(left) == len(right) and all(same(a, b) for a, b in zip(left, right))
     if isinstance(left, dict) and isinstance(right, dict):
@@ -158,18 +168,18 @@ def errors(value, schema, contract, where="$", hops=0):
         elif matches > 1:
             found.append("%s: matches %d of %d oneOf schemas, not exactly one" % (where, matches, len(results)))
     if "const" in schema and not same(value, schema["const"]):
-        found.append("%s: expected %s" % (where, json.dumps(schema["const"])))
+        found.append("%s: expected %s" % (where, json.dumps(plain(schema["const"]))))
     if "enum" in schema and not any(same(value, option) for option in schema["enum"]):
-        found.append("%s: %s is not one of %s" % (where, json.dumps(plain(value)), json.dumps(schema["enum"])))
+        found.append("%s: %s is not one of %s" % (where, json.dumps(plain(value)), json.dumps(plain(schema["enum"]))))
     expected = schema.get("type")
     if expected is not None:
         names = expected if isinstance(expected, list) else [expected]
         if not any(type_matches(value, name) for name in names):
             return found + ["%s: expected %s" % (where, " or ".join(names))]
     if is_number(value):
-        if "minimum" in schema and value < schema["minimum"]:
+        if "minimum" in schema and exact(value) < exact(schema["minimum"]):
             found.append("%s: below minimum %s" % (where, schema["minimum"]))
-        if "maximum" in schema and value > schema["maximum"]:
+        if "maximum" in schema and exact(value) > exact(schema["maximum"]):
             found.append("%s: above maximum %s" % (where, schema["maximum"]))
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0):
@@ -259,7 +269,7 @@ def check_one(contract, base, method, path, body):
 
 def run(contract_path=DEFAULT_CONTRACT, base=DEFAULT_BASE, out=sys.stdout):
     try:
-        contract = json.loads(Path(contract_path).read_text(encoding="utf-8"), parse_constant=reject_constant)
+        contract = load_contract(contract_path)
         if not isinstance(contract, dict) or not str(contract.get("openapi", "")).startswith("3."):
             raise ContractError("not an OpenAPI 3 document")
         counts = {"PASS": 0, "FAIL": 0, "SKIP": 0}
