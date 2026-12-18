@@ -1,0 +1,2342 @@
+{
+  "categories": [
+    {
+      "id": "m09.methods",
+      "entries": [
+        {
+          "name": "GET",
+          "syntax": "GET /products/1 HTTP/1.1",
+          "intent": {
+            "en": "Read a representation of a resource.",
+            "pt-BR": "Ler uma representação de um recurso.",
+            "es": "Leer una representación de un recurso."
+          },
+          "effect": {
+            "en": "Safe, idempotent and cacheable; the server must not change state. A body in a GET request has no defined meaning.",
+            "pt-BR": "Seguro, idempotente e cacheável; o servidor não deve mudar estado. Um corpo em uma requisição GET não tem significado definido.",
+            "es": "Seguro, idempotente y cacheable; el servidor no debe cambiar estado. Un cuerpo en una solicitud GET no tiene significado definido."
+          },
+          "clients": {
+            "en": "curl sends GET by default; Invoke-RestMethod and urllib.request.urlopen too; browsers use it for links and the address bar.",
+            "pt-BR": "O curl envia GET por padrão; Invoke-RestMethod e urllib.request.urlopen também; navegadores o usam em links e na barra de endereço.",
+            "es": "curl envía GET por defecto; Invoke-RestMethod y urllib.request.urlopen también; los navegadores lo usan en enlaces y en la barra de direcciones."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/1",
+            "status": 200
+          }
+        },
+        {
+          "name": "HEAD",
+          "syntax": "HEAD /products/6 HTTP/1.1",
+          "intent": {
+            "en": "Get only the status and headers that a GET would return.",
+            "pt-BR": "Obter só o status e os cabeçalhos que um GET devolveria.",
+            "es": "Obtener solo el estado y las cabeceras que devolvería un GET."
+          },
+          "effect": {
+            "en": "Safe and idempotent; the response has no body but may carry the Content-Length the body would have.",
+            "pt-BR": "Seguro e idempotente; a resposta não tem corpo, mas pode trazer o Content-Length que o corpo teria.",
+            "es": "Seguro e idempotente; la respuesta no tiene cuerpo, pero puede llevar el Content-Length que tendría el cuerpo."
+          },
+          "clients": {
+            "en": "curl -I sends HEAD (curl -X HEAD waits for a body that never comes); PowerShell uses -Method Head; urllib needs Request with method HEAD.",
+            "pt-BR": "O curl -I envia HEAD (curl -X HEAD espera um corpo que nunca vem); o PowerShell usa -Method Head; o urllib precisa de Request com method HEAD.",
+            "es": "curl -I envía HEAD (curl -X HEAD espera un cuerpo que nunca llega); PowerShell usa -Method Head; urllib necesita Request con method HEAD."
+          },
+          "example": {
+            "command": "curl -I http://127.0.0.1:8080/products/6",
+            "status": 200
+          }
+        },
+        {
+          "name": "POST",
+          "syntax": "POST /products HTTP/1.1",
+          "intent": {
+            "en": "Submit data for the resource to process, usually to create a member of a collection.",
+            "pt-BR": "Enviar dados para o recurso processar, normalmente para criar um item de uma coleção.",
+            "es": "Enviar datos para que el recurso los procese, normalmente para crear un elemento de una colección."
+          },
+          "effect": {
+            "en": "Not safe and not idempotent: repeating it may create duplicates unless an Idempotency-Key is used. A creation answers 201 with Location.",
+            "pt-BR": "Não é seguro nem idempotente: repetir pode criar duplicatas, a menos que se use uma Idempotency-Key. Uma criação responde 201 com Location.",
+            "es": "No es seguro ni idempotente: repetirlo puede crear duplicados salvo que se use una Idempotency-Key. Una creación responde 201 con Location."
+          },
+          "clients": {
+            "en": "curl switches to POST with -d or --json; PowerShell needs -Method Post and -ContentType; urllib sends POST when data is given.",
+            "pt-BR": "O curl muda para POST com -d ou --json; o PowerShell precisa de -Method Post e -ContentType; o urllib envia POST quando há data.",
+            "es": "curl cambia a POST con -d o --json; PowerShell necesita -Method Post y -ContentType; urllib envía POST cuando se le da data."
+          },
+          "example": {
+            "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+            "status": 201
+          }
+        },
+        {
+          "name": "PUT",
+          "syntax": "PUT /products/1 HTTP/1.1",
+          "intent": {
+            "en": "Replace the whole state of a resource with the representation sent.",
+            "pt-BR": "Substituir todo o estado de um recurso pela representação enviada.",
+            "es": "Reemplazar todo el estado de un recurso por la representación enviada."
+          },
+          "effect": {
+            "en": "Idempotent but not safe: sending the same document twice leaves the same result. Missing fields are an error on the Practice API, answered with 422.",
+            "pt-BR": "Idempotente mas não seguro: enviar o mesmo documento duas vezes deixa o mesmo resultado. Campos ausentes são erro na Practice API, respondidos com 422.",
+            "es": "Idempotente pero no seguro: enviar el mismo documento dos veces deja el mismo resultado. Los campos ausentes son un error en la Practice API, respondido con 422."
+          },
+          "clients": {
+            "en": "curl needs -X PUT with -d; PowerShell uses -Method Put; urllib uses Request with method PUT; HTML forms cannot send PUT.",
+            "pt-BR": "O curl precisa de -X PUT com -d; o PowerShell usa -Method Put; o urllib usa Request com method PUT; formulários HTML não enviam PUT.",
+            "es": "curl necesita -X PUT con -d; PowerShell usa -Method Put; urllib usa Request con method PUT; los formularios HTML no envían PUT."
+          },
+          "example": {
+            "command": "curl -i -X PUT -H 'Content-Type: application/json' -d '{\"quantity\":1}' http://127.0.0.1:8080/products/1",
+            "status": 422
+          }
+        },
+        {
+          "name": "PATCH",
+          "syntax": "PATCH /products/1 HTTP/1.1",
+          "intent": {
+            "en": "Change part of a resource with a patch document.",
+            "pt-BR": "Alterar parte de um recurso com um documento de patch.",
+            "es": "Cambiar parte de un recurso con un documento de patch."
+          },
+          "effect": {
+            "en": "Not safe and not idempotent in general; a JSON merge patch (application/merge-patch+json) replaces only the fields it contains.",
+            "pt-BR": "Não é seguro nem idempotente em geral; um JSON merge patch (application/merge-patch+json) substitui só os campos que contém.",
+            "es": "No es seguro ni idempotente en general; un JSON merge patch (application/merge-patch+json) reemplaza solo los campos que contiene."
+          },
+          "clients": {
+            "en": "curl needs -X PATCH; PowerShell uses -Method Patch; urllib uses Request with method PATCH; set the patch media type explicitly in every client.",
+            "pt-BR": "O curl precisa de -X PATCH; o PowerShell usa -Method Patch; o urllib usa Request com method PATCH; defina o media type do patch explicitamente em todo cliente.",
+            "es": "curl necesita -X PATCH; PowerShell usa -Method Patch; urllib usa Request con method PATCH; indica el media type del patch explícitamente en cada cliente."
+          },
+          "example": {
+            "command": "curl -i -X PATCH -H 'Content-Type: application/merge-patch+json' -d '{\"priceCents\":-5}' http://127.0.0.1:8080/products/1",
+            "status": 422
+          }
+        },
+        {
+          "name": "DELETE",
+          "syntax": "DELETE /products/6 HTTP/1.1",
+          "intent": {
+            "en": "Remove the association between the URL and the resource.",
+            "pt-BR": "Remover a associação entre a URL e o recurso.",
+            "es": "Eliminar la asociación entre la URL y el recurso."
+          },
+          "effect": {
+            "en": "Idempotent: the state after one or many deletes is the same, although later calls may answer 404. Success is often 204 without a body.",
+            "pt-BR": "Idempotente: o estado depois de um ou vários deletes é o mesmo, embora chamadas seguintes possam responder 404. O sucesso costuma ser 204 sem corpo.",
+            "es": "Idempotente: el estado tras uno o varios deletes es el mismo, aunque las llamadas siguientes puedan responder 404. El éxito suele ser 204 sin cuerpo."
+          },
+          "clients": {
+            "en": "curl needs -X DELETE; PowerShell uses -Method Delete; urllib uses Request with method DELETE; browsers send it only from scripts.",
+            "pt-BR": "O curl precisa de -X DELETE; o PowerShell usa -Method Delete; o urllib usa Request com method DELETE; navegadores só o enviam por scripts.",
+            "es": "curl necesita -X DELETE; PowerShell usa -Method Delete; urllib usa Request con method DELETE; los navegadores solo lo envían desde scripts."
+          },
+          "example": {
+            "command": "curl -i -X DELETE http://127.0.0.1:8080/products",
+            "status": 405
+          }
+        },
+        {
+          "name": "OPTIONS",
+          "syntax": "OPTIONS /products HTTP/1.1",
+          "intent": {
+            "en": "Ask which methods and options a resource supports.",
+            "pt-BR": "Perguntar quais métodos e opções um recurso suporta.",
+            "es": "Preguntar qué métodos y opciones admite un recurso."
+          },
+          "effect": {
+            "en": "Safe and idempotent; the Allow header lists the methods. Browsers also use OPTIONS for CORS preflight requests.",
+            "pt-BR": "Seguro e idempotente; o cabeçalho Allow lista os métodos. Navegadores também usam OPTIONS nas requisições de preflight do CORS.",
+            "es": "Seguro e idempotente; la cabecera Allow enumera los métodos. Los navegadores también usan OPTIONS en las solicitudes preflight de CORS."
+          },
+          "clients": {
+            "en": "curl needs -X OPTIONS; PowerShell uses -Method Options; urllib uses Request with method OPTIONS; browsers send preflights automatically.",
+            "pt-BR": "O curl precisa de -X OPTIONS; o PowerShell usa -Method Options; o urllib usa Request com method OPTIONS; navegadores enviam preflights automaticamente.",
+            "es": "curl necesita -X OPTIONS; PowerShell usa -Method Options; urllib usa Request con method OPTIONS; los navegadores envían preflights automáticamente."
+          },
+          "example": {
+            "command": "curl -i -X OPTIONS http://127.0.0.1:8080/products",
+            "status": 204
+          }
+        },
+        {
+          "name": "TRACE",
+          "syntax": "TRACE /products HTTP/1.1",
+          "intent": {
+            "en": "Ask the server to echo the request it received, for diagnostics.",
+            "pt-BR": "Pedir ao servidor que devolva a requisição recebida, para diagnóstico.",
+            "es": "Pedir al servidor que devuelva la solicitud recibida, para diagnóstico."
+          },
+          "effect": {
+            "en": "Safe and idempotent, but usually disabled because echoed headers can leak credentials. The Practice API does not implement it.",
+            "pt-BR": "Seguro e idempotente, mas normalmente desativado porque cabeçalhos ecoados podem vazar credenciais. A Practice API não o implementa.",
+            "es": "Seguro e idempotente, pero suele estar desactivado porque las cabeceras devueltas pueden filtrar credenciales. La Practice API no lo implementa."
+          },
+          "clients": {
+            "en": "curl can send it with -X TRACE; PowerShell with -Method Trace; browsers refuse to send TRACE from scripts.",
+            "pt-BR": "O curl pode enviá-lo com -X TRACE; o PowerShell com -Method Trace; navegadores se recusam a enviar TRACE por scripts.",
+            "es": "curl puede enviarlo con -X TRACE; PowerShell con -Method Trace; los navegadores se niegan a enviar TRACE desde scripts."
+          }
+        },
+        {
+          "name": "CONNECT",
+          "syntax": "CONNECT api.example.com:443 HTTP/1.1",
+          "intent": {
+            "en": "Ask a proxy to open a tunnel to another host, typically for HTTPS.",
+            "pt-BR": "Pedir a um proxy que abra um túnel para outro host, normalmente para HTTPS.",
+            "es": "Pedir a un proxy que abra un túnel hacia otro host, normalmente para HTTPS."
+          },
+          "effect": {
+            "en": "Used between a client and a proxy, not against an API; after a 2xx answer the connection carries raw bytes. The Practice API does not implement it.",
+            "pt-BR": "Usado entre um cliente e um proxy, não contra uma API; depois de uma resposta 2xx a conexão carrega bytes crus. A Practice API não o implementa.",
+            "es": "Se usa entre un cliente y un proxy, no contra una API; tras una respuesta 2xx la conexión transporta bytes crudos. La Practice API no lo implementa."
+          },
+          "clients": {
+            "en": "curl sends CONNECT itself when an HTTPS proxy is configured (-x or HTTPS_PROXY); PowerShell and urllib do the same through their proxy settings.",
+            "pt-BR": "O curl envia CONNECT sozinho quando há um proxy HTTPS configurado (-x ou HTTPS_PROXY); o PowerShell e o urllib fazem o mesmo pelas configurações de proxy.",
+            "es": "curl envía CONNECT por sí mismo cuando hay un proxy HTTPS configurado (-x o HTTPS_PROXY); PowerShell y urllib hacen lo mismo con su configuración de proxy."
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.status-codes",
+      "entries": [
+        {
+          "name": "200 OK",
+          "syntax": "HTTP/1.1 200 OK",
+          "intent": {
+            "en": "The request succeeded and the body carries the result.",
+            "pt-BR": "A requisição deu certo e o corpo traz o resultado.",
+            "es": "La solicitud tuvo éxito y el cuerpo lleva el resultado."
+          },
+          "effect": {
+            "en": "For GET the body is the representation; for other methods it describes the outcome. Cacheable by default for GET and HEAD.",
+            "pt-BR": "No GET o corpo é a representação; em outros métodos ele descreve o resultado. Cacheável por padrão em GET e HEAD.",
+            "es": "En GET el cuerpo es la representación; en otros métodos describe el resultado. Cacheable por defecto en GET y HEAD."
+          },
+          "clients": {
+            "en": "All clients treat it as success; Invoke-RestMethod returns the parsed body directly, urllib returns a response object.",
+            "pt-BR": "Todos os clientes o tratam como sucesso; o Invoke-RestMethod devolve o corpo já interpretado, o urllib devolve um objeto de resposta.",
+            "es": "Todos los clientes lo tratan como éxito; Invoke-RestMethod devuelve el cuerpo ya interpretado, urllib devuelve un objeto de respuesta."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/status/200",
+            "status": 200
+          }
+        },
+        {
+          "name": "201 Created",
+          "syntax": "HTTP/1.1 201 Created",
+          "intent": {
+            "en": "A new resource was created.",
+            "pt-BR": "Um novo recurso foi criado.",
+            "es": "Se creó un nuevo recurso."
+          },
+          "effect": {
+            "en": "The Location header points to the new resource and the body usually contains it. Repeating the request may create another one.",
+            "pt-BR": "O cabeçalho Location aponta para o novo recurso e o corpo normalmente o contém. Repetir a requisição pode criar outro.",
+            "es": "La cabecera Location apunta al nuevo recurso y el cuerpo suele contenerlo. Repetir la solicitud puede crear otro."
+          },
+          "clients": {
+            "en": "Clients do not follow Location automatically after a 201; read it yourself. Invoke-RestMethod hides headers unless you use -ResponseHeadersVariable.",
+            "pt-BR": "Clientes não seguem o Location automaticamente depois de um 201; leia-o você mesmo. O Invoke-RestMethod esconde os cabeçalhos, a menos que você use -ResponseHeadersVariable.",
+            "es": "Los clientes no siguen Location automáticamente tras un 201; léelo tú. Invoke-RestMethod oculta las cabeceras salvo que uses -ResponseHeadersVariable."
+          },
+          "example": {
+            "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+            "status": 201
+          }
+        },
+        {
+          "name": "204 No Content",
+          "syntax": "HTTP/1.1 204 No Content",
+          "intent": {
+            "en": "The request succeeded and there is intentionally no body.",
+            "pt-BR": "A requisição deu certo e propositalmente não há corpo.",
+            "es": "La solicitud tuvo éxito y a propósito no hay cuerpo."
+          },
+          "effect": {
+            "en": "Common after DELETE, OPTIONS or an update that returns nothing. Clients must not wait for a body.",
+            "pt-BR": "Comum depois de DELETE, OPTIONS ou de uma atualização que não devolve nada. Clientes não devem esperar um corpo.",
+            "es": "Común tras DELETE, OPTIONS o una actualización que no devuelve nada. Los clientes no deben esperar un cuerpo."
+          },
+          "clients": {
+            "en": "curl prints nothing after the headers; Invoke-RestMethod returns an empty result; urllib read returns empty bytes.",
+            "pt-BR": "O curl não imprime nada depois dos cabeçalhos; o Invoke-RestMethod devolve um resultado vazio; o read do urllib devolve bytes vazios.",
+            "es": "curl no imprime nada tras las cabeceras; Invoke-RestMethod devuelve un resultado vacío; read de urllib devuelve bytes vacíos."
+          },
+          "example": {
+            "command": "curl -i -X OPTIONS http://127.0.0.1:8080/products",
+            "status": 204
+          }
+        },
+        {
+          "name": "301 Moved Permanently",
+          "syntax": "HTTP/1.1 301 Moved Permanently",
+          "intent": {
+            "en": "The resource has a new permanent URL, given in Location.",
+            "pt-BR": "O recurso tem uma nova URL permanente, informada no Location.",
+            "es": "El recurso tiene una nueva URL permanente, indicada en Location."
+          },
+          "effect": {
+            "en": "Clients and caches should use the new URL from now on. Some clients change POST into GET when following it; 308 forbids that.",
+            "pt-BR": "Clientes e caches devem usar a nova URL daqui em diante. Alguns clientes trocam POST por GET ao segui-lo; o 308 proíbe isso.",
+            "es": "Clientes y cachés deben usar la nueva URL a partir de ahora. Algunos clientes cambian POST por GET al seguirlo; 308 lo prohíbe."
+          },
+          "clients": {
+            "en": "curl follows redirects only with -L; PowerShell follows them by default; urllib follows them by default only for GET and HEAD, turns a POST into GET on 301 to 303 and raises HTTPError for other writes; browsers follow them and update the address bar.",
+            "pt-BR": "O curl só segue redirecionamentos com -L; o PowerShell os segue por padrão; o urllib os segue por padrão só em GET e HEAD, transforma um POST em GET de 301 a 303 e lança HTTPError nas demais escritas; navegadores os seguem e atualizam a barra de endereço.",
+            "es": "curl solo sigue redirecciones con -L; PowerShell las sigue por defecto; urllib las sigue por defecto solo en GET y HEAD, convierte un POST en GET de 301 a 303 y lanza HTTPError en las demás escrituras; los navegadores las siguen y actualizan la barra de direcciones."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/status/301",
+            "status": 301
+          }
+        },
+        {
+          "name": "304 Not Modified",
+          "syntax": "HTTP/1.1 304 Not Modified",
+          "intent": {
+            "en": "The cached copy the client holds is still valid.",
+            "pt-BR": "A cópia em cache que o cliente tem continua válida.",
+            "es": "La copia en caché que tiene el cliente sigue siendo válida."
+          },
+          "effect": {
+            "en": "Answer to a conditional GET with If-None-Match or If-Modified-Since. There is no body; the client reuses its stored representation.",
+            "pt-BR": "Resposta a um GET condicional com If-None-Match ou If-Modified-Since. Não há corpo; o cliente reutiliza a representação guardada.",
+            "es": "Respuesta a un GET condicional con If-None-Match o If-Modified-Since. No hay cuerpo; el cliente reutiliza la representación guardada."
+          },
+          "clients": {
+            "en": "Browsers send the validators and handle 304 for you; with curl, PowerShell and urllib you send the header and keep the copy yourself. urllib raises HTTPError for 304.",
+            "pt-BR": "Navegadores enviam os validadores e tratam o 304 sozinhos; com curl, PowerShell e urllib você envia o cabeçalho e guarda a cópia. O urllib lança HTTPError para 304.",
+            "es": "Los navegadores envían los validadores y gestionan el 304 solos; con curl, PowerShell y urllib envías la cabecera y guardas la copia tú. urllib lanza HTTPError para 304."
+          },
+          "example": {
+            "command": "curl -i -H 'If-None-Match: \"catalog-v1\"' http://127.0.0.1:8080/lab/cache/catalog",
+            "status": 304
+          }
+        },
+        {
+          "name": "400 Bad Request",
+          "syntax": "HTTP/1.1 400 Bad Request",
+          "intent": {
+            "en": "The request is malformed: syntax, parameters or headers the server cannot accept.",
+            "pt-BR": "A requisição está malformada: sintaxe, parâmetros ou cabeçalhos que o servidor não aceita.",
+            "es": "La solicitud está mal formada: sintaxis, parámetros o cabeceras que el servidor no acepta."
+          },
+          "effect": {
+            "en": "Fix the request before retrying; sending it again unchanged gives the same answer. The problem detail names what is wrong.",
+            "pt-BR": "Corrija a requisição antes de tentar de novo; reenviá-la igual dá a mesma resposta. O detail do problema diz o que está errado.",
+            "es": "Corrige la solicitud antes de reintentar; reenviarla igual da la misma respuesta. El detail del problema indica qué está mal."
+          },
+          "clients": {
+            "en": "curl exits with 0 unless --fail is used; Invoke-RestMethod throws an error you must catch; urllib raises HTTPError with the body readable.",
+            "pt-BR": "O curl termina com 0, a menos que se use --fail; o Invoke-RestMethod lança um erro que você precisa capturar; o urllib lança HTTPError com o corpo legível.",
+            "es": "curl termina con 0 salvo que se use --fail; Invoke-RestMethod lanza un error que debes capturar; urllib lanza HTTPError con el cuerpo legible."
+          },
+          "example": {
+            "command": "curl -i 'http://127.0.0.1:8080/products?category=tools&category=cables'",
+            "status": 400
+          }
+        },
+        {
+          "name": "401 Unauthorized",
+          "syntax": "HTTP/1.1 401 Unauthorized",
+          "intent": {
+            "en": "Authentication is missing or invalid.",
+            "pt-BR": "A autenticação está ausente ou é inválida.",
+            "es": "La autenticación falta o no es válida."
+          },
+          "effect": {
+            "en": "The WWW-Authenticate header says which schemes are accepted. Send credentials, or replace them; retrying the same request will not help.",
+            "pt-BR": "O cabeçalho WWW-Authenticate diz quais esquemas são aceitos. Envie credenciais ou troque-as; repetir a mesma requisição não adianta.",
+            "es": "La cabecera WWW-Authenticate indica qué esquemas se aceptan. Envía credenciales o reemplázalas; repetir la misma solicitud no sirve."
+          },
+          "clients": {
+            "en": "Browsers show a login dialog for Basic challenges; curl, PowerShell and urllib just return the error unless credentials are configured.",
+            "pt-BR": "Navegadores mostram uma janela de login para desafios Basic; curl, PowerShell e urllib só devolvem o erro, a menos que haja credenciais configuradas.",
+            "es": "Los navegadores muestran un diálogo de inicio de sesión para desafíos Basic; curl, PowerShell y urllib solo devuelven el error salvo que haya credenciales configuradas."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/whoami",
+            "status": 401
+          }
+        },
+        {
+          "name": "403 Forbidden",
+          "syntax": "HTTP/1.1 403 Forbidden",
+          "intent": {
+            "en": "The client is known but not allowed to do this.",
+            "pt-BR": "O cliente é conhecido, mas não tem permissão para isso.",
+            "es": "El cliente es conocido, pero no tiene permiso para esto."
+          },
+          "effect": {
+            "en": "An authorization decision: other credentials or more scopes are needed. Retrying with the same credential cannot succeed.",
+            "pt-BR": "Uma decisão de autorização: são necessárias outras credenciais ou mais scopes. Tentar de novo com a mesma credencial não dá certo.",
+            "es": "Una decisión de autorización: se necesitan otras credenciales o más scopes. Reintentar con la misma credencial no puede funcionar."
+          },
+          "clients": {
+            "en": "All clients surface it as an error; none retries or prompts automatically.",
+            "pt-BR": "Todos os clientes o apresentam como erro; nenhum tenta de novo ou pede login automaticamente.",
+            "es": "Todos los clientes lo muestran como error; ninguno reintenta ni pide credenciales automáticamente."
+          },
+          "example": {
+            "command": "curl -i -H 'Authorization: Bearer practice-token-reader' http://127.0.0.1:8080/lab/admin",
+            "status": 403
+          }
+        },
+        {
+          "name": "404 Not Found",
+          "syntax": "HTTP/1.1 404 Not Found",
+          "intent": {
+            "en": "No resource exists at this URL, or the server will not say it does.",
+            "pt-BR": "Não existe recurso nesta URL, ou o servidor não quer dizer que existe.",
+            "es": "No existe ningún recurso en esta URL, o el servidor no quiere decir que existe."
+          },
+          "effect": {
+            "en": "Check the path and the id. A server may answer 404 instead of 403 to hide that a resource exists.",
+            "pt-BR": "Confira o caminho e o id. Um servidor pode responder 404 em vez de 403 para esconder que um recurso existe.",
+            "es": "Revisa la ruta y el id. Un servidor puede responder 404 en lugar de 403 para ocultar que un recurso existe."
+          },
+          "clients": {
+            "en": "Same handling as other client errors in each client; browsers show the error page the server sends.",
+            "pt-BR": "Mesmo tratamento dos outros erros do cliente em cada cliente; navegadores mostram a página de erro que o servidor envia.",
+            "es": "Mismo tratamiento que otros errores del cliente en cada cliente; los navegadores muestran la página de error que envía el servidor."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/99",
+            "status": 404
+          }
+        },
+        {
+          "name": "422 Unprocessable Content",
+          "syntax": "HTTP/1.1 422 Unprocessable Content",
+          "intent": {
+            "en": "The request is well formed but its content breaks the rules.",
+            "pt-BR": "A requisição está bem formada, mas seu conteúdo viola as regras.",
+            "es": "La solicitud está bien formada, pero su contenido incumple las reglas."
+          },
+          "effect": {
+            "en": "Validation failed: a required field is missing or a value is out of range. Fix the data, not the syntax.",
+            "pt-BR": "A validação falhou: falta um campo obrigatório ou um valor está fora da faixa. Corrija os dados, não a sintaxe.",
+            "es": "La validación falló: falta un campo obligatorio o un valor está fuera de rango. Corrige los datos, no la sintaxis."
+          },
+          "clients": {
+            "en": "Handled like other client errors; read the problem detail to show the user what to change.",
+            "pt-BR": "Tratado como os outros erros do cliente; leia o detail do problema para mostrar ao usuário o que mudar.",
+            "es": "Se trata como otros errores del cliente; lee el detail del problema para mostrar al usuario qué cambiar."
+          },
+          "example": {
+            "command": "curl -i -X PUT -H 'Content-Type: application/json' -d '{\"quantity\":1}' http://127.0.0.1:8080/products/1",
+            "status": 422
+          }
+        },
+        {
+          "name": "429 Too Many Requests",
+          "syntax": "HTTP/1.1 429 Too Many Requests",
+          "intent": {
+            "en": "The client sent too many requests in a time window.",
+            "pt-BR": "O cliente enviou requisições demais em uma janela de tempo.",
+            "es": "El cliente envió demasiadas solicitudes en una ventana de tiempo."
+          },
+          "effect": {
+            "en": "Wait before retrying; Retry-After, when present, says how long. Retrying at once makes it worse.",
+            "pt-BR": "Espere antes de tentar de novo; o Retry-After, quando existe, diz quanto tempo. Tentar de novo na hora piora.",
+            "es": "Espera antes de reintentar; Retry-After, cuando existe, indica cuánto tiempo. Reintentar enseguida lo empeora."
+          },
+          "clients": {
+            "en": "No client waits for you: curl has --retry, PowerShell 7 has -MaximumRetryCount and -RetryIntervalSec, urllib has nothing built in.",
+            "pt-BR": "Nenhum cliente espera por você: o curl tem --retry, o PowerShell 7 tem -MaximumRetryCount e -RetryIntervalSec, o urllib não tem nada embutido.",
+            "es": "Ningún cliente espera por ti: curl tiene --retry, PowerShell 7 tiene -MaximumRetryCount y -RetryIntervalSec, urllib no trae nada integrado."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/status/429",
+            "status": 429
+          }
+        },
+        {
+          "name": "503 Service Unavailable",
+          "syntax": "HTTP/1.1 503 Service Unavailable",
+          "intent": {
+            "en": "The server cannot handle the request right now.",
+            "pt-BR": "O servidor não consegue atender a requisição agora.",
+            "es": "El servidor no puede atender la solicitud ahora."
+          },
+          "effect": {
+            "en": "A temporary condition such as overload or maintenance. Retry later with backoff, honoring Retry-After.",
+            "pt-BR": "Uma condição temporária, como sobrecarga ou manutenção. Tente de novo mais tarde com backoff, respeitando o Retry-After.",
+            "es": "Una condición temporal, como sobrecarga o mantenimiento. Reintenta más tarde con backoff, respetando Retry-After."
+          },
+          "clients": {
+            "en": "curl --retry treats 503 as a transient error and retries it; PowerShell 7 retries with -MaximumRetryCount; with urllib you write the loop yourself.",
+            "pt-BR": "O curl --retry trata 503 como erro transitório e tenta de novo; o PowerShell 7 tenta de novo com -MaximumRetryCount; com urllib você escreve o laço.",
+            "es": "curl --retry trata 503 como un error transitorio y lo reintenta; PowerShell 7 reintenta con -MaximumRetryCount; con urllib escribes el bucle tú."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/status/503",
+            "status": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.request-headers",
+      "entries": [
+        {
+          "name": "Host",
+          "syntax": "Host: 127.0.0.1:8080",
+          "intent": {
+            "en": "Name the host and port the request is for.",
+            "pt-BR": "Indicar o host e a porta a que a requisição se destina.",
+            "es": "Indicar el host y el puerto al que va la solicitud."
+          },
+          "effect": {
+            "en": "Required in HTTP/1.1; one server address can serve many sites, and Host picks the site. A wrong Host can reach the wrong application.",
+            "pt-BR": "Obrigatório no HTTP/1.1; um endereço de servidor pode atender vários sites, e o Host escolhe o site. Um Host errado pode chegar à aplicação errada.",
+            "es": "Obligatorio en HTTP/1.1; una dirección de servidor puede atender varios sitios, y Host elige el sitio. Un Host equivocado puede llegar a la aplicación equivocada."
+          },
+          "clients": {
+            "en": "Every client sets it from the URL; curl -v shows it, and curl -H 'Host: name' overrides it for testing.",
+            "pt-BR": "Todo cliente o define a partir da URL; o curl -v o mostra, e o curl -H 'Host: nome' o substitui para testes.",
+            "es": "Todo cliente lo define a partir de la URL; curl -v lo muestra, y curl -H 'Host: nombre' lo reemplaza para pruebas."
+          },
+          "example": {
+            "command": "curl -v http://127.0.0.1:8080/products/3",
+            "status": 200
+          }
+        },
+        {
+          "name": "Accept",
+          "syntax": "Accept: application/json",
+          "intent": {
+            "en": "Tell the server which media types the client can handle.",
+            "pt-BR": "Dizer ao servidor quais media types o cliente consegue tratar.",
+            "es": "Decir al servidor qué media types puede manejar el cliente."
+          },
+          "effect": {
+            "en": "Drives content negotiation; q values rank alternatives and q=0 excludes one. The Practice API answers 406 when JSON is excluded.",
+            "pt-BR": "Guia a negociação de conteúdo; valores q ordenam alternativas e q=0 exclui uma. A Practice API responde 406 quando JSON é excluído.",
+            "es": "Guía la negociación de contenido; los valores q ordenan alternativas y q=0 excluye una. La Practice API responde 406 cuando se excluye JSON."
+          },
+          "clients": {
+            "en": "curl sends an Accept header that allows any type by default; urllib sends no Accept header unless you add one; browsers send a long list favoring HTML.",
+            "pt-BR": "O curl envia por padrão um Accept que permite qualquer tipo; o urllib não envia Accept, a menos que você o acrescente; navegadores enviam uma lista longa que favorece HTML.",
+            "es": "curl envía por defecto un Accept que permite cualquier tipo; urllib no envía Accept salvo que lo añadas; los navegadores envían una lista larga que favorece HTML."
+          },
+          "example": {
+            "command": "curl -i -H 'Accept: application/json' http://127.0.0.1:8080/products/5",
+            "status": 200
+          }
+        },
+        {
+          "name": "Accept-Encoding",
+          "syntax": "Accept-Encoding: gzip, br;q=0.8",
+          "intent": {
+            "en": "List the content codings, such as gzip, the client can decompress.",
+            "pt-BR": "Listar as codificações de conteúdo, como gzip, que o cliente consegue descomprimir.",
+            "es": "Enumerar las codificaciones de contenido, como gzip, que el cliente puede descomprimir."
+          },
+          "effect": {
+            "en": "The server may compress the body and say so in Content-Encoding, adding Vary: Accept-Encoding for caches. q=0 refuses a coding.",
+            "pt-BR": "O servidor pode comprimir o corpo e informar isso no Content-Encoding, acrescentando Vary: Accept-Encoding para os caches. q=0 recusa uma codificação.",
+            "es": "El servidor puede comprimir el cuerpo e indicarlo en Content-Encoding, añadiendo Vary: Accept-Encoding para las cachés. q=0 rechaza una codificación."
+          },
+          "clients": {
+            "en": "curl sends it only with --compressed, which also decompresses; browsers and PowerShell 7 decompress automatically; urllib never decompresses for you.",
+            "pt-BR": "O curl só o envia com --compressed, que também descomprime; navegadores e PowerShell 7 descomprimem automaticamente; o urllib nunca descomprime por você.",
+            "es": "curl solo lo envía con --compressed, que también descomprime; los navegadores y PowerShell 7 descomprimen automáticamente; urllib nunca descomprime por ti."
+          },
+          "example": {
+            "command": "curl -i -H 'Accept-Encoding: gzip;q=0' http://127.0.0.1:8080/lab/report",
+            "status": 200
+          }
+        },
+        {
+          "name": "Content-Type",
+          "syntax": "Content-Type: application/json",
+          "intent": {
+            "en": "Declare the media type of the body being sent.",
+            "pt-BR": "Declarar o media type do corpo enviado.",
+            "es": "Declarar el media type del cuerpo enviado."
+          },
+          "effect": {
+            "en": "The server parses the body according to it; a type it does not accept gives 415. Add charset only when the type allows it.",
+            "pt-BR": "O servidor interpreta o corpo de acordo com ele; um tipo que ele não aceita dá 415. Acrescente charset só quando o tipo permitir.",
+            "es": "El servidor interpreta el cuerpo según él; un tipo que no acepta da 415. Añade charset solo cuando el tipo lo permita."
+          },
+          "clients": {
+            "en": "curl -d sends application/x-www-form-urlencoded unless you set it, while --json sets JSON; PowerShell uses -ContentType; urllib sends form encoding by default.",
+            "pt-BR": "O curl -d envia application/x-www-form-urlencoded, a menos que você o defina, enquanto --json define JSON; o PowerShell usa -ContentType; o urllib envia codificação de formulário por padrão.",
+            "es": "curl -d envía application/x-www-form-urlencoded salvo que lo indiques, mientras --json pone JSON; PowerShell usa -ContentType; urllib envía codificación de formulario por defecto."
+          },
+          "example": {
+            "command": "curl -i -H 'Content-Type: text/plain' -d 'hello' http://127.0.0.1:8080/products",
+            "status": 415
+          }
+        },
+        {
+          "name": "Content-Length",
+          "syntax": "Content-Length: 89",
+          "intent": {
+            "en": "Give the size of the request body in bytes.",
+            "pt-BR": "Informar o tamanho do corpo da requisição em bytes.",
+            "es": "Indicar el tamaño del cuerpo de la solicitud en bytes."
+          },
+          "effect": {
+            "en": "Lets the server know where the body ends. The Practice API answers 411 when a body is sent without it and 413 when it is too large.",
+            "pt-BR": "Permite ao servidor saber onde o corpo termina. A Practice API responde 411 quando um corpo vem sem ele e 413 quando é grande demais.",
+            "es": "Permite al servidor saber dónde termina el cuerpo. La Practice API responde 411 cuando llega un cuerpo sin él y 413 cuando es demasiado grande."
+          },
+          "clients": {
+            "en": "All four clients compute it from the body; never set it by hand, because a wrong value corrupts the exchange.",
+            "pt-BR": "Os quatro clientes o calculam a partir do corpo; nunca o defina à mão, porque um valor errado corrompe a troca.",
+            "es": "Los cuatro clientes lo calculan a partir del cuerpo; nunca lo pongas a mano, porque un valor erróneo corrompe el intercambio."
+          }
+        },
+        {
+          "name": "Authorization",
+          "syntax": "Authorization: Bearer practice-token-reader",
+          "intent": {
+            "en": "Send the credentials that authenticate the client.",
+            "pt-BR": "Enviar as credenciais que autenticam o cliente.",
+            "es": "Enviar las credenciales que autentican al cliente."
+          },
+          "effect": {
+            "en": "The scheme comes first (Basic, Bearer), then the credential. Over plain HTTP anyone on the path can read it; use HTTPS outside loopback.",
+            "pt-BR": "O esquema vem primeiro (Basic, Bearer), depois a credencial. Em HTTP puro qualquer um no caminho pode lê-la; use HTTPS fora do loopback.",
+            "es": "Primero va el esquema (Basic, Bearer) y luego la credencial. En HTTP plano cualquiera en el camino puede leerla; usa HTTPS fuera del loopback."
+          },
+          "clients": {
+            "en": "curl -u builds Basic, -H sets any scheme; PowerShell 7 has -Authentication and -Token; urllib needs the header or an auth handler. curl drops it when a redirect leaves the host.",
+            "pt-BR": "O curl -u monta Basic, -H define qualquer esquema; o PowerShell 7 tem -Authentication e -Token; o urllib precisa do cabeçalho ou de um handler de autenticação. O curl o descarta quando um redirecionamento sai do host.",
+            "es": "curl -u construye Basic, -H pone cualquier esquema; PowerShell 7 tiene -Authentication y -Token; urllib necesita la cabecera o un handler de autenticación. curl la descarta cuando una redirección sale del host."
+          },
+          "example": {
+            "command": "curl -i -H 'Authorization: Bearer practice-token-reader' http://127.0.0.1:8080/lab/whoami",
+            "status": 200
+          }
+        },
+        {
+          "name": "If-None-Match",
+          "syntax": "If-None-Match: \"catalog-v1\"",
+          "intent": {
+            "en": "Ask for the body only if the current ETag differs from the one held.",
+            "pt-BR": "Pedir o corpo só se o ETag atual for diferente do que o cliente tem.",
+            "es": "Pedir el cuerpo solo si el ETag actual difiere del que tiene el cliente."
+          },
+          "effect": {
+            "en": "A match answers 304 without a body, so the client reuses its copy. Weak comparison is used, so W/ tags match too.",
+            "pt-BR": "Uma correspondência responde 304 sem corpo, e o cliente reutiliza sua cópia. Usa-se comparação fraca, então tags W/ também correspondem.",
+            "es": "Una coincidencia responde 304 sin cuerpo, y el cliente reutiliza su copia. Se usa comparación débil, así que las etiquetas W/ también coinciden."
+          },
+          "clients": {
+            "en": "Browsers add it from their cache; with curl, PowerShell and urllib you store the ETag and send it yourself.",
+            "pt-BR": "Navegadores o acrescentam a partir do cache; com curl, PowerShell e urllib você guarda o ETag e o envia.",
+            "es": "Los navegadores la añaden desde su caché; con curl, PowerShell y urllib guardas el ETag y lo envías tú."
+          },
+          "example": {
+            "command": "curl -i -H 'If-None-Match: \"catalog-v1\"' http://127.0.0.1:8080/lab/cache/catalog",
+            "status": 304
+          }
+        },
+        {
+          "name": "If-Match",
+          "syntax": "If-Match: \"settings-v1\"",
+          "intent": {
+            "en": "Apply a change only if the resource still has the ETag the client read.",
+            "pt-BR": "Aplicar uma mudança só se o recurso ainda tiver o ETag que o cliente leu.",
+            "es": "Aplicar un cambio solo si el recurso aún tiene el ETag que leyó el cliente."
+          },
+          "effect": {
+            "en": "Prevents lost updates: a mismatch answers 412 with nothing changed. A server may require it and answer 428 when it is missing.",
+            "pt-BR": "Evita atualizações perdidas: uma diferença responde 412 sem mudar nada. Um servidor pode exigi-lo e responder 428 quando falta.",
+            "es": "Evita actualizaciones perdidas: una diferencia responde 412 sin cambiar nada. Un servidor puede exigirla y responder 428 cuando falta."
+          },
+          "clients": {
+            "en": "No client adds it for you; read the ETag from the GET and send it with the PUT or PATCH.",
+            "pt-BR": "Nenhum cliente o acrescenta por você; leia o ETag do GET e envie-o com o PUT ou PATCH.",
+            "es": "Ningún cliente la añade por ti; lee el ETag del GET y envíalo con el PUT o PATCH."
+          },
+          "example": {
+            "command": "curl -i -X PUT -H 'Content-Type: application/json' -H 'If-Match: \"settings-v1\"' -d '{\"lowStockThreshold\":8}' http://127.0.0.1:8080/lab/settings",
+            "status": 200
+          }
+        },
+        {
+          "name": "Idempotency-Key",
+          "syntax": "Idempotency-Key: order-2026-0001",
+          "intent": {
+            "en": "Make a non-idempotent request, such as POST, safe to retry.",
+            "pt-BR": "Tornar seguro repetir uma requisição não idempotente, como POST.",
+            "es": "Hacer que sea seguro reintentar una solicitud no idempotente, como POST."
+          },
+          "effect": {
+            "en": "The server stores the first answer for the key and replays it for retries; the same key with a different body is rejected. The Practice API marks replays with Idempotent-Replayed.",
+            "pt-BR": "O servidor guarda a primeira resposta da chave e a repete nos retries; a mesma chave com outro corpo é rejeitada. A Practice API marca as repetições com Idempotent-Replayed.",
+            "es": "El servidor guarda la primera respuesta de la clave y la repite en los reintentos; la misma clave con otro cuerpo se rechaza. La Practice API marca las repeticiones con Idempotent-Replayed."
+          },
+          "clients": {
+            "en": "A plain header in every client; generate one key per operation and reuse it only when retrying that operation.",
+            "pt-BR": "Um cabeçalho comum em todo cliente; gere uma chave por operação e reutilize-a só ao repetir essa operação.",
+            "es": "Una cabecera normal en todo cliente; genera una clave por operación y reutilízala solo al reintentar esa operación."
+          },
+          "example": {
+            "command": "curl -i -H 'Idempotency-Key: order-2026-0001' -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+            "status": 201
+          }
+        },
+        {
+          "name": "User-Agent",
+          "syntax": "User-Agent: inventory-lesson/1.0",
+          "intent": {
+            "en": "Identify the client software.",
+            "pt-BR": "Identificar o software cliente.",
+            "es": "Identificar el software cliente."
+          },
+          "effect": {
+            "en": "Useful in logs and support; never use it for security decisions, because any client can send any value.",
+            "pt-BR": "Útil em logs e suporte; nunca o use para decisões de segurança, porque qualquer cliente pode enviar qualquer valor.",
+            "es": "Útil en logs y soporte; nunca lo uses para decisiones de seguridad, porque cualquier cliente puede enviar cualquier valor."
+          },
+          "clients": {
+            "en": "curl sends curl/version, PowerShell sends a Mozilla-compatible string with PowerShell in it, urllib sends Python-urllib/version; each lets you override it.",
+            "pt-BR": "O curl envia curl/versão, o PowerShell envia um texto compatível com Mozilla que menciona PowerShell, o urllib envia Python-urllib/versão; cada um permite substituí-lo.",
+            "es": "curl envía curl/versión, PowerShell envía un texto compatible con Mozilla que menciona PowerShell, urllib envía Python-urllib/versión; cada uno permite reemplazarlo."
+          },
+          "example": {
+            "command": "curl -i -H 'User-Agent: inventory-lesson/1.0' http://127.0.0.1:8080/health",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.response-headers",
+      "entries": [
+        {
+          "name": "Content-Type",
+          "syntax": "Content-Type: application/problem+json",
+          "intent": {
+            "en": "Declare the media type of the response body.",
+            "pt-BR": "Declarar o media type do corpo da resposta.",
+            "es": "Declarar el media type del cuerpo de la respuesta."
+          },
+          "effect": {
+            "en": "Tells the client how to parse the body; check it before parsing. Errors on the Practice API always use application/problem+json.",
+            "pt-BR": "Diz ao cliente como interpretar o corpo; confira-o antes de interpretar. Os erros da Practice API sempre usam application/problem+json.",
+            "es": "Indica al cliente cómo interpretar el cuerpo; revísalo antes de interpretar. Los errores de la Practice API siempre usan application/problem+json."
+          },
+          "clients": {
+            "en": "Invoke-RestMethod parses JSON and XML from it automatically; curl and urllib give you raw bytes; browsers render or download based on it.",
+            "pt-BR": "O Invoke-RestMethod interpreta JSON e XML automaticamente a partir dele; curl e urllib entregam bytes crus; navegadores exibem ou baixam com base nele.",
+            "es": "Invoke-RestMethod interpreta JSON y XML automáticamente a partir de ella; curl y urllib te dan bytes crudos; los navegadores muestran o descargan según ella."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/99",
+            "status": 404
+          }
+        },
+        {
+          "name": "Content-Length",
+          "syntax": "Content-Length: 96",
+          "intent": {
+            "en": "Give the size of the response body in bytes.",
+            "pt-BR": "Informar o tamanho do corpo da resposta em bytes.",
+            "es": "Indicar el tamaño del cuerpo de la respuesta en bytes."
+          },
+          "effect": {
+            "en": "Absent when the body is chunked. In a HEAD response it tells the size the GET body would have.",
+            "pt-BR": "Ausente quando o corpo vem em chunks. Em uma resposta HEAD ele informa o tamanho que o corpo do GET teria.",
+            "es": "Ausente cuando el cuerpo va en fragmentos. En una respuesta HEAD indica el tamaño que tendría el cuerpo del GET."
+          },
+          "clients": {
+            "en": "Clients use it to read the body and show progress; urllib exposes it in response.headers, PowerShell in the response headers.",
+            "pt-BR": "Clientes o usam para ler o corpo e mostrar progresso; o urllib o expõe em response.headers, o PowerShell nos cabeçalhos da resposta.",
+            "es": "Los clientes la usan para leer el cuerpo y mostrar progreso; urllib la expone en response.headers, PowerShell en las cabeceras de la respuesta."
+          },
+          "example": {
+            "command": "curl -I http://127.0.0.1:8080/products/6",
+            "status": 200
+          }
+        },
+        {
+          "name": "Location",
+          "syntax": "Location: /products",
+          "intent": {
+            "en": "Point to another URL: the created resource after 201, or the target of a redirect.",
+            "pt-BR": "Apontar para outra URL: o recurso criado depois de um 201, ou o destino de um redirecionamento.",
+            "es": "Apuntar a otra URL: el recurso creado tras un 201, o el destino de una redirección."
+          },
+          "effect": {
+            "en": "May be relative to the request URL. With 307 and 308 the client must repeat the same method and body at the new URL.",
+            "pt-BR": "Pode ser relativo à URL da requisição. Com 307 e 308 o cliente precisa repetir o mesmo método e corpo na nova URL.",
+            "es": "Puede ser relativo a la URL de la solicitud. Con 307 y 308 el cliente debe repetir el mismo método y cuerpo en la nueva URL."
+          },
+          "clients": {
+            "en": "curl follows it only with -L; PowerShell and browsers follow redirects automatically; urllib does so only for GET and HEAD, turns a POST into GET on 301 to 303 and raises HTTPError for other redirected writes. No client follows the Location of a 201.",
+            "pt-BR": "O curl só o segue com -L; PowerShell e navegadores seguem redirecionamentos automaticamente; o urllib faz isso só em GET e HEAD, transforma um POST em GET de 301 a 303 e lança HTTPError nas demais escritas redirecionadas. Nenhum cliente segue o Location de um 201.",
+            "es": "curl solo lo sigue con -L; PowerShell y los navegadores siguen las redirecciones automáticamente; urllib lo hace solo en GET y HEAD, convierte un POST en GET de 301 a 303 y lanza HTTPError en las demás escrituras redirigidas. Ningún cliente sigue el Location de un 201."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/status/307",
+            "status": 307
+          }
+        },
+        {
+          "name": "Allow",
+          "syntax": "Allow: GET, HEAD, POST, OPTIONS",
+          "intent": {
+            "en": "List the methods the resource supports.",
+            "pt-BR": "Listar os métodos que o recurso suporta.",
+            "es": "Enumerar los métodos que admite el recurso."
+          },
+          "effect": {
+            "en": "Required with 405 Method Not Allowed and returned by OPTIONS, so clients can correct the method.",
+            "pt-BR": "Obrigatório com 405 Method Not Allowed e devolvido pelo OPTIONS, para que os clientes corrijam o método.",
+            "es": "Obligatoria con 405 Method Not Allowed y devuelta por OPTIONS, para que los clientes corrijan el método."
+          },
+          "clients": {
+            "en": "Only informative: no client changes the method for you.",
+            "pt-BR": "Apenas informativo: nenhum cliente troca o método por você.",
+            "es": "Solo informativa: ningún cliente cambia el método por ti."
+          },
+          "example": {
+            "command": "curl -i -X DELETE http://127.0.0.1:8080/products",
+            "status": 405
+          }
+        },
+        {
+          "name": "ETag",
+          "syntax": "ETag: \"catalog-v1\"",
+          "intent": {
+            "en": "Give an opaque validator for the current version of the representation.",
+            "pt-BR": "Fornecer um validador opaco da versão atual da representação.",
+            "es": "Dar un validador opaco de la versión actual de la representación."
+          },
+          "effect": {
+            "en": "Clients send it back in If-None-Match to revalidate a cache or in If-Match to protect an update. A W/ prefix marks a weak validator.",
+            "pt-BR": "Clientes o devolvem no If-None-Match para revalidar um cache ou no If-Match para proteger uma atualização. Um prefixo W/ marca um validador fraco.",
+            "es": "Los clientes lo devuelven en If-None-Match para revalidar una caché o en If-Match para proteger una actualización. Un prefijo W/ marca un validador débil."
+          },
+          "clients": {
+            "en": "Browsers store and resend it automatically; curl, PowerShell and urllib leave that to you. Keep the quotes, they are part of the value.",
+            "pt-BR": "Navegadores o guardam e reenviam automaticamente; curl, PowerShell e urllib deixam isso com você. Mantenha as aspas, elas fazem parte do valor.",
+            "es": "Los navegadores lo guardan y reenvían automáticamente; curl, PowerShell y urllib te lo dejan a ti. Conserva las comillas, forman parte del valor."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/cache/catalog",
+            "status": 200
+          }
+        },
+        {
+          "name": "Last-Modified",
+          "syntax": "Last-Modified: Tue, 01 Dec 2026 09:00:00 GMT",
+          "intent": {
+            "en": "Give the date the representation last changed.",
+            "pt-BR": "Informar a data da última mudança da representação.",
+            "es": "Indicar la fecha del último cambio de la representación."
+          },
+          "effect": {
+            "en": "A weaker validator than ETag, with one-second precision; clients send it back in If-Modified-Since. ETag wins when both are sent.",
+            "pt-BR": "Um validador mais fraco que o ETag, com precisão de um segundo; clientes o devolvem no If-Modified-Since. O ETag prevalece quando os dois são enviados.",
+            "es": "Un validador más débil que ETag, con precisión de un segundo; los clientes lo devuelven en If-Modified-Since. ETag prevalece cuando se envían ambos."
+          },
+          "clients": {
+            "en": "Browsers use it automatically; other clients need you to copy the exact date string.",
+            "pt-BR": "Navegadores o usam automaticamente; outros clientes precisam que você copie a data exata.",
+            "es": "Los navegadores la usan automáticamente; otros clientes necesitan que copies la fecha exacta."
+          },
+          "example": {
+            "command": "curl -i -H 'If-Modified-Since: Tue, 01 Dec 2026 09:00:00 GMT' http://127.0.0.1:8080/lab/cache/catalog",
+            "status": 304
+          }
+        },
+        {
+          "name": "Retry-After",
+          "syntax": "Retry-After: 1",
+          "intent": {
+            "en": "Say how long to wait before retrying, in seconds or as a date.",
+            "pt-BR": "Dizer quanto esperar antes de tentar de novo, em segundos ou como data.",
+            "es": "Indicar cuánto esperar antes de reintentar, en segundos o como fecha."
+          },
+          "effect": {
+            "en": "Sent with 429, 503 and some redirects. Respect it and cap it; retrying earlier only adds load.",
+            "pt-BR": "Enviado com 429, 503 e alguns redirecionamentos. Respeite-o e limite-o; tentar antes só aumenta a carga.",
+            "es": "Se envía con 429, 503 y algunas redirecciones. Respétala y ponle un tope; reintentar antes solo añade carga."
+          },
+          "clients": {
+            "en": "curl --retry honors it; PowerShell 7 has -MaximumRetryCount and -RetryIntervalSec; urllib leaves the wait to your code.",
+            "pt-BR": "O curl --retry o respeita; o PowerShell 7 tem -MaximumRetryCount e -RetryIntervalSec; o urllib deixa a espera para o seu código.",
+            "es": "curl --retry la respeta; PowerShell 7 tiene -MaximumRetryCount y -RetryIntervalSec; urllib deja la espera a tu código."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/flaky",
+            "status": 503
+          }
+        },
+        {
+          "name": "WWW-Authenticate",
+          "syntax": "WWW-Authenticate: Bearer realm=\"practice-api\", error=\"invalid_token\"",
+          "intent": {
+            "en": "Describe how to authenticate, sent with 401 and sometimes with 403.",
+            "pt-BR": "Descrever como se autenticar, enviado com 401 e às vezes com 403.",
+            "es": "Describir cómo autenticarse, enviada con 401 y a veces con 403."
+          },
+          "effect": {
+            "en": "Lists the accepted schemes and, for Bearer, an error such as invalid_token or insufficient_scope with the scope needed.",
+            "pt-BR": "Lista os esquemas aceitos e, no Bearer, um erro como invalid_token ou insufficient_scope com o scope necessário.",
+            "es": "Enumera los esquemas aceptados y, en Bearer, un error como invalid_token o insufficient_scope con el scope necesario."
+          },
+          "clients": {
+            "en": "Browsers prompt for Basic challenges; curl can answer them with --anyauth; PowerShell and urllib only report the error unless an auth handler is set.",
+            "pt-BR": "Navegadores pedem login em desafios Basic; o curl pode respondê-los com --anyauth; PowerShell e urllib só informam o erro, a menos que haja um handler de autenticação.",
+            "es": "Los navegadores piden credenciales ante desafíos Basic; curl puede responderlos con --anyauth; PowerShell y urllib solo informan el error salvo que haya un handler de autenticación."
+          },
+          "example": {
+            "command": "curl -i -H 'Authorization: Bearer practice-token-unknown' http://127.0.0.1:8080/lab/whoami",
+            "status": 401
+          }
+        },
+        {
+          "name": "Vary",
+          "syntax": "Vary: Accept-Encoding",
+          "intent": {
+            "en": "List the request headers that changed the response.",
+            "pt-BR": "Listar os cabeçalhos da requisição que mudaram a resposta.",
+            "es": "Enumerar las cabeceras de la solicitud que cambiaron la respuesta."
+          },
+          "effect": {
+            "en": "Caches must store one copy per value of those headers, so a gzip body is never served to a client that cannot read it.",
+            "pt-BR": "Caches precisam guardar uma cópia por valor desses cabeçalhos, para que um corpo gzip nunca seja servido a um cliente que não o lê.",
+            "es": "Las cachés deben guardar una copia por valor de esas cabeceras, para que un cuerpo gzip nunca se sirva a un cliente que no puede leerlo."
+          },
+          "clients": {
+            "en": "Matters to browsers, proxies and CDNs; command-line clients without a cache ignore it.",
+            "pt-BR": "Importa para navegadores, proxies e CDNs; clientes de linha de comando sem cache o ignoram.",
+            "es": "Importa a navegadores, proxies y CDN; los clientes de línea de comandos sin caché la ignoran."
+          },
+          "example": {
+            "command": "curl -i --compressed http://127.0.0.1:8080/lab/report",
+            "status": 200
+          }
+        },
+        {
+          "name": "Link",
+          "syntax": "Link: </products?limit=2&cursor=eyJmIjoiIiwiayI6WzIsMl19>; rel=\"next\"",
+          "intent": {
+            "en": "Point to related resources, such as the next page.",
+            "pt-BR": "Apontar para recursos relacionados, como a próxima página.",
+            "es": "Apuntar a recursos relacionados, como la página siguiente."
+          },
+          "effect": {
+            "en": "The rel parameter names the relation. Follow the URL as given; never build the next cursor yourself.",
+            "pt-BR": "O parâmetro rel nomeia a relação. Siga a URL como veio; nunca monte o próximo cursor por conta própria.",
+            "es": "El parámetro rel nombra la relación. Sigue la URL tal como viene; nunca construyas el siguiente cursor por tu cuenta."
+          },
+          "clients": {
+            "en": "PowerShell 7 can follow rel next with -FollowRelLink; curl and urllib leave the parsing to you.",
+            "pt-BR": "O PowerShell 7 pode seguir o rel next com -FollowRelLink; curl e urllib deixam a leitura com você.",
+            "es": "PowerShell 7 puede seguir rel next con -FollowRelLink; curl y urllib te dejan la lectura a ti."
+          },
+          "example": {
+            "command": "curl -i 'http://127.0.0.1:8080/products?limit=2'",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.media-types",
+      "entries": [
+        {
+          "name": "application/json",
+          "syntax": "Content-Type: application/json",
+          "intent": {
+            "en": "Carry structured data as JSON text in UTF-8.",
+            "pt-BR": "Transportar dados estruturados como texto JSON em UTF-8.",
+            "es": "Transportar datos estructurados como texto JSON en UTF-8."
+          },
+          "effect": {
+            "en": "The default for API bodies. JSON has no charset parameter; it is UTF-8. Numbers have no fixed precision, so send money as integer cents.",
+            "pt-BR": "O padrão para corpos de API. JSON não tem parâmetro charset; é UTF-8. Números não têm precisão fixa, então envie dinheiro como centavos inteiros.",
+            "es": "El valor por defecto para cuerpos de API. JSON no tiene parámetro charset; es UTF-8. Los números no tienen precisión fija, así que envía el dinero como céntimos enteros."
+          },
+          "clients": {
+            "en": "curl --json sets this type and Accept; Invoke-RestMethod converts objects with ConvertTo-Json; urllib needs json.dumps and the header.",
+            "pt-BR": "O curl --json define este tipo e o Accept; o Invoke-RestMethod converte objetos com ConvertTo-Json; o urllib precisa de json.dumps e do cabeçalho.",
+            "es": "curl --json pone este tipo y Accept; Invoke-RestMethod convierte objetos con ConvertTo-Json; urllib necesita json.dumps y la cabecera."
+          },
+          "example": {
+            "command": "curl -s --json '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+            "status": 201
+          }
+        },
+        {
+          "name": "application/problem+json",
+          "syntax": "Content-Type: application/problem+json",
+          "intent": {
+            "en": "Carry a machine-readable error report as defined by RFC 9457.",
+            "pt-BR": "Transportar um relatório de erro legível por máquina, definido pela RFC 9457.",
+            "es": "Transportar un informe de error legible por máquina, definido por la RFC 9457."
+          },
+          "effect": {
+            "en": "A JSON object with type, title, status and detail. Clients can detect errors by this type instead of parsing text.",
+            "pt-BR": "Um objeto JSON com type, title, status e detail. Clientes detectam erros por este tipo em vez de interpretar texto.",
+            "es": "Un objeto JSON con type, title, status y detail. Los clientes detectan errores por este tipo en vez de interpretar texto."
+          },
+          "clients": {
+            "en": "Invoke-RestMethod throws on 4xx and 5xx unless PowerShell 7 -SkipHttpErrorCheck is used, so read the body from the error record; curl gives you the body as usual and urllib from the HTTPError it raises.",
+            "pt-BR": "O Invoke-RestMethod lança exceção em 4xx e 5xx, a menos que se use -SkipHttpErrorCheck do PowerShell 7, então leia o corpo a partir do registro de erro; o curl entrega o corpo normalmente e o urllib, a partir do HTTPError que lança.",
+            "es": "Invoke-RestMethod lanza una excepción en 4xx y 5xx salvo que se use -SkipHttpErrorCheck de PowerShell 7, así que lee el cuerpo desde el registro de error; curl te da el cuerpo como siempre y urllib, desde el HTTPError que lanza."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/999",
+            "status": 404
+          }
+        },
+        {
+          "name": "application/merge-patch+json",
+          "syntax": "Content-Type: application/merge-patch+json",
+          "intent": {
+            "en": "Describe a partial update as a JSON object to merge, as defined by RFC 7396.",
+            "pt-BR": "Descrever uma atualização parcial como um objeto JSON a mesclar, definido pela RFC 7396.",
+            "es": "Describir una actualización parcial como un objeto JSON que se fusiona, definido por la RFC 7396."
+          },
+          "effect": {
+            "en": "Fields present replace the stored ones, absent fields stay, and null removes a field. The Practice API rejects null for required fields with 422.",
+            "pt-BR": "Campos presentes substituem os guardados, campos ausentes ficam, e null remove um campo. A Practice API rejeita null em campos obrigatórios com 422.",
+            "es": "Los campos presentes reemplazan a los guardados, los ausentes se quedan, y null elimina un campo. La Practice API rechaza null en campos obligatorios con 422."
+          },
+          "clients": {
+            "en": "No client sets it for you: pass it with -H, -ContentType or the urllib header.",
+            "pt-BR": "Nenhum cliente o define por você: passe-o com -H, -ContentType ou no cabeçalho do urllib.",
+            "es": "Ningún cliente lo pone por ti: pásalo con -H, -ContentType o la cabecera de urllib."
+          },
+          "example": {
+            "command": "curl -s -X PATCH -H 'Content-Type: application/merge-patch+json' -d '{\"quantity\":10}' http://127.0.0.1:8080/products/2",
+            "status": 200
+          }
+        },
+        {
+          "name": "application/x-www-form-urlencoded",
+          "syntax": "Content-Type: application/x-www-form-urlencoded",
+          "intent": {
+            "en": "Send HTML form fields as name=value pairs joined by ampersands.",
+            "pt-BR": "Enviar campos de formulário HTML como pares nome=valor unidos por e comercial.",
+            "es": "Enviar campos de formulario HTML como pares nombre=valor unidos por ampersand."
+          },
+          "effect": {
+            "en": "Values are percent-encoded and a name may repeat. Only flat text fields fit; JSON APIs often answer 415.",
+            "pt-BR": "Valores são codificados com percent-encoding e um nome pode se repetir. Só cabem campos de texto planos; APIs JSON costumam responder 415.",
+            "es": "Los valores se codifican con percent-encoding y un nombre puede repetirse. Solo caben campos de texto planos; las API JSON suelen responder 415."
+          },
+          "clients": {
+            "en": "curl -d uses it by default; PowerShell uses it for a hashtable -Body on POST; urllib sends it when you pass urlencode output.",
+            "pt-BR": "O curl -d o usa por padrão; o PowerShell o usa para um -Body em hashtable no POST; o urllib o envia quando você passa a saída de urlencode.",
+            "es": "curl -d lo usa por defecto; PowerShell lo usa para un -Body de tipo hashtable en POST; urllib lo envía cuando pasas la salida de urlencode."
+          },
+          "example": {
+            "command": "curl -i -d name=Cable -d qty=2 -d qty=3 http://127.0.0.1:8080/lab/echo",
+            "status": 200
+          }
+        },
+        {
+          "name": "multipart/form-data",
+          "syntax": "Content-Type: multipart/form-data; boundary=----practice",
+          "intent": {
+            "en": "Send form fields and files in separate parts of one body.",
+            "pt-BR": "Enviar campos de formulário e arquivos em partes separadas de um corpo.",
+            "es": "Enviar campos de formulario y archivos en partes separadas de un cuerpo."
+          },
+          "effect": {
+            "en": "A boundary string separates the parts, and each part has its own headers, such as a file name and type. Let the client build the boundary.",
+            "pt-BR": "Uma string boundary separa as partes, e cada parte tem seus próprios cabeçalhos, como nome e tipo do arquivo. Deixe o cliente montar o boundary.",
+            "es": "Una cadena boundary separa las partes, y cada parte tiene sus propias cabeceras, como el nombre y el tipo del archivo. Deja que el cliente construya el boundary."
+          },
+          "clients": {
+            "en": "curl -F builds it; PowerShell 7 has -Form; urllib has no builder, so you assemble the parts yourself.",
+            "pt-BR": "O curl -F o monta; o PowerShell 7 tem -Form; o urllib não tem montador, então você monta as partes.",
+            "es": "curl -F lo construye; PowerShell 7 tiene -Form; urllib no tiene constructor, así que montas las partes tú."
+          },
+          "example": {
+            "command": "curl -i -F sku=CAB-010 -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo",
+            "status": 200,
+            "files": {
+              "notes.txt": "Cable test notes\n"
+            }
+          }
+        },
+        {
+          "name": "application/schema+json",
+          "syntax": "Content-Type: application/schema+json",
+          "intent": {
+            "en": "Carry a JSON Schema document.",
+            "pt-BR": "Transportar um documento JSON Schema.",
+            "es": "Transportar un documento JSON Schema."
+          },
+          "effect": {
+            "en": "Tells tools the body is a schema, not data. The Practice API serves its product schema with this type and answers 406 to Accept: application/json.",
+            "pt-BR": "Diz às ferramentas que o corpo é um schema, não dados. A Practice API serve o schema de produto com este tipo e responde 406 a Accept: application/json.",
+            "es": "Indica a las herramientas que el cuerpo es un schema, no datos. La Practice API sirve el schema de producto con este tipo y responde 406 a Accept: application/json."
+          },
+          "clients": {
+            "en": "curl and urllib return the text, so parse it with json.loads; check whether your PowerShell version parses +json types, or use ConvertFrom-Json.",
+            "pt-BR": "curl e urllib devolvem o texto, então interprete-o com json.loads; confira se sua versão do PowerShell interpreta tipos +json, ou use ConvertFrom-Json.",
+            "es": "curl y urllib devuelven el texto, así que interprétalo con json.loads; comprueba si tu versión de PowerShell interpreta tipos +json, o usa ConvertFrom-Json."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/schemas/product",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.authentication",
+      "entries": [
+        {
+          "name": "Basic",
+          "syntax": "Authorization: Basic bGVhcm5lcjpwcmFjdGljZS1vbmx5",
+          "intent": {
+            "en": "Send a user name and password with every request.",
+            "pt-BR": "Enviar usuário e senha em toda requisição.",
+            "es": "Enviar usuario y contraseña en cada solicitud."
+          },
+          "effect": {
+            "en": "The value is base64 of user:password, which is encoding, not encryption. Use it only over HTTPS, or on loopback for practice.",
+            "pt-BR": "O valor é base64 de usuario:senha, o que é codificação, não criptografia. Use só sobre HTTPS, ou no loopback para praticar.",
+            "es": "El valor es base64 de usuario:contraseña, que es codificación, no cifrado. Úsalo solo sobre HTTPS, o en loopback para practicar."
+          },
+          "clients": {
+            "en": "curl -u builds the header; PowerShell 7 needs -Authentication Basic with -Credential, plus -AllowUnencryptedAuthentication over plain HTTP; urllib has HTTPBasicAuthHandler, which waits for a 401 challenge first.",
+            "pt-BR": "O curl -u monta o cabeçalho; o PowerShell 7 precisa de -Authentication Basic com -Credential, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib tem HTTPBasicAuthHandler, que espera primeiro um desafio 401.",
+            "es": "curl -u construye la cabecera; PowerShell 7 necesita -Authentication Basic con -Credential, más -AllowUnencryptedAuthentication en HTTP plano; urllib tiene HTTPBasicAuthHandler, que espera primero un desafío 401."
+          },
+          "example": {
+            "command": "curl -i -u learner:practice-only http://127.0.0.1:8080/lab/whoami",
+            "status": 200
+          }
+        },
+        {
+          "name": "Bearer",
+          "syntax": "Authorization: Bearer practice-token-reader",
+          "intent": {
+            "en": "Send a token that proves the client was granted access.",
+            "pt-BR": "Enviar um token que prova que o cliente recebeu acesso.",
+            "es": "Enviar un token que demuestra que el cliente recibió acceso."
+          },
+          "effect": {
+            "en": "Whoever holds the token can use it, so keep it out of URLs, logs and source code. Tokens should expire and carry only the scopes needed.",
+            "pt-BR": "Quem tem o token pode usá-lo, então mantenha-o fora de URLs, logs e código-fonte. Tokens devem expirar e levar só os scopes necessários.",
+            "es": "Quien tiene el token puede usarlo, así que mantenlo fuera de URL, logs y código fuente. Los tokens deben expirar y llevar solo los scopes necesarios."
+          },
+          "clients": {
+            "en": "curl uses -H or --oauth2-bearer; PowerShell 7 has -Authentication Bearer with a SecureString -Token, plus -AllowUnencryptedAuthentication over plain HTTP; urllib needs the header.",
+            "pt-BR": "O curl usa -H ou --oauth2-bearer; o PowerShell 7 tem -Authentication Bearer com -Token em SecureString, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib precisa do cabeçalho.",
+            "es": "curl usa -H o --oauth2-bearer; PowerShell 7 tiene -Authentication Bearer con -Token como SecureString, más -AllowUnencryptedAuthentication en HTTP plano; urllib necesita la cabecera."
+          },
+          "example": {
+            "command": "curl -i -H 'Authorization: Bearer practice-token-reader' http://127.0.0.1:8080/lab/whoami",
+            "status": 200
+          }
+        },
+        {
+          "name": "API key",
+          "syntax": "X-API-Key: practice-key-0001",
+          "intent": {
+            "en": "Identify the calling application with a static key.",
+            "pt-BR": "Identificar a aplicação chamadora com uma chave estática.",
+            "es": "Identificar la aplicación que llama con una clave estática."
+          },
+          "effect": {
+            "en": "Simple to use but long-lived; rotate keys and send them in a header, never in the query string. The header name is chosen by each API.",
+            "pt-BR": "Simples de usar, mas de vida longa; troque as chaves periodicamente e envie-as em cabeçalho, nunca na query string. O nome do cabeçalho é escolhido por cada API.",
+            "es": "Simple de usar pero de larga duración; rota las claves y envíalas en una cabecera, nunca en la query string. El nombre de la cabecera lo elige cada API."
+          },
+          "clients": {
+            "en": "A plain header in every client; browsers cannot hide it, so it does not belong in front-end code.",
+            "pt-BR": "Um cabeçalho comum em todo cliente; navegadores não conseguem escondê-lo, então ele não pertence a código front-end.",
+            "es": "Una cabecera normal en todo cliente; los navegadores no pueden ocultarla, así que no va en código front-end."
+          },
+          "example": {
+            "command": "curl -i -H 'X-API-Key: practice-key-0001' http://127.0.0.1:8080/lab/whoami",
+            "status": 200
+          }
+        },
+        {
+          "name": "JWT",
+          "syntax": "Authorization: Bearer header.payload.signature",
+          "intent": {
+            "en": "Carry signed claims, such as subject, audience and expiry, inside a Bearer token.",
+            "pt-BR": "Levar claims assinadas, como subject, audience e expiração, dentro de um token Bearer.",
+            "es": "Llevar claims firmadas, como subject, audience y expiración, dentro de un token Bearer."
+          },
+          "effect": {
+            "en": "The payload is only base64url, so anyone can read it. The server must check the signature, the algorithm, exp, iss and aud before trusting it.",
+            "pt-BR": "O payload é só base64url, então qualquer um pode lê-lo. O servidor precisa conferir a assinatura, o algoritmo, exp, iss e aud antes de confiar nele.",
+            "es": "El payload es solo base64url, así que cualquiera puede leerlo. El servidor debe comprobar la firma, el algoritmo, exp, iss y aud antes de confiar en él."
+          },
+          "clients": {
+            "en": "Clients send it like any Bearer token and should not decide access from its claims; that is the server's job.",
+            "pt-BR": "Clientes o enviam como qualquer token Bearer e não devem decidir acesso a partir das claims; isso é tarefa do servidor.",
+            "es": "Los clientes lo envían como cualquier token Bearer y no deben decidir el acceso a partir de sus claims; eso es tarea del servidor."
+          },
+          "example": {
+            "command": "curl -i -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJpbnZlbnRvcnkiLCJleHAiOjQxMDI0NDQ4MDAsImlzcyI6InByYWN0aWNlLWFwaSIsInNjb3BlIjoicmVhZCIsInN1YiI6ImxlYXJuZXIifQ.qTgCauDlLfIG50-jb-UKhdrl5VZejALcF_XTWpS9vBY' http://127.0.0.1:8080/lab/jwt",
+            "status": 200
+          }
+        },
+        {
+          "name": "401 Unauthorized",
+          "syntax": "HTTP/1.1 401 Unauthorized",
+          "intent": {
+            "en": "Report that the request has no valid credentials.",
+            "pt-BR": "Informar que a requisição não tem credenciais válidas.",
+            "es": "Informar que la solicitud no tiene credenciales válidas."
+          },
+          "effect": {
+            "en": "Means not authenticated, despite the name. It comes with WWW-Authenticate; send credentials and try again.",
+            "pt-BR": "Significa não autenticado, apesar do nome. Vem com WWW-Authenticate; envie credenciais e tente de novo.",
+            "es": "Significa no autenticado, pese al nombre. Llega con WWW-Authenticate; envía credenciales y vuelve a intentarlo."
+          },
+          "clients": {
+            "en": "Browsers show a login prompt for a Basic challenge; other clients just report the status.",
+            "pt-BR": "Navegadores mostram um pedido de login para um desafio Basic; outros clientes só informam o status.",
+            "es": "Los navegadores muestran un diálogo de acceso para un desafío Basic; los demás clientes solo informan el estado."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/whoami",
+            "status": 401
+          }
+        },
+        {
+          "name": "403 and scopes",
+          "syntax": "WWW-Authenticate: Bearer error=\"insufficient_scope\", scope=\"admin\"",
+          "intent": {
+            "en": "Report that the client is known but not allowed to do this.",
+            "pt-BR": "Informar que o cliente é conhecido, mas não tem permissão para isso.",
+            "es": "Informar que el cliente es conocido pero no tiene permiso para esto."
+          },
+          "effect": {
+            "en": "Authorization failed, not authentication: retrying with the same credentials will not help. A token needs a broader scope, or the account needs another role.",
+            "pt-BR": "A autorização falhou, não a autenticação: repetir com as mesmas credenciais não adianta. O token precisa de um scope maior, ou a conta precisa de outro papel.",
+            "es": "Falló la autorización, no la autenticación: reintentar con las mismas credenciales no sirve. El token necesita un scope mayor, o la cuenta necesita otro rol."
+          },
+          "clients": {
+            "en": "Every client reports it as an error; Invoke-RestMethod throws.",
+            "pt-BR": "Todo cliente o trata como erro; o Invoke-RestMethod lança exceção.",
+            "es": "Todo cliente lo trata como error; Invoke-RestMethod lanza una excepción."
+          },
+          "example": {
+            "command": "curl -i -H 'Authorization: Bearer practice-token-reader' http://127.0.0.1:8080/lab/admin",
+            "status": 403
+          }
+        },
+        {
+          "name": "One scheme per request",
+          "syntax": "Authorization: Basic ... or X-API-Key: ..., never both",
+          "intent": {
+            "en": "Send exactly one kind of credential.",
+            "pt-BR": "Enviar exatamente um tipo de credencial.",
+            "es": "Enviar exactamente un tipo de credencial."
+          },
+          "effect": {
+            "en": "Two credentials make the identity ambiguous. The Practice API answers 400 instead of guessing which one wins.",
+            "pt-BR": "Duas credenciais tornam a identidade ambígua. A Practice API responde 400 em vez de adivinhar qual vale.",
+            "es": "Dos credenciales hacen ambigua la identidad. La Practice API responde 400 en vez de adivinar cuál vale."
+          },
+          "clients": {
+            "en": "Watch for clients or proxies that add a header of their own, such as a saved -u in a curl config file.",
+            "pt-BR": "Cuidado com clientes ou proxies que acrescentam um cabeçalho próprio, como um -u salvo em um arquivo de configuração do curl.",
+            "es": "Cuidado con clientes o proxies que añaden una cabecera propia, como un -u guardado en un archivo de configuración de curl."
+          },
+          "example": {
+            "command": "curl -i -u learner:practice-only -H 'X-API-Key: practice-key-0001' http://127.0.0.1:8080/lab/whoami",
+            "status": 400
+          }
+        },
+        {
+          "name": "Credentials in URLs",
+          "syntax": "http://user:password@host/ or ?token=...",
+          "intent": {
+            "en": "Recognize credentials placed in a URL, and move them to a header.",
+            "pt-BR": "Reconhecer credenciais colocadas em uma URL e movê-las para um cabeçalho.",
+            "es": "Reconocer credenciales puestas en una URL y moverlas a una cabecera."
+          },
+          "effect": {
+            "en": "URLs end up in logs, browser history and Referer headers, so a secret there leaks. Use the Authorization header instead.",
+            "pt-BR": "URLs acabam em logs, histórico do navegador e cabeçalhos Referer, então um segredo ali vaza. Use o cabeçalho Authorization.",
+            "es": "Las URL terminan en logs, historial del navegador y cabeceras Referer, así que un secreto ahí se filtra. Usa la cabecera Authorization."
+          },
+          "clients": {
+            "en": "curl turns user:password in a URL into Basic; browsers block credentials in many URLs; urllib does not support them and treats them as part of the host name.",
+            "pt-BR": "O curl transforma usuario:senha em uma URL em Basic; navegadores bloqueiam credenciais em muitas URLs; o urllib não as suporta e as trata como parte do nome do host.",
+            "es": "curl convierte usuario:contraseña en una URL en Basic; los navegadores bloquean credenciales en muchas URL; urllib no las admite y las trata como parte del nombre del host."
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.caching",
+      "entries": [
+        {
+          "name": "max-age",
+          "syntax": "Cache-Control: public, max-age=300",
+          "intent": {
+            "en": "Say how many seconds a stored response stays fresh.",
+            "pt-BR": "Dizer por quantos segundos uma resposta guardada continua fresca.",
+            "es": "Indicar cuántos segundos una respuesta guardada sigue fresca."
+          },
+          "effect": {
+            "en": "While fresh, a cache may answer without asking the server. After that the copy is stale and must be revalidated.",
+            "pt-BR": "Enquanto fresca, um cache pode responder sem consultar o servidor. Depois disso a cópia fica obsoleta e precisa ser revalidada.",
+            "es": "Mientras está fresca, una caché puede responder sin preguntar al servidor. Después la copia caduca y debe revalidarse."
+          },
+          "clients": {
+            "en": "Browsers and CDNs apply it; curl, PowerShell and urllib keep no cache, so they always go to the server.",
+            "pt-BR": "Navegadores e CDNs o aplicam; curl, PowerShell e urllib não mantêm cache, então sempre vão ao servidor.",
+            "es": "Los navegadores y las CDN la aplican; curl, PowerShell y urllib no tienen caché, así que siempre van al servidor."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/cache/catalog",
+            "status": 200
+          }
+        },
+        {
+          "name": "public and private",
+          "syntax": "Cache-Control: private, no-cache",
+          "intent": {
+            "en": "Choose who may store a response: any cache, or only the user's own browser.",
+            "pt-BR": "Escolher quem pode guardar uma resposta: qualquer cache, ou só o navegador do próprio usuário.",
+            "es": "Elegir quién puede guardar una respuesta: cualquier caché, o solo el navegador del propio usuario."
+          },
+          "effect": {
+            "en": "private keeps personal data out of shared caches such as proxies and CDNs. public allows shared caching even when the request was authenticated.",
+            "pt-BR": "private mantém dados pessoais fora de caches compartilhados, como proxies e CDNs. public permite cache compartilhado mesmo quando a requisição foi autenticada.",
+            "es": "private mantiene los datos personales fuera de cachés compartidas como proxies y CDN. public permite la caché compartida incluso cuando la solicitud fue autenticada."
+          },
+          "clients": {
+            "en": "Only caches act on it; command-line clients show it but store nothing.",
+            "pt-BR": "Só caches agem sobre ele; clientes de linha de comando o mostram, mas não guardam nada.",
+            "es": "Solo las cachés actúan sobre ella; los clientes de línea de comandos la muestran pero no guardan nada."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/cache/profile",
+            "status": 200
+          }
+        },
+        {
+          "name": "no-cache",
+          "syntax": "Cache-Control: no-cache",
+          "intent": {
+            "en": "Allow storing, but require revalidation before every reuse.",
+            "pt-BR": "Permitir guardar, mas exigir revalidação antes de cada reuso.",
+            "es": "Permitir guardar, pero exigir revalidación antes de cada reutilización."
+          },
+          "effect": {
+            "en": "Despite the name, it does not forbid caching. Paired with an ETag, reuse costs one 304 round trip instead of a full body.",
+            "pt-BR": "Apesar do nome, não proíbe o cache. Junto com um ETag, o reuso custa uma ida e volta com 304 em vez de um corpo inteiro.",
+            "es": "Pese al nombre, no prohíbe la caché. Junto con un ETag, reutilizar cuesta un viaje con 304 en lugar de un cuerpo completo."
+          },
+          "clients": {
+            "en": "Browsers revalidate on each use; curl -H 'Cache-Control: no-cache' only asks intermediaries to do the same.",
+            "pt-BR": "Navegadores revalidam a cada uso; curl -H 'Cache-Control: no-cache' só pede aos intermediários que façam o mesmo.",
+            "es": "Los navegadores revalidan en cada uso; curl -H 'Cache-Control: no-cache' solo pide a los intermediarios que hagan lo mismo."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/lab/settings",
+            "status": 200
+          }
+        },
+        {
+          "name": "no-store",
+          "syntax": "Cache-Control: no-store",
+          "intent": {
+            "en": "Forbid any cache from keeping the response.",
+            "pt-BR": "Proibir qualquer cache de guardar a resposta.",
+            "es": "Prohibir que cualquier caché guarde la respuesta."
+          },
+          "effect": {
+            "en": "The right choice for sensitive or always-changing data. Every Practice API product response sends it.",
+            "pt-BR": "A escolha certa para dados sensíveis ou que mudam sempre. Toda resposta de produto da Practice API o envia.",
+            "es": "La opción correcta para datos sensibles o que cambian siempre. Toda respuesta de producto de la Practice API lo envía."
+          },
+          "clients": {
+            "en": "Browsers keep no copy, not even for the back button in most cases; command-line clients are unaffected.",
+            "pt-BR": "Navegadores não guardam cópia, na maioria dos casos nem para o botão voltar; clientes de linha de comando não são afetados.",
+            "es": "Los navegadores no guardan copia, en la mayoría de los casos ni para el botón atrás; los clientes de línea de comandos no se ven afectados."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/1",
+            "status": 200
+          }
+        },
+        {
+          "name": "Revalidation with ETag",
+          "syntax": "If-None-Match: \"catalog-v1\"",
+          "intent": {
+            "en": "Check whether a stored copy is still current by its ETag.",
+            "pt-BR": "Conferir se uma cópia guardada ainda está atual pelo seu ETag.",
+            "es": "Comprobar si una copia guardada sigue vigente por su ETag."
+          },
+          "effect": {
+            "en": "A 304 response has no body and refreshes the stored headers; a 200 sends the new version and a new ETag.",
+            "pt-BR": "Uma resposta 304 não tem corpo e atualiza os cabeçalhos guardados; um 200 envia a nova versão e um novo ETag.",
+            "es": "Una respuesta 304 no tiene cuerpo y actualiza las cabeceras guardadas; un 200 envía la nueva versión y un nuevo ETag."
+          },
+          "clients": {
+            "en": "Browsers do it automatically; scripts store the ETag and send it, then reuse their copy on 304.",
+            "pt-BR": "Navegadores fazem isso automaticamente; scripts guardam o ETag e o enviam, e reutilizam a cópia no 304.",
+            "es": "Los navegadores lo hacen automáticamente; los scripts guardan el ETag, lo envían y reutilizan su copia con 304."
+          },
+          "example": {
+            "command": "curl -i -H 'If-None-Match: \"catalog-v1\"' http://127.0.0.1:8080/lab/cache/catalog",
+            "status": 304
+          }
+        },
+        {
+          "name": "Revalidation with dates",
+          "syntax": "If-Modified-Since: Tue, 01 Dec 2026 09:00:00 GMT",
+          "intent": {
+            "en": "Check whether a stored copy changed since its Last-Modified date.",
+            "pt-BR": "Conferir se uma cópia guardada mudou desde a data Last-Modified.",
+            "es": "Comprobar si una copia guardada cambió desde su fecha Last-Modified."
+          },
+          "effect": {
+            "en": "Works with one-second precision and only for GET and HEAD. When an ETag is also sent, the server uses the ETag.",
+            "pt-BR": "Funciona com precisão de um segundo e só para GET e HEAD. Quando um ETag também é enviado, o servidor usa o ETag.",
+            "es": "Funciona con precisión de un segundo y solo para GET y HEAD. Cuando también se envía un ETag, el servidor usa el ETag."
+          },
+          "clients": {
+            "en": "Send the exact date the server gave, in IMF-fixdate format; curl -z can build it from a local file date.",
+            "pt-BR": "Envie a data exata que o servidor deu, no formato IMF-fixdate; o curl -z pode montá-la a partir da data de um arquivo local.",
+            "es": "Envía la fecha exacta que dio el servidor, en formato IMF-fixdate; curl -z puede construirla a partir de la fecha de un archivo local."
+          },
+          "example": {
+            "command": "curl -i -H 'If-Modified-Since: Tue, 01 Dec 2026 09:00:00 GMT' http://127.0.0.1:8080/lab/cache/catalog",
+            "status": 304
+          }
+        },
+        {
+          "name": "s-maxage",
+          "syntax": "Cache-Control: public, max-age=60, s-maxage=600",
+          "intent": {
+            "en": "Give shared caches a different freshness lifetime than browsers.",
+            "pt-BR": "Dar aos caches compartilhados um tempo de frescor diferente do dos navegadores.",
+            "es": "Dar a las cachés compartidas un tiempo de frescura distinto al de los navegadores."
+          },
+          "effect": {
+            "en": "Proxies and CDNs use s-maxage and ignore max-age; browsers ignore s-maxage. The Practice API does not send it.",
+            "pt-BR": "Proxies e CDNs usam s-maxage e ignoram max-age; navegadores ignoram s-maxage. A Practice API não o envia.",
+            "es": "Los proxies y las CDN usan s-maxage e ignoran max-age; los navegadores ignoran s-maxage. La Practice API no la envía."
+          },
+          "clients": {
+            "en": "Matters only behind a shared cache; no command-line client applies it.",
+            "pt-BR": "Importa só atrás de um cache compartilhado; nenhum cliente de linha de comando o aplica.",
+            "es": "Solo importa detrás de una caché compartida; ningún cliente de línea de comandos la aplica."
+          }
+        },
+        {
+          "name": "Invalidation",
+          "syntax": "PUT, PATCH, POST or DELETE on a cached URL",
+          "intent": {
+            "en": "Know when a cache drops a stored copy.",
+            "pt-BR": "Saber quando um cache descarta uma cópia guardada.",
+            "es": "Saber cuándo una caché descarta una copia guardada."
+          },
+          "effect": {
+            "en": "A successful unsafe request through a cache invalidates the stored response for that URL, but not for other URLs that show the same data.",
+            "pt-BR": "Uma requisição insegura bem-sucedida que passa por um cache invalida a resposta guardada daquela URL, mas não a de outras URLs que mostram os mesmos dados.",
+            "es": "Una solicitud insegura exitosa que pasa por una caché invalida la respuesta guardada de esa URL, pero no la de otras URL que muestran los mismos datos."
+          },
+          "clients": {
+            "en": "Browsers do this for their own cache; shared caches may need an explicit purge.",
+            "pt-BR": "Navegadores fazem isso no próprio cache; caches compartilhados podem precisar de uma limpeza explícita.",
+            "es": "Los navegadores lo hacen en su propia caché; las cachés compartidas pueden necesitar una purga explícita."
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.cors",
+      "entries": [
+        {
+          "name": "Origin",
+          "syntax": "Origin: http://localhost:3000",
+          "intent": {
+            "en": "Tell the server which page origin a browser request comes from.",
+            "pt-BR": "Dizer ao servidor de qual origem de página vem uma requisição do navegador.",
+            "es": "Indicar al servidor de qué origen de página viene una solicitud del navegador."
+          },
+          "effect": {
+            "en": "An origin is scheme, host and port. Browsers set it on cross-origin requests and scripts cannot change it; other clients can send any value.",
+            "pt-BR": "Uma origem é esquema, host e porta. Navegadores o definem em requisições entre origens e scripts não podem mudá-lo; outros clientes podem enviar qualquer valor.",
+            "es": "Un origen es esquema, host y puerto. Los navegadores la ponen en solicitudes entre orígenes y los scripts no pueden cambiarla; otros clientes pueden enviar cualquier valor."
+          },
+          "clients": {
+            "en": "Only browsers enforce CORS. curl, PowerShell and urllib ignore it, which is why CORS is not an access control for APIs.",
+            "pt-BR": "Só navegadores aplicam CORS. curl, PowerShell e urllib o ignoram, e por isso CORS não é controle de acesso para APIs.",
+            "es": "Solo los navegadores aplican CORS. curl, PowerShell y urllib lo ignoran, y por eso CORS no es un control de acceso para las API."
+          },
+          "example": {
+            "command": "curl -i -H 'Origin: http://localhost:3000' http://127.0.0.1:8080/lab/cors",
+            "status": 200
+          }
+        },
+        {
+          "name": "Access-Control-Allow-Origin",
+          "syntax": "Access-Control-Allow-Origin: http://localhost:3000",
+          "intent": {
+            "en": "Let pages from one origin read the response.",
+            "pt-BR": "Permitir que páginas de uma origem leiam a resposta.",
+            "es": "Permitir que las páginas de un origen lean la respuesta."
+          },
+          "effect": {
+            "en": "Without it the browser still sends the request but hides the response from the page. Echoing origins needs Vary: Origin; the wildcard value cannot be used with credentials.",
+            "pt-BR": "Sem ele o navegador ainda envia a requisição, mas esconde a resposta da página. Ecoar origens exige Vary: Origin; o valor curinga não pode ser usado com credenciais.",
+            "es": "Sin ella el navegador igual envía la solicitud pero oculta la respuesta a la página. Devolver orígenes exige Vary: Origin; el valor comodín no puede usarse con credenciales."
+          },
+          "clients": {
+            "en": "Visible in curl -i; the browser console reports a CORS error when it is missing.",
+            "pt-BR": "Visível no curl -i; o console do navegador mostra um erro de CORS quando ele falta.",
+            "es": "Visible en curl -i; la consola del navegador muestra un error de CORS cuando falta."
+          },
+          "example": {
+            "command": "curl -i -H 'Origin: http://localhost:4000' http://127.0.0.1:8080/lab/cors",
+            "status": 200
+          }
+        },
+        {
+          "name": "Preflight",
+          "syntax": "OPTIONS /lab/cors with Origin and Access-Control-Request-Method",
+          "intent": {
+            "en": "Ask permission before a request that is not a simple GET, HEAD or form POST.",
+            "pt-BR": "Pedir permissão antes de uma requisição que não seja um GET, HEAD ou POST de formulário simples.",
+            "es": "Pedir permiso antes de una solicitud que no sea un GET, HEAD o POST de formulario simple."
+          },
+          "effect": {
+            "en": "The browser sends OPTIONS first and sends the real request only if the answer allows its method and headers.",
+            "pt-BR": "O navegador envia OPTIONS antes e só envia a requisição real se a resposta permitir seu método e cabeçalhos.",
+            "es": "El navegador envía OPTIONS primero y solo envía la solicitud real si la respuesta permite su método y cabeceras."
+          },
+          "clients": {
+            "en": "Browsers send it on their own; with curl you build it by hand to see what the browser would get.",
+            "pt-BR": "Navegadores o enviam por conta própria; com curl você o monta à mão para ver o que o navegador receberia.",
+            "es": "Los navegadores lo envían por su cuenta; con curl lo construyes a mano para ver lo que recibiría el navegador."
+          },
+          "example": {
+            "command": "curl -i -X OPTIONS -H 'Origin: http://localhost:3000' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' http://127.0.0.1:8080/lab/cors",
+            "status": 204
+          }
+        },
+        {
+          "name": "Access-Control-Allow-Methods",
+          "syntax": "Access-Control-Allow-Methods: GET",
+          "intent": {
+            "en": "List the methods a cross-origin page may use.",
+            "pt-BR": "Listar os métodos que uma página de outra origem pode usar.",
+            "es": "Enumerar los métodos que puede usar una página de otro origen."
+          },
+          "effect": {
+            "en": "Answers Access-Control-Request-Method in a preflight. The Practice API omits the CORS headers when the method is not allowed, so the browser blocks it.",
+            "pt-BR": "Responde ao Access-Control-Request-Method em um preflight. A Practice API omite os cabeçalhos CORS quando o método não é permitido, e o navegador bloqueia.",
+            "es": "Responde a Access-Control-Request-Method en un preflight. La Practice API omite las cabeceras CORS cuando el método no está permitido, y el navegador lo bloquea."
+          },
+          "clients": {
+            "en": "Only browsers act on it.",
+            "pt-BR": "Só navegadores agem sobre ele.",
+            "es": "Solo los navegadores actúan sobre ella."
+          },
+          "example": {
+            "command": "curl -i -X OPTIONS -H 'Origin: http://localhost:3000' -H 'Access-Control-Request-Method: DELETE' http://127.0.0.1:8080/lab/cors",
+            "status": 204
+          }
+        },
+        {
+          "name": "Access-Control-Allow-Headers",
+          "syntax": "Access-Control-Allow-Headers: Authorization",
+          "intent": {
+            "en": "List the request headers a cross-origin page may send.",
+            "pt-BR": "Listar os cabeçalhos de requisição que uma página de outra origem pode enviar.",
+            "es": "Enumerar las cabeceras de solicitud que puede enviar una página de otro origen."
+          },
+          "effect": {
+            "en": "Answers Access-Control-Request-Headers. Headers such as Authorization or a JSON Content-Type always need it.",
+            "pt-BR": "Responde ao Access-Control-Request-Headers. Cabeçalhos como Authorization ou um Content-Type JSON sempre precisam dele.",
+            "es": "Responde a Access-Control-Request-Headers. Cabeceras como Authorization o un Content-Type JSON siempre la necesitan."
+          },
+          "clients": {
+            "en": "Only browsers act on it.",
+            "pt-BR": "Só navegadores agem sobre ele.",
+            "es": "Solo los navegadores actúan sobre ella."
+          },
+          "example": {
+            "command": "curl -i -X OPTIONS -H 'Origin: http://localhost:3000' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' http://127.0.0.1:8080/lab/cors",
+            "status": 204
+          }
+        },
+        {
+          "name": "Access-Control-Max-Age",
+          "syntax": "Access-Control-Max-Age: 600",
+          "intent": {
+            "en": "Let the browser reuse a preflight answer for some seconds.",
+            "pt-BR": "Permitir que o navegador reutilize a resposta de um preflight por alguns segundos.",
+            "es": "Permitir que el navegador reutilice la respuesta de un preflight durante unos segundos."
+          },
+          "effect": {
+            "en": "Cuts one extra round trip per request. Browsers cap the value; Chromium-based browsers cap it at two hours.",
+            "pt-BR": "Corta uma ida e volta extra por requisição. Navegadores limitam o valor; os baseados em Chromium, a duas horas.",
+            "es": "Ahorra un viaje extra por solicitud. Los navegadores limitan el valor; los basados en Chromium, a dos horas."
+          },
+          "clients": {
+            "en": "Only browsers act on it.",
+            "pt-BR": "Só navegadores agem sobre ele.",
+            "es": "Solo los navegadores actúan sobre ella."
+          },
+          "example": {
+            "command": "curl -i -X OPTIONS -H 'Origin: http://localhost:3000' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' http://127.0.0.1:8080/lab/cors",
+            "status": 204
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.curl-options",
+      "entries": [
+        {
+          "name": "-i",
+          "syntax": "curl -i URL",
+          "intent": {
+            "en": "Show the status line and response headers before the body.",
+            "pt-BR": "Mostrar a linha de status e os cabeçalhos da resposta antes do corpo.",
+            "es": "Mostrar la línea de estado y las cabeceras de la respuesta antes del cuerpo."
+          },
+          "effect": {
+            "en": "The quickest way to see status, Content-Type and caching headers. Use -I to send HEAD and get headers only.",
+            "pt-BR": "O jeito mais rápido de ver status, Content-Type e cabeçalhos de cache. Use -I para enviar HEAD e receber só cabeçalhos.",
+            "es": "La forma más rápida de ver el estado, Content-Type y las cabeceras de caché. Usa -I para enviar HEAD y recibir solo cabeceras."
+          },
+          "clients": {
+            "en": "PowerShell shows headers with Invoke-WebRequest; urllib exposes response.status and response.headers.",
+            "pt-BR": "O PowerShell mostra cabeçalhos com Invoke-WebRequest; o urllib expõe response.status e response.headers.",
+            "es": "PowerShell muestra cabeceras con Invoke-WebRequest; urllib expone response.status y response.headers."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/4",
+            "status": 200
+          }
+        },
+        {
+          "name": "-v",
+          "syntax": "curl -v URL",
+          "intent": {
+            "en": "Show the connection, the request sent and the response received.",
+            "pt-BR": "Mostrar a conexão, a requisição enviada e a resposta recebida.",
+            "es": "Mostrar la conexión, la solicitud enviada y la respuesta recibida."
+          },
+          "effect": {
+            "en": "Lines marked with a greater-than sign were sent, a less-than sign were received, and an asterisk are curl notes. It prints Authorization headers, so redact before sharing.",
+            "pt-BR": "Linhas marcadas com sinal de maior foram enviadas, com sinal de menor foram recebidas, e com asterisco são notas do curl. Ele imprime cabeçalhos Authorization, então oculte-os antes de compartilhar.",
+            "es": "Las líneas marcadas con signo mayor se enviaron, con signo menor se recibieron, y con asterisco son notas de curl. Imprime las cabeceras Authorization, así que ocúltalas antes de compartir."
+          },
+          "clients": {
+            "en": "PowerShell has -Verbose with less detail; urllib can print the exchange with http.client debug level.",
+            "pt-BR": "O PowerShell tem -Verbose com menos detalhe; o urllib pode imprimir a troca com o nível de debug do http.client.",
+            "es": "PowerShell tiene -Verbose con menos detalle; urllib puede imprimir el intercambio con el nivel de debug de http.client."
+          },
+          "example": {
+            "command": "curl -v http://127.0.0.1:8080/health",
+            "status": 200
+          }
+        },
+        {
+          "name": "-X",
+          "syntax": "curl -X DELETE URL",
+          "intent": {
+            "en": "Set the request method.",
+            "pt-BR": "Definir o método da requisição.",
+            "es": "Definir el método de la solicitud."
+          },
+          "effect": {
+            "en": "Only changes the method word; it does not add a body. -d already implies POST, so -X POST with -d is redundant.",
+            "pt-BR": "Só muda a palavra do método; não acrescenta corpo. O -d já implica POST, então -X POST com -d é redundante.",
+            "es": "Solo cambia la palabra del método; no añade cuerpo. -d ya implica POST, así que -X POST con -d es redundante."
+          },
+          "clients": {
+            "en": "PowerShell uses -Method; urllib uses Request(method=...).",
+            "pt-BR": "O PowerShell usa -Method; o urllib usa Request(method=...).",
+            "es": "PowerShell usa -Method; urllib usa Request(method=...)."
+          },
+          "example": {
+            "command": "curl -i -X DELETE http://127.0.0.1:8080/products/6",
+            "status": 204
+          }
+        },
+        {
+          "name": "-H",
+          "syntax": "curl -H 'Name: value' URL",
+          "intent": {
+            "en": "Add or replace a request header.",
+            "pt-BR": "Acrescentar ou substituir um cabeçalho da requisição.",
+            "es": "Añadir o reemplazar una cabecera de la solicitud."
+          },
+          "effect": {
+            "en": "Repeat it for several headers. Quote the whole header so the shell keeps spaces and quotes inside the value.",
+            "pt-BR": "Repita-o para vários cabeçalhos. Coloque o cabeçalho inteiro entre aspas para o shell manter espaços e aspas dentro do valor.",
+            "es": "Repítelo para varias cabeceras. Pon la cabecera entera entre comillas para que el shell conserve espacios y comillas dentro del valor."
+          },
+          "clients": {
+            "en": "PowerShell uses a -Headers hashtable; urllib uses Request(headers=...).",
+            "pt-BR": "O PowerShell usa uma hashtable em -Headers; o urllib usa Request(headers=...).",
+            "es": "PowerShell usa una hashtable en -Headers; urllib usa Request(headers=...)."
+          },
+          "example": {
+            "command": "curl -i -H 'Accept: application/json' http://127.0.0.1:8080/products/1",
+            "status": 200
+          }
+        },
+        {
+          "name": "-d",
+          "syntax": "curl -d 'name=value' URL",
+          "intent": {
+            "en": "Send a request body; the method becomes POST.",
+            "pt-BR": "Enviar um corpo de requisição; o método vira POST.",
+            "es": "Enviar un cuerpo de solicitud; el método pasa a ser POST."
+          },
+          "effect": {
+            "en": "Sends form encoding unless you set Content-Type. -d strips newlines from files read with @; use --data-binary to keep bytes exact.",
+            "pt-BR": "Envia codificação de formulário, a menos que você defina Content-Type. O -d remove quebras de linha de arquivos lidos com @; use --data-binary para manter os bytes exatos.",
+            "es": "Envía codificación de formulario salvo que indiques Content-Type. -d quita los saltos de línea de archivos leídos con @; usa --data-binary para mantener los bytes exactos."
+          },
+          "clients": {
+            "en": "PowerShell uses -Body; urllib uses data= with bytes.",
+            "pt-BR": "O PowerShell usa -Body; o urllib usa data= com bytes.",
+            "es": "PowerShell usa -Body; urllib usa data= con bytes."
+          },
+          "example": {
+            "command": "curl -i -d sku=TOL-003 http://127.0.0.1:8080/products",
+            "status": 415
+          }
+        },
+        {
+          "name": "--json",
+          "syntax": "curl --json '{...}' URL",
+          "intent": {
+            "en": "Send a JSON body with the JSON Content-Type and Accept headers.",
+            "pt-BR": "Enviar um corpo JSON com os cabeçalhos Content-Type e Accept de JSON.",
+            "es": "Enviar un cuerpo JSON con las cabeceras Content-Type y Accept de JSON."
+          },
+          "effect": {
+            "en": "A shortcut for -d with two -H options; available since curl 7.82. Combine with -X PATCH or -X PUT for other methods.",
+            "pt-BR": "Um atalho para -d com duas opções -H; disponível desde o curl 7.82. Combine com -X PATCH ou -X PUT para outros métodos.",
+            "es": "Un atajo para -d con dos opciones -H; disponible desde curl 7.82. Combínalo con -X PATCH o -X PUT para otros métodos."
+          },
+          "clients": {
+            "en": "PowerShell needs -ContentType 'application/json'; urllib needs both headers by hand.",
+            "pt-BR": "O PowerShell precisa de -ContentType 'application/json'; o urllib precisa dos dois cabeçalhos à mão.",
+            "es": "PowerShell necesita -ContentType 'application/json'; urllib necesita las dos cabeceras a mano."
+          },
+          "example": {
+            "command": "curl -s -X PATCH --json '{\"quantity\":30}' http://127.0.0.1:8080/products/1",
+            "status": 200
+          }
+        },
+        {
+          "name": "-G",
+          "syntax": "curl -G --data-urlencode 'q=box large' URL",
+          "intent": {
+            "en": "Move -d and --data-urlencode values into the query string of a GET.",
+            "pt-BR": "Mover valores de -d e --data-urlencode para a query string de um GET.",
+            "es": "Mover los valores de -d y --data-urlencode a la query string de un GET."
+          },
+          "effect": {
+            "en": "--data-urlencode percent-encodes the value for you, so spaces and accents are safe.",
+            "pt-BR": "O --data-urlencode faz o percent-encoding do valor por você, então espaços e acentos ficam seguros.",
+            "es": "--data-urlencode hace el percent-encoding del valor por ti, así que espacios y acentos quedan seguros."
+          },
+          "clients": {
+            "en": "PowerShell encodes a -Body hashtable into the query on GET; urllib uses urllib.parse.urlencode.",
+            "pt-BR": "O PowerShell codifica uma hashtable em -Body na query em um GET; o urllib usa urllib.parse.urlencode.",
+            "es": "PowerShell codifica una hashtable en -Body en la query en un GET; urllib usa urllib.parse.urlencode."
+          },
+          "example": {
+            "command": "curl -G --data-urlencode 'q=box large' http://127.0.0.1:8080/products",
+            "status": 200
+          }
+        },
+        {
+          "name": "-F",
+          "syntax": "curl -F 'field=value' -F 'file=@notes.txt;type=text/plain' URL",
+          "intent": {
+            "en": "Send a multipart/form-data body with fields and files.",
+            "pt-BR": "Enviar um corpo multipart/form-data com campos e arquivos.",
+            "es": "Enviar un cuerpo multipart/form-data con campos y archivos."
+          },
+          "effect": {
+            "en": "@ reads a file into a part and ;type sets its media type. Use --form-string for values that may start with @ or a less-than sign.",
+            "pt-BR": "O @ lê um arquivo para uma parte e ;type define seu media type. Use --form-string para valores que podem começar com @ ou sinal de menor.",
+            "es": "@ lee un archivo en una parte y ;type define su media type. Usa --form-string para valores que puedan empezar con @ o signo menor."
+          },
+          "clients": {
+            "en": "PowerShell 7 uses -Form; urllib has no multipart builder.",
+            "pt-BR": "O PowerShell 7 usa -Form; o urllib não tem montador de multipart.",
+            "es": "PowerShell 7 usa -Form; urllib no tiene constructor de multipart."
+          },
+          "example": {
+            "command": "curl -i -F sku=CAB-010 -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo",
+            "status": 200,
+            "files": {
+              "notes.txt": "Cable test notes\n"
+            }
+          }
+        },
+        {
+          "name": "-u",
+          "syntax": "curl -u user:password URL",
+          "intent": {
+            "en": "Send Basic credentials.",
+            "pt-BR": "Enviar credenciais Basic.",
+            "es": "Enviar credenciales Basic."
+          },
+          "effect": {
+            "en": "Leave out :password and curl asks for it, which keeps it out of shell history. The value is only base64, so use HTTPS outside loopback.",
+            "pt-BR": "Omita :senha e o curl a pede, o que a mantém fora do histórico do shell. O valor é só base64, então use HTTPS fora do loopback.",
+            "es": "Omite :contraseña y curl la pide, lo que la mantiene fuera del historial del shell. El valor es solo base64, así que usa HTTPS fuera del loopback."
+          },
+          "clients": {
+            "en": "PowerShell 7 uses -Authentication Basic with -Credential, plus -AllowUnencryptedAuthentication over plain HTTP; urllib uses HTTPBasicAuthHandler.",
+            "pt-BR": "O PowerShell 7 usa -Authentication Basic com -Credential, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib usa HTTPBasicAuthHandler.",
+            "es": "PowerShell 7 usa -Authentication Basic con -Credential, más -AllowUnencryptedAuthentication en HTTP plano; urllib usa HTTPBasicAuthHandler."
+          },
+          "example": {
+            "command": "curl -i -u learner:practice-only http://127.0.0.1:8080/lab/whoami",
+            "status": 200
+          }
+        },
+        {
+          "name": "-L",
+          "syntax": "curl -L URL",
+          "intent": {
+            "en": "Follow redirects.",
+            "pt-BR": "Seguir redirecionamentos.",
+            "es": "Seguir redirecciones."
+          },
+          "effect": {
+            "en": "Without -L, curl prints the 3xx and stops. curl switches POST to GET after 301, 302 and 303 like browsers do, and keeps the method after 307 and 308.",
+            "pt-BR": "Sem -L, o curl imprime o 3xx e para. O curl troca POST por GET depois de 301, 302 e 303, como navegadores, e mantém o método depois de 307 e 308.",
+            "es": "Sin -L, curl imprime el 3xx y se detiene. curl cambia POST por GET tras 301, 302 y 303 como los navegadores, y mantiene el método tras 307 y 308."
+          },
+          "clients": {
+            "en": "PowerShell follows by default, and -MaximumRedirection 0 turns it off; urllib follows by default only for GET and HEAD, turns a POST into GET on 301 to 303 and raises HTTPError for other redirected writes.",
+            "pt-BR": "O PowerShell segue por padrão, e -MaximumRedirection 0 desliga isso; o urllib segue por padrão só em GET e HEAD, transforma um POST em GET de 301 a 303 e lança HTTPError nas demais escritas redirecionadas.",
+            "es": "PowerShell sigue por defecto, y -MaximumRedirection 0 lo desactiva; urllib sigue por defecto solo en GET y HEAD, convierte un POST en GET de 301 a 303 y lanza HTTPError en las demás escrituras redirigidas."
+          },
+          "example": {
+            "command": "curl -L http://127.0.0.1:8080/lab/status/301",
+            "status": 200
+          }
+        },
+        {
+          "name": "--max-time",
+          "syntax": "curl --max-time 5 URL",
+          "intent": {
+            "en": "Stop the whole transfer after some seconds.",
+            "pt-BR": "Encerrar toda a transferência depois de alguns segundos.",
+            "es": "Detener toda la transferencia después de unos segundos."
+          },
+          "effect": {
+            "en": "When the limit is hit curl exits with code 28 and no HTTP status. --connect-timeout limits only the connection phase.",
+            "pt-BR": "Quando o limite é atingido o curl sai com código 28 e sem status HTTP. O --connect-timeout limita só a fase de conexão.",
+            "es": "Cuando se alcanza el límite curl sale con código 28 y sin estado HTTP. --connect-timeout limita solo la fase de conexión."
+          },
+          "clients": {
+            "en": "PowerShell uses -TimeoutSec; urllib uses urlopen(timeout=...), which applies per socket operation, not to the whole transfer.",
+            "pt-BR": "O PowerShell usa -TimeoutSec; o urllib usa urlopen(timeout=...), que vale por operação de socket, não para a transferência toda.",
+            "es": "PowerShell usa -TimeoutSec; urllib usa urlopen(timeout=...), que se aplica por operación de socket, no a toda la transferencia."
+          },
+          "example": {
+            "command": "curl -i --max-time 5 'http://127.0.0.1:8080/lab/slow?delayMs=2500'",
+            "status": 200
+          }
+        },
+        {
+          "name": "-o and -w",
+          "syntax": "curl -sS -o file -w '%{http_code}' URL",
+          "intent": {
+            "en": "Save the body to a file and print chosen details, such as the status code.",
+            "pt-BR": "Salvar o corpo em um arquivo e imprimir detalhes escolhidos, como o código de status.",
+            "es": "Guardar el cuerpo en un archivo e imprimir detalles elegidos, como el código de estado."
+          },
+          "effect": {
+            "en": "Good for scripts: -s hides progress, -S still shows errors, and --fail makes 4xx and 5xx exit with code 22.",
+            "pt-BR": "Bom para scripts: -s esconde o progresso, -S ainda mostra erros, e --fail faz 4xx e 5xx saírem com código 22.",
+            "es": "Útil para scripts: -s oculta el progreso, -S sigue mostrando errores, y --fail hace que 4xx y 5xx salgan con código 22."
+          },
+          "clients": {
+            "en": "PowerShell uses -OutFile and the StatusCode of Invoke-WebRequest; urllib writes response.read() to a file.",
+            "pt-BR": "O PowerShell usa -OutFile e o StatusCode do Invoke-WebRequest; o urllib grava response.read() em um arquivo.",
+            "es": "PowerShell usa -OutFile y el StatusCode de Invoke-WebRequest; urllib escribe response.read() en un archivo."
+          },
+          "example": {
+            "command": "curl -sS -o product.json -w '%{http_code} %{content_type}\\n' http://127.0.0.1:8080/products/1",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.urls-and-queries",
+      "entries": [
+        {
+          "name": "Scheme, host and port",
+          "syntax": "http://127.0.0.1:8080/health",
+          "intent": {
+            "en": "Read the parts of a URL that choose the server.",
+            "pt-BR": "Ler as partes de uma URL que escolhem o servidor.",
+            "es": "Leer las partes de una URL que eligen el servidor."
+          },
+          "effect": {
+            "en": "The scheme picks the protocol and default port (80 for http, 443 for https). 127.0.0.1 is loopback, so the request never leaves the machine.",
+            "pt-BR": "O esquema escolhe o protocolo e a porta padrão (80 para http, 443 para https). 127.0.0.1 é loopback, então a requisição nunca sai da máquina.",
+            "es": "El esquema elige el protocolo y el puerto por defecto (80 para http, 443 para https). 127.0.0.1 es loopback, así que la solicitud nunca sale de la máquina."
+          },
+          "clients": {
+            "en": "All clients parse URLs the same way; quote URLs in the shell so ? and & are not interpreted.",
+            "pt-BR": "Todos os clientes interpretam URLs da mesma forma; coloque URLs entre aspas no shell para que ? e & não sejam interpretados.",
+            "es": "Todos los clientes interpretan las URL igual; pon las URL entre comillas en el shell para que ? y & no se interpreten."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/health",
+            "status": 200
+          }
+        },
+        {
+          "name": "Path",
+          "syntax": "/products/3",
+          "intent": {
+            "en": "Name the resource on the server.",
+            "pt-BR": "Nomear o recurso no servidor.",
+            "es": "Nombrar el recurso en el servidor."
+          },
+          "effect": {
+            "en": "Paths are case-sensitive and exact: /products/ with a trailing slash and /product/3 are different resources, and the Practice API answers 404 to both.",
+            "pt-BR": "Paths diferenciam maiúsculas e são exatos: /products/ com barra final e /product/3 são recursos diferentes, e a Practice API responde 404 aos dois.",
+            "es": "Las rutas distinguen mayúsculas y son exactas: /products/ con barra final y /product/3 son recursos distintos, y la Practice API responde 404 a ambos."
+          },
+          "clients": {
+            "en": "Clients send the path as written; some frameworks add or strip a trailing slash with a redirect.",
+            "pt-BR": "Clientes enviam o path como foi escrito; alguns frameworks acrescentam ou removem a barra final com um redirecionamento.",
+            "es": "Los clientes envían la ruta tal como se escribió; algunos frameworks añaden o quitan la barra final con una redirección."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/",
+            "status": 404
+          }
+        },
+        {
+          "name": "Query string",
+          "syntax": "?category=storage&sort=name",
+          "intent": {
+            "en": "Pass filters and options as name=value pairs after ?.",
+            "pt-BR": "Passar filtros e opções como pares nome=valor depois de ?.",
+            "es": "Pasar filtros y opciones como pares nombre=valor después de ?."
+          },
+          "effect": {
+            "en": "Pairs are joined by &. Each API decides which names it accepts; the Practice API answers 400 to unknown values.",
+            "pt-BR": "Os pares são unidos por &. Cada API decide quais nomes aceita; a Practice API responde 400 a valores desconhecidos.",
+            "es": "Los pares se unen con &. Cada API decide qué nombres acepta; la Practice API responde 400 a valores desconocidos."
+          },
+          "clients": {
+            "en": "curl -G builds it from -d values; PowerShell from a -Body hashtable on GET; urllib from urlencode.",
+            "pt-BR": "O curl -G a monta a partir de valores -d; o PowerShell a partir de uma hashtable em -Body no GET; o urllib a partir de urlencode.",
+            "es": "curl -G la construye a partir de valores -d; PowerShell a partir de una hashtable en -Body en GET; urllib a partir de urlencode."
+          },
+          "example": {
+            "command": "curl 'http://127.0.0.1:8080/products?category=storage'",
+            "status": 200
+          }
+        },
+        {
+          "name": "Percent-encoding",
+          "syntax": "?q=box%20large",
+          "intent": {
+            "en": "Write reserved or non-ASCII characters safely in a URL.",
+            "pt-BR": "Escrever caracteres reservados ou não ASCII com segurança em uma URL.",
+            "es": "Escribir caracteres reservados o no ASCII de forma segura en una URL."
+          },
+          "effect": {
+            "en": "Each byte becomes % and two hex digits; UTF-8 is used for non-ASCII text. A raw space, & or # would change the meaning of the URL.",
+            "pt-BR": "Cada byte vira % e dois dígitos hexadecimais; usa-se UTF-8 para texto não ASCII. Um espaço, & ou # crus mudariam o sentido da URL.",
+            "es": "Cada byte pasa a ser % y dos dígitos hexadecimales; se usa UTF-8 para texto no ASCII. Un espacio, & o # sin codificar cambiarían el sentido de la URL."
+          },
+          "clients": {
+            "en": "curl --data-urlencode and urllib.parse.quote encode for you; a + means space only in form encoding.",
+            "pt-BR": "O curl --data-urlencode e o urllib.parse.quote codificam por você; um + significa espaço só na codificação de formulário.",
+            "es": "curl --data-urlencode y urllib.parse.quote codifican por ti; un + significa espacio solo en la codificación de formulario."
+          },
+          "example": {
+            "command": "curl 'http://127.0.0.1:8080/products?q=box%20large'",
+            "status": 200
+          }
+        },
+        {
+          "name": "Repeated parameters",
+          "syntax": "?category=tools&category=cables",
+          "intent": {
+            "en": "Know that the same name may appear more than once.",
+            "pt-BR": "Saber que o mesmo nome pode aparecer mais de uma vez.",
+            "es": "Saber que el mismo nombre puede aparecer más de una vez."
+          },
+          "effect": {
+            "en": "There is no standard meaning: some APIs take the first, the last or all values. The Practice API refuses repeats with 400.",
+            "pt-BR": "Não há significado padrão: algumas APIs pegam o primeiro, o último ou todos os valores. A Practice API recusa repetições com 400.",
+            "es": "No hay un significado estándar: algunas API toman el primero, el último o todos los valores. La Practice API rechaza las repeticiones con 400."
+          },
+          "clients": {
+            "en": "urllib.parse.parse_qs returns lists; read the API docs before relying on repeats.",
+            "pt-BR": "O urllib.parse.parse_qs devolve listas; leia a documentação da API antes de depender de repetições.",
+            "es": "urllib.parse.parse_qs devuelve listas; lee la documentación de la API antes de depender de las repeticiones."
+          },
+          "example": {
+            "command": "curl -i 'http://127.0.0.1:8080/products?category=tools&category=cables'",
+            "status": 400
+          }
+        },
+        {
+          "name": "Pagination parameters",
+          "syntax": "?limit=2&cursor=eyJmIjoiIiwiayI6WzIsMl19",
+          "intent": {
+            "en": "Ask for one page of a collection at a time.",
+            "pt-BR": "Pedir uma página de uma coleção por vez.",
+            "es": "Pedir una página de una colección a la vez."
+          },
+          "effect": {
+            "en": "limit sets the page size within the API's maximum; cursor continues where the last page ended. Treat a cursor as opaque.",
+            "pt-BR": "O limit define o tamanho da página dentro do máximo da API; o cursor continua de onde a última página parou. Trate o cursor como opaco.",
+            "es": "limit define el tamaño de la página dentro del máximo de la API; cursor continúa donde terminó la última página. Trata el cursor como opaco."
+          },
+          "clients": {
+            "en": "Take the next URL from the Link header or the body; do not change the other filters between pages.",
+            "pt-BR": "Pegue a próxima URL do cabeçalho Link ou do corpo; não mude os outros filtros entre páginas.",
+            "es": "Toma la siguiente URL de la cabecera Link o del cuerpo; no cambies los otros filtros entre páginas."
+          },
+          "example": {
+            "command": "curl -i 'http://127.0.0.1:8080/products?limit=2&cursor=eyJmIjoiIiwiayI6WzIsMl19'",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.problem-details",
+      "entries": [
+        {
+          "name": "type",
+          "syntax": "\"type\": \"about:blank\"",
+          "intent": {
+            "en": "Identify the kind of problem with a URI.",
+            "pt-BR": "Identificar o tipo de problema com uma URI.",
+            "es": "Identificar el tipo de problema con una URI."
+          },
+          "effect": {
+            "en": "Clients branch on type, not on title or detail text. about:blank means the problem is described by the status code alone, as in every Practice API error.",
+            "pt-BR": "Clientes decidem pelo type, não pelo texto de title ou detail. about:blank significa que o problema é descrito só pelo código de status, como em todo erro da Practice API.",
+            "es": "Los clientes deciden por type, no por el texto de title o detail. about:blank significa que el problema lo describe solo el código de estado, como en todo error de la Practice API."
+          },
+          "clients": {
+            "en": "Compare it as a string; it does not have to resolve to a web page.",
+            "pt-BR": "Compare-o como texto; ele não precisa apontar para uma página da web.",
+            "es": "Compáralo como texto; no tiene que apuntar a una página web."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/99",
+            "status": 404
+          }
+        },
+        {
+          "name": "title",
+          "syntax": "\"title\": \"Unprocessable Content\"",
+          "intent": {
+            "en": "Give a short human summary of the problem type.",
+            "pt-BR": "Dar um resumo humano curto do tipo de problema.",
+            "es": "Dar un resumen humano corto del tipo de problema."
+          },
+          "effect": {
+            "en": "Stays the same for every occurrence of a type; with about:blank it is the status reason phrase. Do not parse it.",
+            "pt-BR": "Fica igual em toda ocorrência de um type; com about:blank é a frase de motivo do status. Não o interprete.",
+            "es": "Es el mismo en cada aparición de un type; con about:blank es la frase de motivo del estado. No lo interpretes."
+          },
+          "clients": {
+            "en": "Show it to people; let code use type and status.",
+            "pt-BR": "Mostre-o às pessoas; deixe o código usar type e status.",
+            "es": "Muéstralo a las personas; deja que el código use type y status."
+          },
+          "example": {
+            "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"tool-3\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+            "status": 422
+          }
+        },
+        {
+          "name": "status",
+          "syntax": "\"status\": 422",
+          "intent": {
+            "en": "Repeat the HTTP status code inside the body.",
+            "pt-BR": "Repetir o código de status HTTP dentro do corpo.",
+            "es": "Repetir el código de estado HTTP dentro del cuerpo."
+          },
+          "effect": {
+            "en": "Useful when the body is logged or passed on without its headers. It must match the real status; if they differ, trust the status line.",
+            "pt-BR": "Útil quando o corpo é registrado ou repassado sem os cabeçalhos. Ele precisa coincidir com o status real; se divergirem, confie na linha de status.",
+            "es": "Útil cuando el cuerpo se registra o se reenvía sin sus cabeceras. Debe coincidir con el estado real; si difieren, confía en la línea de estado."
+          },
+          "clients": {
+            "en": "Every client also exposes the real status: curl -w, StatusCode in PowerShell, response.status or HTTPError.code in urllib.",
+            "pt-BR": "Todo cliente também expõe o status real: curl -w, StatusCode no PowerShell, response.status ou HTTPError.code no urllib.",
+            "es": "Todo cliente también expone el estado real: curl -w, StatusCode en PowerShell, response.status o HTTPError.code en urllib."
+          },
+          "example": {
+            "command": "curl -i -X PATCH -H 'Content-Type: application/merge-patch+json' -d '{\"priceCents\":-5}' http://127.0.0.1:8080/products/1",
+            "status": 422
+          }
+        },
+        {
+          "name": "detail",
+          "syntax": "\"detail\": \"Field priceCents must be an integer from 0 to 100000000.\"",
+          "intent": {
+            "en": "Explain this occurrence of the problem to a person.",
+            "pt-BR": "Explicar esta ocorrência do problema para uma pessoa.",
+            "es": "Explicar esta aparición del problema a una persona."
+          },
+          "effect": {
+            "en": "Says what went wrong and how to fix it. It must never contain secrets, stack traces or other users' data.",
+            "pt-BR": "Diz o que deu errado e como corrigir. Nunca deve conter segredos, stack traces ou dados de outros usuários.",
+            "es": "Dice qué salió mal y cómo arreglarlo. Nunca debe contener secretos, trazas de pila ni datos de otros usuarios."
+          },
+          "clients": {
+            "en": "Print or log it as text; do not match on its wording, which may change.",
+            "pt-BR": "Imprima ou registre como texto; não dependa da redação, que pode mudar.",
+            "es": "Imprímelo o regístralo como texto; no dependas de su redacción, que puede cambiar."
+          },
+          "example": {
+            "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":29.9,\"quantity\":25}' http://127.0.0.1:8080/products",
+            "status": 422
+          }
+        },
+        {
+          "name": "instance and extensions",
+          "syntax": "\"instance\": \"/orders/123/errors/7\", \"balance\": 30",
+          "intent": {
+            "en": "Point to this occurrence and add problem-specific members.",
+            "pt-BR": "Apontar para esta ocorrência e acrescentar membros específicos do problema.",
+            "es": "Apuntar a esta aparición y añadir miembros específicos del problema."
+          },
+          "effect": {
+            "en": "instance is a URI for this occurrence; extension members carry data such as a list of invalid fields. The Practice API sends neither.",
+            "pt-BR": "instance é uma URI desta ocorrência; membros de extensão levam dados como uma lista de campos inválidos. A Practice API não envia nenhum dos dois.",
+            "es": "instance es una URI de esta aparición; los miembros de extensión llevan datos como una lista de campos inválidos. La Practice API no envía ninguno de los dos."
+          },
+          "clients": {
+            "en": "Clients must ignore extension members they do not know.",
+            "pt-BR": "Clientes devem ignorar membros de extensão que não conhecem.",
+            "es": "Los clientes deben ignorar los miembros de extensión que no conocen."
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09.openapi",
+      "entries": [
+        {
+          "name": "openapi and info",
+          "syntax": "\"openapi\": \"3.1.0\", \"info\": {\"title\": \"Inventory Practice API\", \"version\": \"0.8.0\"}",
+          "intent": {
+            "en": "Name the OpenAPI version and describe the API.",
+            "pt-BR": "Indicar a versão do OpenAPI e descrever a API.",
+            "es": "Indicar la versión de OpenAPI y describir la API."
+          },
+          "effect": {
+            "en": "openapi is the specification version and decides which rules apply; info.version is the version of this API document.",
+            "pt-BR": "openapi é a versão da especificação e decide quais regras valem; info.version é a versão deste documento da API.",
+            "es": "openapi es la versión de la especificación y decide qué reglas aplican; info.version es la versión de este documento de la API."
+          },
+          "clients": {
+            "en": "Tools such as the Practice API contract check read it as JSON; YAML documents need a YAML parser.",
+            "pt-BR": "Ferramentas como o contract check da Practice API o leem como JSON; documentos YAML precisam de um parser YAML.",
+            "es": "Herramientas como el contract check de la Practice API lo leen como JSON; los documentos YAML necesitan un parser YAML."
+          },
+          "example": {
+            "command": "curl -s -o openapi.json http://127.0.0.1:8080/openapi.json",
+            "status": 200
+          }
+        },
+        {
+          "name": "servers",
+          "syntax": "\"servers\": [{\"url\": \"http://127.0.0.1:8080\"}]",
+          "intent": {
+            "en": "List the base URLs the paths are relative to.",
+            "pt-BR": "Listar as URLs base às quais os paths são relativos.",
+            "es": "Enumerar las URL base respecto de las cuales son relativas las rutas."
+          },
+          "effect": {
+            "en": "A path such as /products is joined to a server URL to make the request URL.",
+            "pt-BR": "Um path como /products é unido a uma URL de servidor para formar a URL da requisição.",
+            "es": "Una ruta como /products se une a una URL de servidor para formar la URL de la solicitud."
+          },
+          "clients": {
+            "en": "Code generators and documentation viewers use it as the default target; check it before sending real requests.",
+            "pt-BR": "Geradores de código e visualizadores de documentação o usam como destino padrão; confira-o antes de enviar requisições reais.",
+            "es": "Los generadores de código y visores de documentación lo usan como destino por defecto; revísalo antes de enviar solicitudes reales."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/health",
+            "status": 200
+          }
+        },
+        {
+          "name": "paths",
+          "syntax": "\"paths\": {\"/products/{id}\": {...}}",
+          "intent": {
+            "en": "Map each URL path template to its operations.",
+            "pt-BR": "Mapear cada template de path de URL para suas operações.",
+            "es": "Asignar cada plantilla de ruta de URL a sus operaciones."
+          },
+          "effect": {
+            "en": "{id} is a path parameter filled in by the client. A concrete path such as /products/search wins over a template that could also match.",
+            "pt-BR": "{id} é um parâmetro de path preenchido pelo cliente. Um path concreto como /products/search vence um template que também poderia corresponder.",
+            "es": "{id} es un parámetro de ruta que completa el cliente. Una ruta concreta como /products/search gana a una plantilla que también podría coincidir."
+          },
+          "clients": {
+            "en": "Replace the template part yourself in curl, PowerShell and urllib, encoding the value.",
+            "pt-BR": "Substitua a parte do template você mesmo no curl, PowerShell e urllib, codificando o valor.",
+            "es": "Sustituye la parte de la plantilla tú mismo en curl, PowerShell y urllib, codificando el valor."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/3",
+            "status": 200
+          }
+        },
+        {
+          "name": "Operations",
+          "syntax": "\"get\": {\"operationId\": \"getProduct\", \"responses\": {...}}",
+          "intent": {
+            "en": "Describe one method on one path.",
+            "pt-BR": "Descrever um método em um path.",
+            "es": "Describir un método en una ruta."
+          },
+          "effect": {
+            "en": "operationId is a unique name that generators turn into a function name. A method missing from the path is not part of the contract.",
+            "pt-BR": "operationId é um nome único que geradores transformam em nome de função. Um método ausente no path não faz parte do contrato.",
+            "es": "operationId es un nombre único que los generadores convierten en nombre de función. Un método ausente en la ruta no forma parte del contrato."
+          },
+          "clients": {
+            "en": "The method you send must match an operation; the Practice API answers 405 with Allow for others.",
+            "pt-BR": "O método que você envia precisa corresponder a uma operação; a Practice API responde 405 com Allow para os demais.",
+            "es": "El método que envías debe corresponder a una operación; la Practice API responde 405 con Allow para los demás."
+          },
+          "example": {
+            "command": "curl -i -X DELETE http://127.0.0.1:8080/products",
+            "status": 405
+          }
+        },
+        {
+          "name": "parameters",
+          "syntax": "{\"name\": \"limit\", \"in\": \"query\", \"schema\": {\"type\": \"integer\", \"maximum\": 100}}",
+          "intent": {
+            "en": "Describe path, query, header and cookie inputs.",
+            "pt-BR": "Descrever entradas de path, query, cabeçalho e cookie.",
+            "es": "Describir entradas de ruta, query, cabecera y cookie."
+          },
+          "effect": {
+            "en": "in says where the value goes and schema says what is valid. Path parameters are always required.",
+            "pt-BR": "in diz onde o valor vai e schema diz o que é válido. Parâmetros de path são sempre obrigatórios.",
+            "es": "in indica dónde va el valor y schema indica qué es válido. Los parámetros de ruta son siempre obligatorios."
+          },
+          "clients": {
+            "en": "Clients do not validate parameters for you unless generated from the document.",
+            "pt-BR": "Clientes não validam parâmetros por você, a menos que tenham sido gerados a partir do documento.",
+            "es": "Los clientes no validan los parámetros por ti, salvo que se hayan generado a partir del documento."
+          },
+          "example": {
+            "command": "curl -i 'http://127.0.0.1:8080/products?limit=101'",
+            "status": 400
+          }
+        },
+        {
+          "name": "requestBody",
+          "syntax": "\"requestBody\": {\"required\": true, \"content\": {\"application/json\": {...}}}",
+          "intent": {
+            "en": "Describe the body an operation accepts, per media type.",
+            "pt-BR": "Descrever o corpo que uma operação aceita, por media type.",
+            "es": "Describir el cuerpo que acepta una operación, por media type."
+          },
+          "effect": {
+            "en": "A media type not listed is not accepted, which usually means 415. The schema says which fields are required.",
+            "pt-BR": "Um media type não listado não é aceito, o que normalmente significa 415. O schema diz quais campos são obrigatórios.",
+            "es": "Un media type no listado no se acepta, lo que suele significar 415. El schema indica qué campos son obligatorios."
+          },
+          "clients": {
+            "en": "Send the Content-Type the document lists, with -H, --json, -ContentType or the urllib header.",
+            "pt-BR": "Envie o Content-Type que o documento lista, com -H, --json, -ContentType ou o cabeçalho do urllib.",
+            "es": "Envía el Content-Type que lista el documento, con -H, --json, -ContentType o la cabecera de urllib."
+          },
+          "example": {
+            "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990}' http://127.0.0.1:8080/products",
+            "status": 422
+          }
+        },
+        {
+          "name": "responses",
+          "syntax": "\"responses\": {\"200\": {...}, \"404\": {\"$ref\": \"#/components/responses/Problem404\"}}",
+          "intent": {
+            "en": "List the status codes an operation may answer, with their bodies and headers.",
+            "pt-BR": "Listar os códigos de status que uma operação pode responder, com corpos e cabeçalhos.",
+            "es": "Enumerar los códigos de estado que puede responder una operación, con sus cuerpos y cabeceras."
+          },
+          "effect": {
+            "en": "A status not listed is a contract break unless a default response exists. Each response maps media types to schemas.",
+            "pt-BR": "Um status não listado é quebra de contrato, a menos que exista uma resposta default. Cada resposta associa media types a schemas.",
+            "es": "Un estado no listado es una ruptura de contrato salvo que exista una respuesta default. Cada respuesta asocia media types con schemas."
+          },
+          "clients": {
+            "en": "Handle every listed status in client code, errors included.",
+            "pt-BR": "Trate todo status listado no código cliente, inclusive os de erro.",
+            "es": "Trata cada estado listado en el código cliente, incluidos los de error."
+          },
+          "example": {
+            "command": "curl -i http://127.0.0.1:8080/products/99",
+            "status": 404
+          }
+        },
+        {
+          "name": "components and $ref",
+          "syntax": "{\"$ref\": \"#/components/schemas/Product\"}",
+          "intent": {
+            "en": "Reuse schemas and responses by reference.",
+            "pt-BR": "Reutilizar schemas e respostas por referência.",
+            "es": "Reutilizar schemas y respuestas por referencia."
+          },
+          "effect": {
+            "en": "$ref points to a JSON Pointer inside the document. Resolve it before reading the schema, and watch for references that refer back to themselves.",
+            "pt-BR": "$ref aponta para um JSON Pointer dentro do documento. Resolva-o antes de ler o schema e cuidado com referências que apontam para si mesmas.",
+            "es": "$ref apunta a un JSON Pointer dentro del documento. Resuélvelo antes de leer el schema y vigila las referencias que apuntan a sí mismas."
+          },
+          "clients": {
+            "en": "Validators and generators resolve references; when reading by hand, follow the path after #.",
+            "pt-BR": "Validadores e geradores resolvem referências; lendo à mão, siga o caminho depois de #.",
+            "es": "Los validadores y generadores resuelven referencias; al leer a mano, sigue la ruta después de #."
+          },
+          "example": {
+            "command": "curl -s -o openapi.json http://127.0.0.1:8080/openapi.json",
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

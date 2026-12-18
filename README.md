@@ -6,7 +6,7 @@
 
 A free, independent and trilingual guide to HTTP and APIs from Ramon Rodriguez Learning Hub: HTTP messages and methods, status codes and errors, JSON, REST and API design, authentication and authorization, caching and reliability, and API contracts with OpenAPI, independent of any framework. Practice uses curl against a local practice API on your own machine, with fictional data.
 
-Status: in development. No release yet; modules M00 to M08 are published, the other modules are planned.
+Status: in development. No release yet; modules M00 to M09 are published, the other modules are planned.
 
 ## Start here: M00 · Getting Started & Web Fundamentals
 
@@ -107,6 +107,21 @@ Status: in development. No release yet; modules M00 to M08 are published, the ot
 6. [Secure Access Workflow](projects/secure-access-workflow/README.md)
 7. [Resilient Integration](projects/resilient-integration/README.md)
 8. [API Review & Versioning Plan](projects/api-review-versioning/README.md)
+
+## Later: M09 · HTTP & API Reference
+
+1. [Methods](reference/methods/README.md)
+2. [Status Codes](reference/status-codes/README.md)
+3. [Request Headers](reference/request-headers/README.md)
+4. [Response Headers](reference/response-headers/README.md)
+5. [Media Types](reference/media-types/README.md)
+6. [Authentication Schemes](reference/authentication/README.md)
+7. [Caching Directives](reference/caching/README.md)
+8. [CORS Headers](reference/cors/README.md)
+9. [curl Options](reference/curl-options/README.md)
+10. [URLs and Query Parameters](reference/urls-and-queries/README.md)
+11. [Error Formats and Problem Details](reference/problem-details/README.md)
+12. [OpenAPI Elements](reference/openapi/README.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Specification](docs/specs/project-foundation/specification.md)

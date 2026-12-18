@@ -13,7 +13,7 @@
 - 08 · Caching, Performance & Reliability: em andamento ([spec](specs/caching-reliability/README.pt-BR.md))
 - 09 · API Clients & Contracts: em andamento ([spec](specs/clients-contracts/README.pt-BR.md))
 - 10 · Practical Projects: em andamento ([spec](specs/practical-projects/README.pt-BR.md))
-- 11 · HTTP & API Reference: planejada
+- 11 · HTTP & API Reference: em andamento ([spec](specs/http-api-reference/README.pt-BR.md))
 - 12 · Quizzes & Challenges: planejada
 - 13 · Technical Interviews: planejada
 - 14 · Mock Interviews: planejada

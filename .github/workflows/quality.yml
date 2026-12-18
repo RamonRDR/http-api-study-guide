@@ -63,3 +63,7 @@ jobs:
         run: python -m scripts.m07_smoke
       - name: M08 project validation steps against the Practice API
         run: python -m scripts.m08_smoke
+      - name: M09 reference pages match the catalog
+        run: python -m scripts.reference
+      - name: M09 reference examples against the Practice API
+        run: python -m scripts.m09_smoke

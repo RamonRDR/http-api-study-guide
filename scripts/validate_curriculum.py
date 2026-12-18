@@ -6,6 +6,7 @@ import sys
 import posixpath
 
 from scripts.validate import ROOT, tracked_regular_files
+from scripts.reference import CATALOG, reference_errors
 
 MANIFEST = "curriculum/manifest.json"
 SCHEMA = "schemas/curriculum-manifest.schema.json"
@@ -395,6 +396,13 @@ def validate_manifest(manifest, schema, tracked_paths=(), contents=None):
                 planned_directories.update(parents)
     if reference_total != INVENTORY["referenceOperations"]:
         errors.append("reference operation target mismatch")
+    if any(e["type"] == "reference-category" and e["status"] == "published"
+           for m in manifest["modules"] for e in m["entries"]):
+        text = (contents or {}).get(CATALOG)
+        if not isinstance(text, str):
+            errors.append("published reference needs a tracked " + CATALOG)
+        else:
+            errors.extend(reference_errors(parse_json(text), manifest, contents))
     return errors
 
 
@@ -408,7 +416,7 @@ def validate_repository(root=ROOT):
         manifest = parse_json(paths[MANIFEST].read_text(encoding="utf-8"))
         schema = parse_json(paths[SCHEMA].read_text(encoding="utf-8"))
         contents = {name: path.read_bytes().decode("utf-8") for name, path in paths.items()
-                    if name.endswith(".md")}
+                    if name.endswith(".md") or name == CATALOG}
         return validate_manifest(manifest, schema, paths, contents)
     except (ValueError, OSError, KeyError, TypeError, IndexError, re.error) as exc:
         return ["curriculum contract error: " + str(exc)]

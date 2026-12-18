@@ -2,6 +2,7 @@ import copy
 import unittest
 
 from scripts.validate import ROOT
+from scripts.reference import CATALOG
 from scripts.validate_curriculum import (
     MANIFEST, SCHEMA, parse_json, validate_manifest, validate_repository, schema_errors,
     windows_reserved_component, lesson_errors,
@@ -9,7 +10,7 @@ from scripts.validate_curriculum import (
 
 
 # Modules whose lessons are all published; extend once per module sprint.
-PUBLISHED_MODULES = ("M00", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08")
+PUBLISHED_MODULES = ("M00", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09")
 PUBLISHED_ENTRIES = ()
 
 class CurriculumTests(unittest.TestCase):
@@ -126,6 +127,7 @@ class CurriculumTests(unittest.TestCase):
         paths = [p for m in self.published["modules"] for e in m["entries"]
                  if e["status"] == "published" for p in e["localizedPaths"].values()]
         contents = {p: (ROOT / p).read_text(encoding="utf-8") for p in paths}
+        contents[CATALOG] = (ROOT / CATALOG).read_text(encoding="utf-8")
         return paths, contents
 
     def test_projects_use_the_controlled_project_template(self):
