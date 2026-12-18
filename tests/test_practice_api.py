@@ -4,6 +4,7 @@ import socket
 import unittest
 from unittest.mock import patch
 
+from scripts import http_smoke as smoke_http
 from scripts import practice_api_smoke as smoke
 from scripts.practice_api_smoke import check, load_api, load_cases, parse_header_dump, urllib_call
 
@@ -18,6 +19,16 @@ class PracticeApiTests(unittest.TestCase):
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(10)
+
+    def test_server_start_skips_reverse_dns(self):
+        import socket
+        with patch.object(socket, "getfqdn", side_effect=AssertionError("reverse DNS lookup")):
+            other = api.InventoryServer(0)
+            other.server_close()
+            server, thread = smoke_http.start_server()
+            server.shutdown()
+            server.server_close()
+            thread.join(10)
 
     def test_binds_loopback_only(self):
         self.assertEqual(self.server.server_address[0], "127.0.0.1")

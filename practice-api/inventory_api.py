@@ -9,6 +9,7 @@ Stop: press Ctrl+C in the same terminal.
 import argparse
 import json
 import re
+import socketserver
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -265,6 +266,12 @@ class InventoryServer(ThreadingHTTPServer):
         self.lock = threading.Lock()
         self.verbose = verbose
 
+    def server_bind(self):
+        # HTTPServer.server_bind calls socket.getfqdn, which can wait for a
+        # reverse DNS lookup (seconds on some macOS setups); loopback needs none.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
     @property
     def url(self):
         return "http://%s:%d" % (HOST, self.server_address[1])
@@ -272,7 +279,7 @@ class InventoryServer(ThreadingHTTPServer):
 
 def start_in_thread(port=0):
     server = InventoryServer(port)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     thread.start()
     return server, thread
 
