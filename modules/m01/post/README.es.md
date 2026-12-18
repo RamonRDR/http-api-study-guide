@@ -46,7 +46,7 @@ La primera solicitud crea el producto 7:
 
 ```text
 HTTP/1.1 201 Created
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 98

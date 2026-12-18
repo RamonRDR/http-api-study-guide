@@ -6,7 +6,7 @@
 
 A free, independent and trilingual guide to HTTP and APIs from Ramon Rodriguez Learning Hub: HTTP messages and methods, status codes and errors, JSON, REST and API design, authentication and authorization, caching and reliability, and API contracts with OpenAPI, independent of any framework. Practice uses curl against a local practice API on your own machine, with fictional data.
 
-Status: in development. No release yet; modules M00, M01 and M02 are published, the other modules are planned.
+Status: in development. No release yet; modules M00 to M03 are published, the other modules are planned.
 
 ## Start here: M00 · Getting Started & Web Fundamentals
 
@@ -40,6 +40,16 @@ Status: in development. No release yet; modules M00, M01 and M02 are published, 
 5. [5xx Server Errors](modules/m02/server-errors/README.md)
 6. [Problem Details (RFC 9457)](modules/m02/problem-details/README.md)
 7. [Diagnosing Failed Requests](modules/m02/diagnosing-failures/README.md)
+
+## After that: M03 · JSON & Data Formats
+
+1. [JSON Syntax and Types](modules/m03/json-syntax/README.md)
+2. [Numbers, Dates and Null in JSON](modules/m03/json-pitfalls/README.md)
+3. [Character Encoding and UTF-8](modules/m03/encoding-utf8/README.md)
+4. [Content Types and Negotiation](modules/m03/content-negotiation/README.md)
+5. [Forms and Multipart Uploads](modules/m03/forms-and-multipart/README.md)
+6. [Describing Data with JSON Schema](modules/m03/json-schema/README.md)
+7. [Validating Request Payloads](modules/m03/validating-payloads/README.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Specification](docs/specs/project-foundation/specification.md)

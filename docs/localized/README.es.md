@@ -6,7 +6,7 @@
 
 Una guía gratuita, independiente y trilingüe de HTTP y APIs del Ramon Rodriguez Learning Hub: mensajes y métodos HTTP, status codes y errores, JSON, REST y diseño de APIs, autenticación y autorización, caché y confiabilidad, y contratos de API con OpenAPI, independiente de cualquier framework. La práctica usa curl contra una API de práctica local, en tu propia máquina, con datos ficticios.
 
-Estado: en desarrollo. Aún sin release; los módulos M00, M01 y M02 están publicados, los demás módulos están planificados.
+Estado: en desarrollo. Aún sin release; los módulos M00 a M03 están publicados, los demás módulos están planificados.
 
 ## Empieza aquí: M00 · Primeros pasos y fundamentos de la web
 
@@ -40,6 +40,16 @@ Estado: en desarrollo. Aún sin release; los módulos M00, M01 y M02 están publ
 5. [5xx Errores del servidor](../../modules/m02/server-errors/README.es.md)
 6. [Problem Details (RFC 9457)](../../modules/m02/problem-details/README.es.md)
 7. [Diagnosticar solicitudes fallidas](../../modules/m02/diagnosing-failures/README.es.md)
+
+## Más adelante: M03 · JSON y formatos de datos
+
+1. [Sintaxis y tipos de JSON](../../modules/m03/json-syntax/README.es.md)
+2. [Números, fechas y null en JSON](../../modules/m03/json-pitfalls/README.es.md)
+3. [Codificación de caracteres y UTF-8](../../modules/m03/encoding-utf8/README.es.md)
+4. [Content types y negociación](../../modules/m03/content-negotiation/README.es.md)
+5. [Formularios y cargas multipart](../../modules/m03/forms-and-multipart/README.es.md)
+6. [Describir datos con JSON Schema](../../modules/m03/json-schema/README.es.md)
+7. [Validar payloads de solicitud](../../modules/m03/validating-payloads/README.es.md)
 
 - [Roadmap](../roadmap.es.md)
 - [Especificación](../specs/project-foundation/specification.es.md)

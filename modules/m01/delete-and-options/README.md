@@ -33,7 +33,7 @@ The OPTIONS request returns:
 
 ```text
 HTTP/1.1 204 No Content
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Cache-Control: no-store
 Allow: GET, HEAD, PUT, PATCH, DELETE, OPTIONS

@@ -19,7 +19,7 @@ from scripts.http_smoke import TIMEOUT, curl_name, curl_version, media_type
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "practice-api" / "inventory_api.py"
 CASES = ROOT / "tests" / "fixtures" / "practice-api" / "contract-cases.json"
-CONTRACT_VERSION = "0.3.0"
+CONTRACT_VERSION = "0.4.0"
 
 
 def load_api():
@@ -59,9 +59,38 @@ def check(case, status, headers, body):
     return problems
 
 
+BOUNDARY = "practice-api-smoke-boundary"
+
+
 def request_body(case):
+    """Bytes urllib sends. A case has at most one of requestBody and form."""
+    if case.get("form") is not None:
+        return multipart_body(case["form"])
     body = case.get("requestBody")
-    return None if body is None else body.encode("utf-8")
+    return None if body is None else body.encode(case.get("requestEncoding", "utf-8"))
+
+
+def multipart_body(parts):
+    """multipart/form-data with a fixed boundary; field names and file names
+    are sent as raw UTF-8, as curl does (RFC 7578)."""
+    out = []
+    for part in parts:
+        disposition = 'form-data; name="%s"' % part["name"]
+        if "file" in part:
+            disposition += '; filename="%s"' % part["file"]
+        out.append("--" + BOUNDARY + "\r\nContent-Disposition: " + disposition + "\r\n")
+        if "file" in part:
+            out.append("Content-Type: " + part["type"] + "\r\n")
+        out.append("\r\n" + part.get("value", part.get("content", "")) + "\r\n")
+    out.append("--" + BOUNDARY + "--\r\n")
+    return "".join(out).encode("utf-8")
+
+
+def request_headers(case):
+    headers = dict(case.get("requestHeaders", {}))
+    if case.get("form") is not None:
+        headers["Content-Type"] = "multipart/form-data; boundary=" + BOUNDARY
+    return headers
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -75,7 +104,7 @@ def urllib_call(url, case):
     handlers = [ProxyHandler({})] + ([] if case.get("follow") else [NoRedirect()])
     opener = build_opener(*handlers)
     request = Request(url + case["path"], data=request_body(case), method=case["method"],
-                      headers=case.get("requestHeaders", {}))
+                      headers=request_headers(case))
     try:
         with opener.open(request, timeout=TIMEOUT) as response:
             headers = {k.lower(): v for k, v in response.headers.items()}
@@ -118,6 +147,15 @@ def curl_call(executable, url, case):
             request_file = Path(tmp) / "request"
             request_file.write_bytes(request_body(case))
             command += ["--data-binary", "@" + str(request_file)]
+        for index, part in enumerate(case.get("form") or ()):
+            # curl builds the multipart body itself, with its own boundary.
+            if "file" in part:
+                folder = Path(tmp) / ("part%d" % index)
+                folder.mkdir()
+                (folder / part["file"]).write_bytes(part["content"].encode("utf-8"))
+                command += ["--form", "%s=@%s;type=%s" % (part["name"], folder / part["file"], part["type"])]
+            else:
+                command += ["--form-string", part["name"] + "=" + part["value"]]
         result = subprocess.run(command + [url + case["path"]], capture_output=True, text=True,
                                 timeout=TIMEOUT + 5, check=True)
         headers = parse_header_dump(header_file.read_text(encoding="latin-1"))

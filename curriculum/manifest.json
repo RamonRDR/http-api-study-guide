@@ -917,7 +917,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m03/json-syntax/README.md",
             "pt-BR": "modules/m03/json-syntax/README.pt-BR.md",
@@ -950,7 +950,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m03/json-pitfalls/README.md",
             "pt-BR": "modules/m03/json-pitfalls/README.pt-BR.md",
@@ -983,7 +983,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m03/encoding-utf8/README.md",
             "pt-BR": "modules/m03/encoding-utf8/README.pt-BR.md",
@@ -1016,7 +1016,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m03/content-negotiation/README.md",
             "pt-BR": "modules/m03/content-negotiation/README.pt-BR.md",
@@ -1049,7 +1049,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m03/forms-and-multipart/README.md",
             "pt-BR": "modules/m03/forms-and-multipart/README.pt-BR.md",
@@ -1082,7 +1082,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m03/json-schema/README.md",
             "pt-BR": "modules/m03/json-schema/README.pt-BR.md",
@@ -1115,7 +1115,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m03/validating-payloads/README.md",
             "pt-BR": "modules/m03/validating-payloads/README.pt-BR.md",

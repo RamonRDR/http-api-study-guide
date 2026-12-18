@@ -34,7 +34,7 @@ O POST com text/plain devolve HTTP/1.1 415 Unsupported Media Type com `{"detail"
 
 ```text
 HTTP/1.1 401 Unauthorized
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 105
