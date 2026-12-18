@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
 from scripts import reference
+from scripts.assessments import RECORDS
 from scripts.reference import (CATALOG, LOCALES, catalog_errors, pages, reference_errors, render)
 from scripts.validate_curriculum import parse_json, validate_manifest
 
@@ -88,6 +89,7 @@ class ReferenceTests(unittest.TestCase):
                                        if e["status"] == "published" and e["type"] != "reference-category"
                                        for p in e["localizedPaths"].values()]
         contents = {p: (ROOT / p).read_text(encoding="utf-8") for p in paths}
+        contents[RECORDS] = (ROOT / RECORDS).read_text(encoding="utf-8")
         self.assertIn("published reference needs a tracked " + CATALOG,
                       validate_manifest(self.manifest, self.schema, paths, contents))
         contents[CATALOG] = (ROOT / CATALOG).read_text(encoding="utf-8")
