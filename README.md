@@ -6,7 +6,7 @@
 
 A free, independent and trilingual guide to HTTP and APIs from Ramon Rodriguez Learning Hub: HTTP messages and methods, status codes and errors, JSON, REST and API design, authentication and authorization, caching and reliability, and API contracts with OpenAPI, independent of any framework. Practice uses curl against a local practice API on your own machine, with fictional data.
 
-Status: in development. No release yet; modules M00 to M03 are published, the other modules are planned.
+Status: in development. No release yet; modules M00 to M04 are published, the other modules are planned.
 
 ## Start here: M00 · Getting Started & Web Fundamentals
 
@@ -50,6 +50,18 @@ Status: in development. No release yet; modules M00 to M03 are published, the ot
 5. [Forms and Multipart Uploads](modules/m03/forms-and-multipart/README.md)
 6. [Describing Data with JSON Schema](modules/m03/json-schema/README.md)
 7. [Validating Request Payloads](modules/m03/validating-payloads/README.md)
+
+## Afterwards: M04 · REST & API Design
+
+1. [REST Principles and Constraints](modules/m04/rest-principles/README.md)
+2. [Resources and URI Design](modules/m04/resources-and-uris/README.md)
+3. [Mapping Operations to Methods](modules/m04/crud-mapping/README.md)
+4. [Representations and Field Naming](modules/m04/representations/README.md)
+5. [Pagination](modules/m04/pagination/README.md)
+6. [Filtering, Sorting and Search](modules/m04/filtering-sorting/README.md)
+7. [Designing Consistent Errors](modules/m04/error-design/README.md)
+8. [Versioning and Evolution](modules/m04/versioning/README.md)
+9. [Idempotency Keys and Safe Retries](modules/m04/idempotency-keys/README.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Specification](docs/specs/project-foundation/specification.md)

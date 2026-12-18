@@ -31,12 +31,12 @@ Content-Type: application/json
 Content-Length: 36
 Cache-Control: no-store
 
-{"apiVersion":"0.4.0","status":"ok"}
+{"apiVersion":"0.5.0","status":"ok"}
 ```
 
 ## Resultados esperados
 
-El cliente envió una solicitud (GET /health) y recibió una respuesta con estado 200 y el cuerpo `{"apiVersion":"0.4.0","status":"ok"}`. Si la Practice API estuviera detenida, curl informaría que no pudo conectarse y no habría ninguna línea de estado.
+El cliente envió una solicitud (GET /health) y recibió una respuesta con estado 200 y el cuerpo `{"apiVersion":"0.5.0","status":"ok"}`. Si la Practice API estuviera detenida, curl informaría que no pudo conectarse y no habría ninguna línea de estado.
 
 ## Errores comunes
 

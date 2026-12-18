@@ -254,6 +254,75 @@ class PracticeApiTests(unittest.TestCase):
             self.assertTrue(data.startswith(b"HTTP/1.1 " + expected), data[:40])
             self.assertIn(b"Connection: close", data)
 
+    def get_json(self, path):
+        status, headers, raw = urllib_call(self.server.url, {"method": "GET", "path": path})
+        return status, headers, json.loads(raw)
+
+    def test_cursor_pages_visit_every_product_once_in_every_order(self):
+        for field in api.SORT_FIELDS:
+            for sort in (field, "-" + field):
+                with self.subTest(sort=sort):
+                    seen, path = [], "/products?sort=%s&limit=4" % sort
+                    while path:
+                        status, headers, page = self.get_json(path)
+                        self.assertEqual(status, 200)
+                        seen += [p["id"] for p in page["items"]]
+                        path = page["next"]
+                        self.assertEqual(headers.get("link"), None if path is None else '<%s>; rel="next"' % path)
+                    _, _, full = self.get_json("/products?sort=" + sort)
+                    self.assertEqual(seen, [p["id"] for p in full["items"]])
+
+    def test_cursor_survives_a_delete_and_offset_skips(self):
+        _, _, first = self.get_json("/products?limit=2")
+        urllib_call(self.server.url, {"method": "DELETE", "path": "/products/1"})
+        _, _, by_cursor = self.get_json(first["next"])
+        _, _, by_offset = self.get_json("/products?limit=2&offset=2")
+        self.assertEqual([p["id"] for p in by_cursor["items"]], [3, 4])
+        self.assertEqual([p["id"] for p in by_offset["items"]], [4, 5])
+
+    def test_malformed_cursors_are_400(self):
+        import base64
+        def token(raw):
+            return base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
+        _, _, first = self.get_json("/products?limit=2")
+        other_query = first["next"].replace("limit=2", "category=tools&limit=2")
+        for path in ("/products?limit=2&cursor=" + token('{"f":"","k":["x",1]}'),
+                     "/products?limit=2&cursor=" + token('{"f":"","k":[1]}'),
+                     "/products?limit=2&cursor=" + token("[1, 2]"),
+                     "/products?limit=2&cursor=%C3%A7", other_query):
+            with self.subTest(path=path):
+                status, _, payload = self.get_json(path)
+                self.assertEqual((status, payload["detail"]), (400, "Parameter cursor is not valid for this query."))
+
+    def test_list_parameter_validation(self):
+        cases = {"limit=0": "limit", "limit=abc": "limit", "offset=-1": "offset",
+                 "minPriceCents=1.5": "minPriceCents", "maxPriceCents=100000001": "maxPriceCents",
+                 "sort=--id": "sort", "sort=price": "sort", "limit=1&limit=2": "limit"}
+        for query, name in cases.items():
+            with self.subTest(query=query):
+                status, _, payload = self.get_json("/products?" + query)
+                self.assertEqual(status, 400)
+                self.assertIn(name, payload["detail"])
+
+    def test_idempotency_remembers_only_successes(self):
+        bad = {"sku": "bad", "name": "Pliers", "category": "tools", "priceCents": 1, "quantity": 1}
+        good = dict(bad, sku="TOL-009")
+        headers = {"Content-Type": "application/json", "Idempotency-Key": "k-1"}
+        def post(document):
+            case = {"method": "POST", "path": "/products", "requestBody": json.dumps(document),
+                    "requestHeaders": headers}
+            status, response_headers, raw = urllib_call(self.server.url, case)
+            return status, response_headers, json.loads(raw)
+        self.assertEqual(post(bad)[0], 422)
+        status, first_headers, created = post(good)
+        self.assertEqual((status, created["id"]), (201, 7))
+        self.assertNotIn("idempotent-replayed", first_headers)
+        status, replay_headers, replayed = post(good)
+        self.assertEqual((status, replayed, replay_headers["idempotent-replayed"]), (201, created, "true"))
+        self.assertEqual(len(self.server.data["products"]), 7)
+        headers["Idempotency-Key"] = "x" * 256
+        self.assertEqual(post(good)[0], 400)
+
     def test_problem_details_shape(self):
         status, headers, body = urllib_call(self.server.url, {"method": "GET", "path": "/nope"})
         self.assertEqual(status, 404)

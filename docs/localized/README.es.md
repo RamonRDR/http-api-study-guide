@@ -6,7 +6,7 @@
 
 Una guía gratuita, independiente y trilingüe de HTTP y APIs del Ramon Rodriguez Learning Hub: mensajes y métodos HTTP, status codes y errores, JSON, REST y diseño de APIs, autenticación y autorización, caché y confiabilidad, y contratos de API con OpenAPI, independiente de cualquier framework. La práctica usa curl contra una API de práctica local, en tu propia máquina, con datos ficticios.
 
-Estado: en desarrollo. Aún sin release; los módulos M00 a M03 están publicados, los demás módulos están planificados.
+Estado: en desarrollo. Aún sin release; los módulos M00 a M04 están publicados, los demás módulos están planificados.
 
 ## Empieza aquí: M00 · Primeros pasos y fundamentos de la web
 
@@ -50,6 +50,18 @@ Estado: en desarrollo. Aún sin release; los módulos M00 a M03 están publicado
 5. [Formularios y cargas multipart](../../modules/m03/forms-and-multipart/README.es.md)
 6. [Describir datos con JSON Schema](../../modules/m03/json-schema/README.es.md)
 7. [Validar payloads de solicitud](../../modules/m03/validating-payloads/README.es.md)
+
+## A continuación: M04 · REST y diseño de APIs
+
+1. [Principios y restricciones de REST](../../modules/m04/rest-principles/README.es.md)
+2. [Recursos y diseño de URIs](../../modules/m04/resources-and-uris/README.es.md)
+3. [Mapear operaciones a métodos](../../modules/m04/crud-mapping/README.es.md)
+4. [Representaciones y nombres de campos](../../modules/m04/representations/README.es.md)
+5. [Paginación](../../modules/m04/pagination/README.es.md)
+6. [Filtros, ordenación y búsqueda](../../modules/m04/filtering-sorting/README.es.md)
+7. [Diseñar errores consistentes](../../modules/m04/error-design/README.es.md)
+8. [Versionado y evolución](../../modules/m04/versioning/README.es.md)
+9. [Claves de idempotencia y reintentos seguros](../../modules/m04/idempotency-keys/README.es.md)
 
 - [Roadmap](../roadmap.es.md)
 - [Especificación](../specs/project-foundation/specification.es.md)
