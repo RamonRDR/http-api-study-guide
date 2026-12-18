@@ -16,6 +16,7 @@ from pathlib import Path
 
 API_VERSION = "0.1.0"
 HOST = "127.0.0.1"
+MAX_BODY = 1048576  # bytes; larger bodies close the connection unread
 DATA_FILE = Path(__file__).resolve().parent / "data" / "inventory.json"
 PRODUCT_PATH = re.compile(r"/products/([1-9][0-9]{0,8})")
 
@@ -63,15 +64,40 @@ class InventoryHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         if allow:
             self.send_header("Allow", ", ".join(allow))
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def version_string(self):
+        return self.server_version
+
+    def consume_body(self):
+        """Read the whole framed request body; return False if the connection
+        cannot safely be reused (chunked, invalid, oversized or short body)."""
+        if self.headers.get("Transfer-Encoding") is not None:
+            return False
+        lengths = self.headers.get_all("Content-Length") or []
+        if not lengths:
+            return True
+        if len(lengths) != 1 or not (lengths[0].isascii() and lengths[0].isdigit()):
+            return False
+        remaining = int(lengths[0])
+        if remaining > MAX_BODY:
+            return False
+        while remaining:
+            chunk = self.rfile.read(min(remaining, 65536))
+            if not chunk:
+                return False
+            remaining -= len(chunk)
+        return True
+
     def handle_method(self):
-        # Discard any request body so the connection stays usable.
-        length = self.headers.get("Content-Length")
-        if length and length.isdigit():
-            self.rfile.read(min(int(length), 65536))
+        # Request bodies are ignored, but must be consumed or the connection
+        # closed, so leftover bytes are never parsed as the next request.
+        if not self.consume_body():
+            self.close_connection = True
         allowed, payload = self.route()
         if allowed is None:
             self.send(404, problem(404, "Not Found", "No resource matches this path."),

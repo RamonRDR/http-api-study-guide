@@ -1,4 +1,6 @@
+import http.client
 import json
+import socket
 import unittest
 from unittest.mock import patch
 
@@ -31,6 +33,66 @@ class PracticeApiTests(unittest.TestCase):
         self.assertEqual(statuses, [200, 404, 405])
         names = [case["name"] for case in load_cases()]
         self.assertEqual(len(names), len(set(names)))
+
+    def raw_exchange(self, request):
+        host, port = self.server.server_address[:2]
+        with socket.create_connection((host, port), timeout=10) as sock:
+            sock.sendall(request)
+            sock.shutdown(socket.SHUT_WR)
+            data = b""
+            while chunk := sock.recv(65536):
+                data += chunk
+        return data
+
+    def test_server_header_has_no_trailing_space(self):
+        connection = http.client.HTTPConnection(*self.server.server_address[:2], timeout=10)
+        try:
+            connection.request("GET", "/health")
+            response = connection.getresponse()
+            response.read()
+            self.assertEqual(response.getheader("Server"), "InventoryPracticeAPI/0.1.0")
+            self.assertIn(b"Server: InventoryPracticeAPI/0.1.0\r\n",
+                          self.raw_exchange(b"GET /health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"))
+        finally:
+            connection.close()
+
+    def test_small_body_is_drained_and_connection_reused(self):
+        connection = http.client.HTTPConnection(*self.server.server_address[:2], timeout=10)
+        try:
+            connection.request("POST", "/products", body=b"x" * 70000)
+            first = connection.getresponse()
+            first.read()
+            self.assertEqual(first.status, 405)
+            self.assertIsNone(first.getheader("Connection"))
+            connection.request("GET", "/health")
+            second = connection.getresponse()
+            self.assertEqual(second.status, 200)
+            self.assertEqual(json.loads(second.read())["status"], "ok")
+        finally:
+            connection.close()
+
+    def test_unconsumable_bodies_close_the_connection(self):
+        follow = b"GET /health HTTP/1.1\r\nHost: x\r\n\r\n"
+        oversized = str(api.MAX_BODY + 1).encode()
+        requests = {
+            "oversized": b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Length: " + oversized
+                         + b"\r\n\r\nxGET",
+            "chunked": b"POST /products HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked"
+                       b"\r\n\r\n4\r\nxGET\r\n0\r\n\r\n",
+            "invalid-length": b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Length: 1x\r\n\r\nx",
+            "duplicate-length": b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Length: 1"
+                                b"\r\nContent-Length: 1\r\n\r\nx",
+        }
+        for name, request in requests.items():
+            with self.subTest(case=name):
+                data = self.raw_exchange(request + follow)
+                self.assertTrue(data.startswith(b"HTTP/1.1 405 "), data[:40])
+                self.assertIn(b"\r\nConnection: close\r\n", data)
+                self.assertEqual(data.count(b"HTTP/1.1 "), 1, data)
+        # A body cut short by the client end closes the connection too.
+        data = self.raw_exchange(b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nxx")
+        self.assertTrue(data.startswith(b"HTTP/1.1 405 "))
+        self.assertIn(b"\r\nConnection: close\r\n", data)
 
     def test_problem_details_shape(self):
         status, headers, body = urllib_call(self.server.url, {"method": "GET", "path": "/nope"})
