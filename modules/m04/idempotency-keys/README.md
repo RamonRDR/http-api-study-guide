@@ -34,7 +34,7 @@ The first request returns 201 with product 7. The retry returns the same respons
 
 ```text
 HTTP/1.1 201 Created
-Server: InventoryPracticeAPI/0.5.0
+Server: InventoryPracticeAPI/0.6.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 98

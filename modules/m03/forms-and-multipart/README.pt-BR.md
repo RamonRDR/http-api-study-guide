@@ -41,7 +41,7 @@ O primeiro formulário devolve `{"fields":{"name":["Cable"],"qty":["2","3"]},"me
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.5.0
+Server: InventoryPracticeAPI/0.6.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 153

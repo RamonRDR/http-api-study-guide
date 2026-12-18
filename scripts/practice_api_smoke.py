@@ -19,7 +19,7 @@ from scripts.http_smoke import TIMEOUT, curl_name, curl_version, media_type
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "practice-api" / "inventory_api.py"
 CASES = ROOT / "tests" / "fixtures" / "practice-api" / "contract-cases.json"
-CONTRACT_VERSION = "0.5.0"
+CONTRACT_VERSION = "0.6.0"
 
 
 def load_api():

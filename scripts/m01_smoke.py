@@ -13,7 +13,7 @@ PRODUCTS = {p["id"]: p for p in json.loads(
     (ROOT / "practice-api" / "data" / "inventory.json").read_text(encoding="utf-8"))["products"]}
 JSON = "application/json"
 PROBLEM = "application/problem+json"
-SERVER = {"Server": "InventoryPracticeAPI/0.5.0", "Cache-Control": "no-store"}
+SERVER = {"Server": "InventoryPracticeAPI/0.6.0", "Cache-Control": "no-store"}
 
 NEW_PRODUCT = '{"sku":"TOL-003","name":"Cable crimper","category":"tools","priceCents":2990,"quantity":25}'
 CREATED = dict(json.loads(NEW_PRODUCT), id=7)
@@ -63,7 +63,7 @@ LESSONS = (
         ("curl -i -H 'Accept: application/json' http://127.0.0.1:8080/products/5",
          ok(PRODUCTS[5], {"Content-Length": length(PRODUCTS[5])})),
         ("curl -i -H 'User-Agent: inventory-lesson/1.0' http://127.0.0.1:8080/health",
-         ok({"status": "ok", "apiVersion": "0.5.0"}, {"Content-Length": "36"})),
+         ok({"status": "ok", "apiVersion": "0.6.0"}, {"Content-Length": "36"})),
     )),
     ("m01.message-body", (
         ("curl -i http://127.0.0.1:8080/products/4",

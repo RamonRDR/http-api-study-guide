@@ -34,7 +34,7 @@ La primera solicitud devuelve 201 con el producto 7. El reintento devuelve la mi
 
 ```text
 HTTP/1.1 201 Created
-Server: InventoryPracticeAPI/0.5.0
+Server: InventoryPracticeAPI/0.6.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 98
