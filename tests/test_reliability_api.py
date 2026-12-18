@@ -211,6 +211,27 @@ class ReliabilityResourceTests(unittest.TestCase):
         status, headers, raw = self.request("HEAD", "/lab/trace")
         self.assertEqual((status, raw, headers["x-request-id"]), (200, b"", "req-000004"))
 
+    def test_access_log_redacts_sensitive_query_parameters(self):
+        self.server.verbose = True
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            self.request("GET", "/lab/trace?token=practice-token-reader&view=summary&API%5FKEY=k1&password",
+                         {"Authorization": "Bearer practice-token-admin"})
+            self.request("GET", "/products?access_token=t2&limit=2")
+            self.request("GET", "/health")
+        log = stderr.getvalue()
+        for secret in ("practice-token-reader", "practice-token-admin", "k1", "t2"):
+            self.assertNotIn(secret, log)
+        self.assertIn('"GET /lab/trace?token=[redacted]&view=summary&API%5FKEY=[redacted]&password=[redacted] HTTP/1.1" 200',
+                      log)
+        self.assertIn('"GET /products?access_token=[redacted]&limit=2 HTTP/1.1" 200', log)
+        self.assertIn('"GET /health HTTP/1.1" 200', log)
+
+    def test_redact_target_keeps_other_parts(self):
+        self.assertEqual(api.redact_target("/a"), "/a")
+        self.assertEqual(api.redact_target("/a?"), "/a?")
+        self.assertEqual(api.redact_target("/a?Secret=1&x=&&y"), "/a?Secret=[redacted]&x=&&y")
+
     def test_methods_and_options(self):
         for path, allow in api.RELIABILITY.items():
             with self.subTest(path=path):

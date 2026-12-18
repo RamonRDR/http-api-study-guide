@@ -23,7 +23,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qs, parse_qsl, unquote_plus, urlencode, urlsplit
 
 API_VERSION = "0.7.0"
 HOST = "127.0.0.1"
@@ -213,6 +213,18 @@ def gzip_accepted(header):
 def webhook_signature(webhook_id, timestamp, body, key=WEBHOOK_SECRET):
     message = webhook_id.encode("ascii") + b"." + timestamp.encode("ascii") + b"." + body
     return "sha256=" + hmac.new(key, message, hashlib.sha256).hexdigest()
+
+
+def redact_target(target):
+    """Replace the values of sensitive query parameters, keeping everything else as sent."""
+    path, sep, query = target.partition("?")
+    if not sep:
+        return target
+    items = []
+    for item in query.split("&"):
+        name = item.partition("=")[0]
+        items.append(name + "=[redacted]" if unquote_plus(name).lower() in SENSITIVE_PARAMS else item)
+    return path + "?" + "&".join(items)
 
 
 def load_data(path=DATA_FILE):
@@ -992,6 +1004,13 @@ class InventoryHandler(BaseHTTPRequestHandler):
         return 200, product, []
 
     do_GET = do_HEAD = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = handle_method
+
+    def log_request(self, code="-", size="-"):
+        # The access log never keeps the values of sensitive query parameters.
+        parts = self.requestline.split(" ")
+        if len(parts) == 3:
+            parts[1] = redact_target(parts[1])
+        self.log_message('"%s" %s %s', " ".join(parts), getattr(code, "value", code), size)
 
     def log_message(self, format, *args):
         if self.server.verbose:
