@@ -6,7 +6,7 @@
 
 Una guía gratuita, independiente y trilingüe de HTTP y APIs del Ramon Rodriguez Learning Hub: mensajes y métodos HTTP, status codes y errores, JSON, REST y diseño de APIs, autenticación y autorización, caché y confiabilidad, y contratos de API con OpenAPI, independiente de cualquier framework. La práctica usa curl contra una API de práctica local, en tu propia máquina, con datos ficticios.
 
-Estado: en desarrollo. Aún sin release; los módulos M00 a M08 están publicados, los demás módulos están planificados.
+Estado: en desarrollo. Aún sin release; los módulos M00 a M09 están publicados, los demás módulos están planificados.
 
 ## Empieza aquí: M00 · Primeros pasos y fundamentos de la web
 
@@ -107,6 +107,21 @@ Estado: en desarrollo. Aún sin release; los módulos M00 a M08 están publicado
 6. [Secure Access Workflow](../../projects/secure-access-workflow/README.es.md)
 7. [Resilient Integration](../../projects/resilient-integration/README.es.md)
 8. [API Review & Versioning Plan](../../projects/api-review-versioning/README.es.md)
+
+## Más tarde: M09 · Referencia de HTTP y APIs
+
+1. [Métodos](../../reference/methods/README.es.md)
+2. [Status codes](../../reference/status-codes/README.es.md)
+3. [Cabeceras de solicitud](../../reference/request-headers/README.es.md)
+4. [Cabeceras de respuesta](../../reference/response-headers/README.es.md)
+5. [Media types](../../reference/media-types/README.es.md)
+6. [Esquemas de autenticación](../../reference/authentication/README.es.md)
+7. [Directivas de caché](../../reference/caching/README.es.md)
+8. [Cabeceras CORS](../../reference/cors/README.es.md)
+9. [Opciones de curl](../../reference/curl-options/README.es.md)
+10. [URLs y parámetros de query](../../reference/urls-and-queries/README.es.md)
+11. [Formatos de error y problem details](../../reference/problem-details/README.es.md)
+12. [Elementos de OpenAPI](../../reference/openapi/README.es.md)
 
 - [Roadmap](../roadmap.es.md)
 - [Especificación](../specs/project-foundation/specification.es.md)

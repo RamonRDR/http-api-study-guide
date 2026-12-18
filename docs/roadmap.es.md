@@ -13,7 +13,7 @@
 - 08 · Caching, Performance & Reliability: en curso ([spec](specs/caching-reliability/README.es.md))
 - 09 · API Clients & Contracts: en curso ([spec](specs/clients-contracts/README.es.md))
 - 10 · Practical Projects: en curso ([spec](specs/practical-projects/README.es.md))
-- 11 · HTTP & API Reference: planificada
+- 11 · HTTP & API Reference: en curso ([spec](specs/http-api-reference/README.es.md))
 - 12 · Quizzes & Challenges: planificada
 - 13 · Technical Interviews: planificada
 - 14 · Mock Interviews: planificada

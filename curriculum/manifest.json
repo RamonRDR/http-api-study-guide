@@ -2622,7 +2622,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/methods/README.md",
             "pt-BR": "reference/methods/README.pt-BR.md",
@@ -2654,7 +2654,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/status-codes/README.md",
             "pt-BR": "reference/status-codes/README.pt-BR.md",
@@ -2686,7 +2686,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/request-headers/README.md",
             "pt-BR": "reference/request-headers/README.pt-BR.md",
@@ -2718,7 +2718,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/response-headers/README.md",
             "pt-BR": "reference/response-headers/README.pt-BR.md",
@@ -2750,7 +2750,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/media-types/README.md",
             "pt-BR": "reference/media-types/README.pt-BR.md",
@@ -2782,7 +2782,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/authentication/README.md",
             "pt-BR": "reference/authentication/README.pt-BR.md",
@@ -2814,7 +2814,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/caching/README.md",
             "pt-BR": "reference/caching/README.pt-BR.md",
@@ -2846,7 +2846,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/cors/README.md",
             "pt-BR": "reference/cors/README.pt-BR.md",
@@ -2878,7 +2878,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/curl-options/README.md",
             "pt-BR": "reference/curl-options/README.pt-BR.md",
@@ -2910,7 +2910,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/urls-and-queries/README.md",
             "pt-BR": "reference/urls-and-queries/README.pt-BR.md",
@@ -2942,7 +2942,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/problem-details/README.md",
             "pt-BR": "reference/problem-details/README.pt-BR.md",
@@ -2974,7 +2974,7 @@
           "prerequisites": [],
           "difficulty": "mixed",
           "recommendedSeniority": "all",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "reference/openapi/README.md",
             "pt-BR": "reference/openapi/README.pt-BR.md",

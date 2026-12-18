@@ -6,7 +6,7 @@
 
 Um guia gratuito, independente e trilíngue de HTTP e APIs do Ramon Rodriguez Learning Hub: mensagens e métodos HTTP, status codes e erros, JSON, REST e design de APIs, autenticação e autorização, cache e confiabilidade, e contratos de API com OpenAPI, independente de framework. A prática usa o curl contra uma API de prática local, na sua própria máquina, com dados fictícios.
 
-Status: em desenvolvimento. Ainda sem release; os módulos M00 a M08 estão publicados, os demais módulos estão planejados.
+Status: em desenvolvimento. Ainda sem release; os módulos M00 a M09 estão publicados, os demais módulos estão planejados.
 
 ## Comece aqui: M00 · Primeiros passos e fundamentos da web
 
@@ -107,6 +107,21 @@ Status: em desenvolvimento. Ainda sem release; os módulos M00 a M08 estão publ
 6. [Secure Access Workflow](../../projects/secure-access-workflow/README.pt-BR.md)
 7. [Resilient Integration](../../projects/resilient-integration/README.pt-BR.md)
 8. [API Review & Versioning Plan](../../projects/api-review-versioning/README.pt-BR.md)
+
+## Mais tarde: M09 · Referência de HTTP e APIs
+
+1. [Métodos](../../reference/methods/README.pt-BR.md)
+2. [Status codes](../../reference/status-codes/README.pt-BR.md)
+3. [Cabeçalhos de requisição](../../reference/request-headers/README.pt-BR.md)
+4. [Cabeçalhos de resposta](../../reference/response-headers/README.pt-BR.md)
+5. [Media types](../../reference/media-types/README.pt-BR.md)
+6. [Esquemas de autenticação](../../reference/authentication/README.pt-BR.md)
+7. [Diretivas de cache](../../reference/caching/README.pt-BR.md)
+8. [Cabeçalhos CORS](../../reference/cors/README.pt-BR.md)
+9. [Opções do curl](../../reference/curl-options/README.pt-BR.md)
+10. [URLs e parâmetros de query](../../reference/urls-and-queries/README.pt-BR.md)
+11. [Formatos de erro e problem details](../../reference/problem-details/README.pt-BR.md)
+12. [Elementos do OpenAPI](../../reference/openapi/README.pt-BR.md)
 
 - [Roadmap](../roadmap.pt-BR.md)
 - [Especificação](../specs/project-foundation/specification.pt-BR.md)
