@@ -148,6 +148,16 @@ class PracticeApiTests(unittest.TestCase):
         self.assertEqual(json.loads(urllib_call(self.server.url, {"method": "GET", "path": "/products/1"})[2])["name"],
                          "USB-C cable 1 m")
 
+    def test_reason_phrases_do_not_depend_on_python_version(self):
+        body = b'{"quantity": 1}'
+        data = self.raw_exchange(b"PUT /products/1 HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n"
+                                 b"Content-Length: " + str(len(body)).encode() + b"\r\nConnection: close\r\n\r\n" + body)
+        self.assertTrue(data.startswith(b"HTTP/1.1 422 Unprocessable Content\r\n"), data[:50])
+        data = self.raw_exchange(b"POST /products HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n"
+                                 b"Content-Length: " + str(api.MAX_BODY + 1).encode() + b"\r\n\r\n")
+        self.assertTrue(data.startswith(b"HTTP/1.1 413 Content Too Large\r\n"), data[:50])
+        self.assertEqual(set(api.REASONS), {200, 201, 204} | set(api.TITLES))
+
     def test_problem_details_shape(self):
         status, headers, body = urllib_call(self.server.url, {"method": "GET", "path": "/nope"})
         self.assertEqual(status, 404)

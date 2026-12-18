@@ -27,6 +27,8 @@ MAX_NUMBER = 100000000
 TITLES = {400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict",
           411: "Length Required", 413: "Content Too Large", 415: "Unsupported Media Type",
           422: "Unprocessable Content"}
+# Fixed reason phrases: Python versions differ (3.12 says Unprocessable Entity).
+REASONS = {200: "OK", 201: "Created", 204: "No Content", **TITLES}
 ALLOW_HEALTH = ("GET", "HEAD", "OPTIONS")
 ALLOW_COLLECTION = ("GET", "HEAD", "POST", "OPTIONS")
 ALLOW_ITEM = ("GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS")
@@ -114,7 +116,7 @@ class InventoryHandler(BaseHTTPRequestHandler):
 
     def send(self, status, payload=None, media_type="application/json", headers=()):
         body = b"" if payload is None else encode(payload)
-        self.send_response(status)
+        self.send_response(status, REASONS[status])
         if payload is not None:
             self.send_header("Content-Type", media_type)
             self.send_header("Content-Length", str(len(body)))
