@@ -6,6 +6,7 @@ Practice API (an ephemeral loopback port replaces 8080), once with urllib and
 once with curl. Commands are parsed, never passed to a shell; only a small,
 reviewed subset of curl options is accepted.
 """
+import base64
 import os
 from pathlib import Path
 import platform
@@ -19,7 +20,7 @@ from scripts.practice_api_smoke import check, curl_call, load_api, urllib_call
 
 LESSON_BASE = "http://127.0.0.1:8080"
 FLAGS = {"-i", "-v", "-s", "-I", "-G", "-L"}
-VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode", "-F"}
+VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode", "-F", "-u"}
 FORM_FILE = re.compile(r"([^=@<;]+)=@([A-Za-z0-9._-]+);type=([a-z]+/[a-z0-9.+-]+)")
 
 
@@ -50,10 +51,17 @@ def parse_curl(command, files=None):
             value = words[index]
             if word == "-X":
                 method = value
+            elif word == "-u":
+                # curl sends user:password as Basic credentials; without a colon it would prompt.
+                if ":" not in value or "Authorization" in headers:
+                    raise ValueError("-u needs user:password and no other Authorization: " + value)
+                headers["Authorization"] = "Basic " + base64.b64encode(value.encode("utf-8")).decode("ascii")
             elif word == "-H":
                 name, _, field = value.partition(":")
                 if not name or not field.strip():
                     raise ValueError("invalid header: " + value)
+                if name.strip() in headers:
+                    raise ValueError("header given twice: " + value)
                 headers[name.strip()] = field.strip()
             elif word == "--data-urlencode":
                 name, _, field = value.partition("=")

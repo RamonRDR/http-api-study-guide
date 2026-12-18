@@ -71,12 +71,12 @@ class M01SmokeTests(unittest.TestCase):
                     if line.startswith('{"') and "..." not in line}
                 with self.subTest(lesson=entry["id"], locale=locale):
                     self.assertLessEqual(shown - {m01_smoke.NEW_PRODUCT}, set(bodies) | {
-                        compact({"apiVersion": "0.5.0", "status": "ok"})})
+                        compact({"apiVersion": "0.6.0", "status": "ok"})})
                     self.assertLessEqual(set(re.findall(r"Content-Length: ([0-9]+)", lesson)), lengths)
 
     def test_parser_rejects_unreviewed_options_and_hosts(self):
         for command in ("curl -k http://127.0.0.1:8080/health", "curl https://example.com/",
-                        "curl -u user:secret http://127.0.0.1:8080/health",
+                        "curl --user user:secret http://127.0.0.1:8080/health",
                         "curl --data-binary @other.json http://127.0.0.1:8080/products",
                         "curl -d @product.json http://127.0.0.1:8080/products",
                         "curl -F upload=@other.txt;type=text/plain http://127.0.0.1:8080/lab/echo",

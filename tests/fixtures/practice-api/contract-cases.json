@@ -1,5 +1,5 @@
 {
-  "contractVersion": "0.5.0",
+  "contractVersion": "0.6.0",
   "cases": [
     {
       "name": "health",
@@ -9,7 +9,7 @@
       "mediaType": "application/json",
       "body": {
         "status": "ok",
-        "apiVersion": "0.5.0"
+        "apiVersion": "0.6.0"
       }
     },
     {
@@ -777,7 +777,7 @@
       "mediaType": "application/json",
       "body": {
         "status": "ok",
-        "apiVersion": "0.5.0"
+        "apiVersion": "0.6.0"
       }
     },
     {
@@ -1475,6 +1475,441 @@
       },
       "headers": {
         "Location": "/products/9"
+      }
+    },
+    {
+      "name": "whoami-no-credentials",
+      "method": "GET",
+      "path": "/lab/whoami",
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"practice-api\", Bearer realm=\"practice-api\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "Send credentials to use this resource."
+      }
+    },
+    {
+      "name": "whoami-basic",
+      "method": "GET",
+      "path": "/lab/whoami",
+      "requestHeaders": {
+        "Authorization": "Basic bGVhcm5lcjpwcmFjdGljZS1vbmx5"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "subject": "learner",
+        "scheme": "Basic",
+        "scopes": [
+          "read"
+        ]
+      }
+    },
+    {
+      "name": "whoami-basic-wrong",
+      "method": "GET",
+      "path": "/lab/whoami",
+      "requestHeaders": {
+        "Authorization": "Basic bGVhcm5lcjp3cm9uZy1wYXNzd29yZA=="
+      },
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"practice-api\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "User name or password is not valid."
+      }
+    },
+    {
+      "name": "whoami-api-key",
+      "method": "GET",
+      "path": "/lab/whoami",
+      "requestHeaders": {
+        "X-API-Key": "practice-key-0001"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "subject": "inventory-script",
+        "scheme": "ApiKey",
+        "scopes": [
+          "read"
+        ]
+      }
+    },
+    {
+      "name": "whoami-api-key-wrong",
+      "method": "GET",
+      "path": "/lab/whoami",
+      "requestHeaders": {
+        "X-API-Key": "practice-key-9999"
+      },
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"practice-api\", Bearer realm=\"practice-api\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "This API key is not valid."
+      }
+    },
+    {
+      "name": "whoami-bearer",
+      "method": "GET",
+      "path": "/lab/whoami",
+      "requestHeaders": {
+        "Authorization": "Bearer practice-token-reader"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "subject": "reader",
+        "scheme": "Bearer",
+        "scopes": [
+          "read"
+        ]
+      }
+    },
+    {
+      "name": "whoami-bearer-wrong",
+      "method": "GET",
+      "path": "/lab/whoami",
+      "requestHeaders": {
+        "Authorization": "Bearer practice-token-unknown"
+      },
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Bearer realm=\"practice-api\", error=\"invalid_token\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "This token is not valid."
+      }
+    },
+    {
+      "name": "whoami-two-credentials",
+      "method": "GET",
+      "path": "/lab/whoami",
+      "requestHeaders": {
+        "Authorization": "Bearer practice-token-reader",
+        "X-API-Key": "practice-key-0001"
+      },
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Send exactly one credential."
+      }
+    },
+    {
+      "name": "whoami-post",
+      "method": "POST",
+      "path": "/lab/whoami",
+      "status": 405,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Method Not Allowed",
+        "status": 405,
+        "detail": "This resource does not support POST."
+      }
+    },
+    {
+      "name": "admin-no-credentials",
+      "method": "GET",
+      "path": "/lab/admin",
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"practice-api\", Bearer realm=\"practice-api\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "Send credentials to use this resource."
+      }
+    },
+    {
+      "name": "admin-reader",
+      "method": "GET",
+      "path": "/lab/admin",
+      "requestHeaders": {
+        "Authorization": "Bearer practice-token-reader"
+      },
+      "status": 403,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Bearer realm=\"practice-api\", error=\"insufficient_scope\", scope=\"admin\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Forbidden",
+        "status": 403,
+        "detail": "This credential does not have the admin scope."
+      }
+    },
+    {
+      "name": "admin-admin",
+      "method": "GET",
+      "path": "/lab/admin",
+      "requestHeaders": {
+        "Authorization": "Bearer practice-token-admin"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "subject": "admin",
+        "scheme": "Bearer",
+        "scopes": [
+          "read",
+          "admin"
+        ]
+      }
+    },
+    {
+      "name": "jwt-valid",
+      "method": "GET",
+      "path": "/lab/jwt",
+      "requestHeaders": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJpbnZlbnRvcnkiLCJleHAiOjQxMDI0NDQ4MDAsImlzcyI6InByYWN0aWNlLWFwaSIsInNjb3BlIjoicmVhZCIsInN1YiI6ImxlYXJuZXIifQ.qTgCauDlLfIG50-jb-UKhdrl5VZejALcF_XTWpS9vBY"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "claims": {
+          "iss": "practice-api",
+          "aud": "inventory",
+          "sub": "learner",
+          "scope": "read",
+          "exp": 4102444800
+        }
+      }
+    },
+    {
+      "name": "jwt-expired",
+      "method": "GET",
+      "path": "/lab/jwt",
+      "requestHeaders": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJpbnZlbnRvcnkiLCJleHAiOjk0NjY4NDgwMCwiaXNzIjoicHJhY3RpY2UtYXBpIiwic2NvcGUiOiJyZWFkIiwic3ViIjoibGVhcm5lciJ9.-Yteg6YAYw-N7VdqzIwNcv_twnpIeIvLKRXAcd2801M"
+      },
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Bearer realm=\"practice-api\", error=\"invalid_token\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "Token has expired."
+      }
+    },
+    {
+      "name": "jwt-alg-none",
+      "method": "GET",
+      "path": "/lab/jwt",
+      "requestHeaders": {
+        "Authorization": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJhdWQiOiJpbnZlbnRvcnkiLCJleHAiOjQxMDI0NDQ4MDAsImlzcyI6InByYWN0aWNlLWFwaSIsInNjb3BlIjoicmVhZCIsInN1YiI6ImxlYXJuZXIifQ."
+      },
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Bearer realm=\"practice-api\", error=\"invalid_token\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "Token algorithm must be HS256."
+      }
+    },
+    {
+      "name": "jwt-tampered",
+      "method": "GET",
+      "path": "/lab/jwt",
+      "requestHeaders": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJpbnZlbnRvcnkiLCJleHAiOjQxMDI0NDQ4MDAsImlzcyI6InByYWN0aWNlLWFwaSIsInNjb3BlIjoiYWRtaW4iLCJzdWIiOiJsZWFybmVyIn0.qTgCauDlLfIG50-jb-UKhdrl5VZejALcF_XTWpS9vBY"
+      },
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Bearer realm=\"practice-api\", error=\"invalid_token\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "Token signature is not valid."
+      }
+    },
+    {
+      "name": "jwt-missing",
+      "method": "GET",
+      "path": "/lab/jwt",
+      "status": 401,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "WWW-Authenticate": "Bearer realm=\"practice-api\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "Send a JWT as a Bearer token."
+      }
+    },
+    {
+      "name": "cors-allowed-origin",
+      "method": "GET",
+      "path": "/lab/cors",
+      "requestHeaders": {
+        "Origin": "http://localhost:3000"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Access-Control-Allow-Origin": "http://localhost:3000",
+        "Vary": "Origin"
+      },
+      "body": {
+        "message": "CORS practice resource."
+      }
+    },
+    {
+      "name": "cors-other-origin",
+      "method": "GET",
+      "path": "/lab/cors",
+      "requestHeaders": {
+        "Origin": "http://localhost:4000"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Access-Control-Allow-Origin": null,
+        "Vary": "Origin"
+      },
+      "body": {
+        "message": "CORS practice resource."
+      }
+    },
+    {
+      "name": "cors-preflight",
+      "method": "OPTIONS",
+      "path": "/lab/cors",
+      "requestHeaders": {
+        "Origin": "http://localhost:3000",
+        "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "authorization"
+      },
+      "status": 204,
+      "mediaType": null,
+      "headers": {
+        "Access-Control-Allow-Origin": "http://localhost:3000",
+        "Access-Control-Allow-Methods": "GET",
+        "Access-Control-Allow-Headers": "Authorization",
+        "Access-Control-Max-Age": "600",
+        "Vary": "Origin"
+      },
+      "body": null
+    },
+    {
+      "name": "cors-preflight-refused",
+      "method": "OPTIONS",
+      "path": "/lab/cors",
+      "requestHeaders": {
+        "Origin": "http://localhost:3000",
+        "Access-Control-Request-Method": "DELETE"
+      },
+      "status": 204,
+      "mediaType": null,
+      "headers": {
+        "Access-Control-Allow-Origin": null,
+        "Access-Control-Allow-Methods": null
+      },
+      "body": null
+    },
+    {
+      "name": "limited-1",
+      "method": "GET",
+      "path": "/lab/limited",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "3",
+        "X-RateLimit-Remaining": "2"
+      },
+      "body": {
+        "limit": 3,
+        "remaining": 2
+      }
+    },
+    {
+      "name": "limited-2",
+      "method": "GET",
+      "path": "/lab/limited",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "3",
+        "X-RateLimit-Remaining": "1"
+      },
+      "body": {
+        "limit": 3,
+        "remaining": 1
+      }
+    },
+    {
+      "name": "limited-3",
+      "method": "GET",
+      "path": "/lab/limited",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "X-RateLimit-Limit": "3",
+        "X-RateLimit-Remaining": "0"
+      },
+      "body": {
+        "limit": 3,
+        "remaining": 0
+      }
+    },
+    {
+      "name": "limited-refused",
+      "method": "GET",
+      "path": "/lab/limited",
+      "status": 429,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Retry-After": "60",
+        "X-RateLimit-Limit": "3",
+        "X-RateLimit-Remaining": "0"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Too Many Requests",
+        "status": 429,
+        "detail": "Too many requests to this resource; wait before retrying."
       }
     }
   ]
