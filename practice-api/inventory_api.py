@@ -25,10 +25,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, parse_qsl, unquote_plus, urlencode, urlsplit
 
-API_VERSION = "0.7.0"
+API_VERSION = "0.8.0"
 HOST = "127.0.0.1"
 MAX_BODY = 1048576  # bytes; larger bodies are refused and the connection closed
 DATA_FILE = Path(__file__).resolve().parent / "data" / "inventory.json"
+OPENAPI_FILE = Path(__file__).resolve().parent / "openapi.json"
 PRODUCT_PATH = re.compile(r"/products/([1-9][0-9]{0,8})")
 LAB_PATH = re.compile(r"/lab/status/([0-9]{3})")
 SKU = re.compile(r"[A-Z]{3}-[0-9]{3}")
@@ -617,6 +618,8 @@ class InventoryHandler(BaseHTTPRequestHandler):
             return self.reliability(target, body, body_error)
         if target.path == "/schemas/product":
             return self.schema(body_error)
+        if target.path == "/openapi.json":
+            return self.openapi(body_error)
         if target.path == "/health":
             allow = ALLOW_HEALTH
         elif target.path == "/products":
@@ -940,6 +943,18 @@ class InventoryHandler(BaseHTTPRequestHandler):
                "authorization": (scheme + " [redacted]") if scheme else None}
         return self.send(200, {"requestId": request_id, "log": log}, headers=[("X-Request-ID", request_id)])
 
+    def openapi(self, body_error):
+        """The OpenAPI 3.1 contract of the products resources, read from openapi.json next to this file."""
+        if self.command not in READ_ONLY:
+            return self.fail(405, "This resource does not support " + self.command + ".", READ_ONLY)
+        if body_error:
+            return self.fail(body_error.status, body_error.detail)
+        if self.command == "OPTIONS":
+            return self.send(204, None, headers=[("Allow", ", ".join(READ_ONLY))])
+        if not accepts(self.headers.get("Accept"), "application/json"):
+            return self.fail(406, "This resource is only available as application/json.")
+        self.send(200, self.server.openapi)
+
     def schema(self, body_error):
         if self.command not in ALLOW_SCHEMA:
             return self.fail(405, "This resource does not support " + self.command + ".", ALLOW_SCHEMA)
@@ -1025,6 +1040,7 @@ class InventoryServer(ThreadingHTTPServer):
         # A fresh copy on every start: nothing persists between runs.
         self.data = json.loads(json.dumps(load_data() if data is None else data))
         self.data["nextId"] = max((p["id"] for p in self.data["products"]), default=0) + 1
+        self.openapi = json.loads(OPENAPI_FILE.read_text(encoding="utf-8"))
         self.lock = threading.Lock()
         self.idempotency = {}
         self.clock = time.monotonic  # replaced in tests to move time forward

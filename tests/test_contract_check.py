@@ -1,0 +1,160 @@
+import importlib.util
+import io
+import json
+import re
+import tempfile
+import unittest
+import unittest.mock
+from pathlib import Path
+
+from scripts.practice_api_smoke import load_api, load_cases, urllib_call
+
+ROOT = Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("contract_check", ROOT / "practice-api" / "contract_check.py")
+checker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checker)
+api = load_api()
+OPENAPI = json.loads((ROOT / "practice-api" / "openapi.json").read_text(encoding="utf-8"))
+
+
+def template_pattern(template):
+    return "".join("[^/]+" if part.startswith("{") else re.escape(part)
+                   for part in re.split(r"(\{[^}]+\})", template))
+
+
+class SchemaSubsetTests(unittest.TestCase):
+    def errors(self, value, schema, contract=None):
+        return checker.errors(value, schema, contract or {})
+
+    def test_types(self):
+        self.assertEqual(self.errors(1, {"type": "integer"}), [])
+        self.assertEqual(self.errors(True, {"type": "integer"}), ["$: expected integer"])
+        self.assertEqual(self.errors(1.5, {"type": "integer"}), ["$: expected integer"])
+        self.assertEqual(self.errors(1.5, {"type": "number"}), [])
+        self.assertEqual(self.errors(False, {"type": "number"}), ["$: expected number"])
+        self.assertEqual(self.errors(None, {"type": ["string", "null"]}), [])
+        self.assertEqual(self.errors(0, {"type": ["string", "null"]}), ["$: expected string or null"])
+        self.assertEqual(self.errors(True, {"type": "boolean"}), [])
+        self.assertEqual(self.errors({}, {"type": "array"}), ["$: expected array"])
+
+    def test_values(self):
+        self.assertEqual(self.errors("x", {"enum": ["a", "b"]}), ['$: "x" is not one of ["a", "b"]'])
+        self.assertEqual(self.errors("ok", {"const": "ok"}), [])
+        self.assertEqual(self.errors(-1, {"minimum": 0, "maximum": 5}), ["$: below minimum 0"])
+        self.assertEqual(self.errors(6, {"minimum": 0, "maximum": 5}), ["$: above maximum 5"])
+        self.assertEqual(self.errors("", {"minLength": 1}), ["$: shorter than 1 characters"])
+        self.assertEqual(self.errors("abc", {"maxLength": 2}), ["$: longer than 2 characters"])
+        self.assertEqual(self.errors("ab-1", {"pattern": "^[A-Z]"}), ["$: does not match ^[A-Z]"])
+
+    def test_objects_arrays_and_locations(self):
+        schema = {"type": "object", "required": ["a", "b"], "additionalProperties": False,
+                  "properties": {"a": {"type": "array", "items": {"type": "integer"}}, "b": {"type": "string"}}}
+        self.assertEqual(self.errors({"a": [1, "2"], "c": 0}, schema),
+                         ["$: missing required b", "$.a[1]: expected integer", "$: unexpected property c"])
+
+    def test_refs_and_one_of(self):
+        contract = {"components": {"schemas": {"N": {"type": "integer"}, "S": {"type": "string"},
+                                               "Loop": {"$ref": "#/components/schemas/Loop"}}}}
+        one_of = {"oneOf": [{"$ref": "#/components/schemas/N"}, {"$ref": "#/components/schemas/S"}]}
+        self.assertEqual(self.errors(1, one_of, contract), [])
+        self.assertEqual(self.errors(None, one_of, contract),
+                         ["$: matches none of 2 oneOf schemas; closest: $: expected integer"])
+        self.assertEqual(self.errors(1, {"oneOf": [{"type": "integer"}, {"minimum": 0}]}),
+                         ["$: matches 2 of 2 oneOf schemas, not exactly one"])
+        for ref in ("#/components/schemas/Missing", "other.json#/x", "#/components/schemas/Loop"):
+            with self.subTest(ref=ref):
+                with self.assertRaises(checker.ContractError):
+                    self.errors(1, {"$ref": ref}, contract)
+
+    def test_operation_and_response_lookup(self):
+        self.assertIs(checker.find_operation(OPENAPI, "GET", "/products/12"), OPENAPI["paths"]["/products/{id}"]["get"])
+        self.assertIsNone(checker.find_operation(OPENAPI, "GET", "/products/12/x"))
+        self.assertIsNone(checker.find_operation(OPENAPI, "HEAD", "/products"))
+        operation = {"responses": {"200": {"description": "a"}, "4XX": {"description": "b"},
+                                   "default": {"description": "c"}}}
+        self.assertEqual(checker.find_response({}, operation, 200)["description"], "a")
+        self.assertEqual(checker.find_response({}, operation, 404)["description"], "b")
+        self.assertEqual(checker.find_response({}, operation, 503)["description"], "c")
+
+    def test_only_the_local_server_can_be_checked(self):
+        with self.assertRaises(SystemExit):
+            with unittest.mock.patch("sys.stderr", io.StringIO()):
+                checker.main(["--base", "http://example.com"])
+
+
+class OpenApiDocumentTests(unittest.TestCase):
+    def test_document_matches_the_server(self):
+        self.assertEqual(OPENAPI["openapi"], "3.1.0")
+        self.assertEqual(OPENAPI["info"]["version"], api.API_VERSION)
+        categories = [c["id"] for c in api.load_data()["categories"]]
+        self.assertEqual(OPENAPI["components"]["schemas"]["ProductInput"]["properties"],
+                         api.product_schema(categories)["properties"])
+        allow = {"/health": api.ALLOW_HEALTH, "/products": api.ALLOW_COLLECTION, "/products/{id}": api.ALLOW_ITEM}
+        self.assertEqual(set(OPENAPI["paths"]), set(allow))
+        for path, methods in allow.items():
+            documented = {m.upper() for m in OPENAPI["paths"][path] if m != "parameters"}
+            self.assertEqual(documented, set(methods) - {"HEAD", "OPTIONS"}, path)
+
+    def test_every_status_in_the_contract_cases_is_documented(self):
+        for case in load_cases():
+            path = case["path"].split("?")[0]
+            for template, item in OPENAPI["paths"].items():
+                operation = item.get(case["method"].lower())
+                if operation and re.fullmatch(template_pattern(template), path):
+                    with self.subTest(case=case["name"]):
+                        self.assertIn(str(case["status"]), operation["responses"])
+
+    def test_every_documented_example_validates(self):
+        """Seeded products, a list and a page satisfy their schemas."""
+        products = api.load_data()["products"]
+        schemas = {"Product": products[0], "ProductList": {"items": products, "count": len(products)},
+                   "Health": {"status": "ok", "apiVersion": api.API_VERSION}}
+        for name, value in schemas.items():
+            with self.subTest(schema=name):
+                self.assertEqual(checker.errors(value, {"$ref": "#/components/schemas/" + name}, OPENAPI), [])
+
+
+class LiveCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.server, self.thread = api.start_in_thread()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(10)
+
+    def test_default_contract_passes_and_changes_nothing(self):
+        out = io.StringIO()
+        self.assertEqual(checker.run(base=self.server.url, out=out), 0)
+        self.assertIn("Checked 9 requests: 7 passed, 0 failed, 2 skipped.", out.getvalue())
+        _, headers, _ = urllib_call(self.server.url, {"method": "GET", "path": "/lab/settings"})
+        self.assertEqual(headers["etag"], '"settings-v1"')
+        _, _, body = urllib_call(self.server.url, {"method": "GET", "path": "/products"})
+        self.assertEqual(json.loads(body)["count"], 6)
+
+    def test_undocumented_status_and_media_type_fail(self):
+        contract = json.loads(json.dumps(OPENAPI))
+        del contract["paths"]["/products/{id}"]["get"]["responses"]["404"]
+        contract["paths"]["/health"]["get"]["responses"]["200"]["content"] = {"text/plain": {}}
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "contract.json"
+            path.write_text(json.dumps(contract), encoding="utf-8")
+            self.assertEqual(checker.run(path, self.server.url, out), 1)
+        self.assertIn("FAIL GET /products/99 -> 404: status 404 is not documented", out.getvalue())
+        self.assertIn("FAIL GET /health -> 200: media type application/json is not documented", out.getvalue())
+
+    def test_unreadable_contract_and_server(self):
+        out = io.StringIO()
+        self.assertEqual(checker.run(ROOT / "README.md", self.server.url, out), 2)
+        self.assertIn("Could not read the contract", out.getvalue())
+        port = self.server.server_address[1]
+        self.tearDown()
+        out = io.StringIO()
+        self.assertEqual(checker.run(base="http://127.0.0.1:%d" % port, out=out), 2)
+        self.assertIn("Could not reach", out.getvalue())
+        self.setUp()
+
+
+if __name__ == "__main__":
+    unittest.main()

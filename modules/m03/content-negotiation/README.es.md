@@ -42,7 +42,7 @@ La primera y la tercera solicitud devuelven el producto 1 como application/json;
 
 ```text
 HTTP/1.1 406 Not Acceptable
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 124

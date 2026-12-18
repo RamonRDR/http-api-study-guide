@@ -40,7 +40,7 @@ Las dos solicitudes tienen éxito con 200. La primera devuelve el producto 5 con
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 100
@@ -49,7 +49,7 @@ Cache-Control: no-store
 {"category":"tools","id":5,"name":"Screwdriver set","priceCents":3990,"quantity":18,"sku":"TOL-001"}
 ```
 
-La segunda devuelve `{"apiVersion":"0.7.0","status":"ok"}` con Content-Length: 36. El User-Agent personalizado no cambia la respuesta; solo aparecería en el registro del servidor.
+La segunda devuelve `{"apiVersion":"0.8.0","status":"ok"}` con Content-Length: 36. El User-Agent personalizado no cambia la respuesta; solo aparecería en el registro del servidor.
 
 ## Errores comunes
 

@@ -71,7 +71,7 @@ class M01SmokeTests(unittest.TestCase):
                     if line.startswith('{"') and "..." not in line}
                 with self.subTest(lesson=entry["id"], locale=locale):
                     self.assertLessEqual(shown - {m01_smoke.NEW_PRODUCT}, set(bodies) | {
-                        compact({"apiVersion": "0.7.0", "status": "ok"})})
+                        compact({"apiVersion": "0.8.0", "status": "ok"})})
                     self.assertLessEqual(set(re.findall(r"Content-Length: ([0-9]+)", lesson)), lengths)
 
     def test_parser_rejects_unreviewed_options_and_hosts(self):

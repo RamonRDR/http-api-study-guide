@@ -42,7 +42,7 @@ As três primeiras devolvem `{"limit":3,"remaining":2}`, depois `{"limit":3,"rem
 
 ```text
 HTTP/1.1 429 Too Many Requests
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 132

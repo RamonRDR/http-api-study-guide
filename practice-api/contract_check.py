@@ -1,0 +1,218 @@
+"""Check live responses of the Inventory Practice API against an OpenAPI 3.1 contract.
+
+Standard library only (Python 3.12+). It sends a fixed list of requests that
+never change data, finds the documented operation and response for each one,
+and validates JSON bodies with a small subset of JSON Schema (type, enum, const,
+required, properties, additionalProperties, items, minimum, maximum,
+minLength, maxLength, pattern, oneOf and local $ref).
+
+Run from the repository root while the Practice API is running:
+    python practice-api/contract_check.py
+    python practice-api/contract_check.py --contract my-contract.json
+Exit code: 0 all checks passed, 1 a response broke the contract, 2 the
+contract or the server could not be read.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import ProxyHandler, Request, build_opener
+
+DEFAULT_CONTRACT = Path(__file__).resolve().parent / "openapi.json"
+DEFAULT_BASE = "http://127.0.0.1:8080"
+# (method, path, JSON body). The writes are invalid on purpose, so nothing changes.
+REQUESTS = (
+    ("GET", "/health", None),
+    ("GET", "/products", None),
+    ("GET", "/products?limit=2", None),
+    ("GET", "/products/1", None),
+    ("GET", "/products/99", None),
+    ("GET", "/products?sort=price", None),
+    ("POST", "/products", {"sku": "bad"}),
+    ("GET", "/lab/settings", None),
+    ("PUT", "/lab/settings", {"lowStockThreshold": 8}),
+)
+TYPES = {"object": dict, "array": list, "string": str, "boolean": bool}
+
+
+class ContractError(Exception):
+    pass
+
+
+def resolve(contract, node):
+    """Follow local $ref pointers such as #/components/schemas/Product."""
+    seen = 0
+    while isinstance(node, dict) and "$ref" in node:
+        pointer = node["$ref"]
+        if not pointer.startswith("#/"):
+            raise ContractError("only local $ref values are supported: " + pointer)
+        node = contract
+        for part in pointer[2:].split("/"):
+            part = part.replace("~1", "/").replace("~0", "~")
+            if not isinstance(node, dict) or part not in node:
+                raise ContractError("$ref points nowhere: " + pointer)
+            node = node[part]
+        seen += 1
+        if seen > 20:
+            raise ContractError("$ref loop at " + pointer)
+    return node
+
+
+def type_matches(value, name):
+    if name == "integer":
+        return type(value) is int
+    if name == "number":
+        return type(value) in (int, float)
+    if name == "null":
+        return value is None
+    return isinstance(value, TYPES.get(name, ())) and not (name != "boolean" and type(value) is bool)
+
+
+def errors(value, schema, contract, where="$"):
+    """Return the ways value breaks schema, as 'location: reason' strings."""
+    schema = resolve(contract, schema)
+    if not isinstance(schema, dict):
+        raise ContractError("a schema must be an object at " + where)
+    found = []
+    if "oneOf" in schema:
+        results = [errors(value, option, contract, where) for option in schema["oneOf"]]
+        matches = sum(not result for result in results)
+        if matches == 0:
+            closest = min(results, key=len)[0]
+            found.append("%s: matches none of %d oneOf schemas; closest: %s" % (where, len(results), closest))
+        elif matches > 1:
+            found.append("%s: matches %d of %d oneOf schemas, not exactly one" % (where, matches, len(results)))
+    if "const" in schema and value != schema["const"]:
+        found.append("%s: expected %s" % (where, json.dumps(schema["const"])))
+    if "enum" in schema and value not in schema["enum"]:
+        found.append("%s: %s is not one of %s" % (where, json.dumps(value), json.dumps(schema["enum"])))
+    expected = schema.get("type")
+    if expected is not None:
+        names = expected if isinstance(expected, list) else [expected]
+        if not any(type_matches(value, name) for name in names):
+            return found + ["%s: expected %s" % (where, " or ".join(names))]
+    if type(value) in (int, float):
+        if "minimum" in schema and value < schema["minimum"]:
+            found.append("%s: below minimum %s" % (where, schema["minimum"]))
+        if "maximum" in schema and value > schema["maximum"]:
+            found.append("%s: above maximum %s" % (where, schema["maximum"]))
+    if isinstance(value, str):
+        if len(value) < schema.get("minLength", 0):
+            found.append("%s: shorter than %d characters" % (where, schema["minLength"]))
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            found.append("%s: longer than %d characters" % (where, schema["maxLength"]))
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            found.append("%s: does not match %s" % (where, schema["pattern"]))
+    if isinstance(value, list) and "items" in schema:
+        for index, item in enumerate(value):
+            found += errors(item, schema["items"], contract, "%s[%d]" % (where, index))
+    if isinstance(value, dict):
+        properties = schema.get("properties", {})
+        for name in schema.get("required", []):
+            if name not in value:
+                found.append("%s: missing required %s" % (where, name))
+        for name, item in value.items():
+            if name in properties:
+                found += errors(item, properties[name], contract, where + "." + name)
+            elif schema.get("additionalProperties") is False:
+                found.append("%s: unexpected property %s" % (where, name))
+    return found
+
+
+def find_operation(contract, method, path):
+    for template, item in contract.get("paths", {}).items():
+        pattern = "".join("[^/]+" if part.startswith("{") else re.escape(part)
+                          for part in re.split(r"(\{[^}]+\})", template))
+        if re.fullmatch(pattern, path):
+            operation = resolve(contract, item).get(method.lower())
+            if operation is not None:
+                return operation
+    return None
+
+
+def find_response(contract, operation, status):
+    responses = operation.get("responses", {})
+    for key in (str(status), "%dXX" % (status // 100), "default"):
+        if key in responses:
+            return resolve(contract, responses[key])
+    return None
+
+
+def call(base, method, path, body):
+    """Send one request, ignoring proxy settings: the practice server is local."""
+    opener = build_opener(ProxyHandler({}))
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    headers = {"Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    request = Request(base + path, data=data, method=method, headers=headers)
+    try:
+        with opener.open(request, timeout=10) as response:
+            return response.status, response.headers.get_content_type(), response.read()
+    except HTTPError as error:
+        with error:
+            return error.code, error.headers.get_content_type(), error.read()
+
+
+def check_one(contract, base, method, path, body):
+    label = method + " " + path
+    operation = find_operation(contract, method, urlsplit(path).path)
+    if operation is None:
+        return "SKIP", label + ": not in the contract"
+    status, media_type, raw = call(base, method, path, body)
+    label += " -> %d" % status
+    response = find_response(contract, operation, status)
+    if response is None:
+        return "FAIL", label + ": status %d is not documented" % status
+    content = response.get("content")
+    if not content:
+        return ("PASS", label) if not raw else ("FAIL", label + ": a body was sent but none is documented")
+    if media_type not in content:
+        return "FAIL", label + ": media type %s is not documented" % media_type
+    try:
+        document = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, ValueError):
+        return "FAIL", label + ": the body is not JSON"
+    schema = content[media_type].get("schema")
+    found = [] if schema is None else errors(document, schema, contract)
+    if found:
+        return "FAIL", label + ": " + "; ".join(found[:3])
+    return "PASS", label + " " + media_type
+
+
+def run(contract_path=DEFAULT_CONTRACT, base=DEFAULT_BASE, out=sys.stdout):
+    try:
+        contract = json.loads(Path(contract_path).read_text(encoding="utf-8"))
+        if not isinstance(contract, dict) or not str(contract.get("openapi", "")).startswith("3."):
+            raise ContractError("not an OpenAPI 3 document")
+        counts = {"PASS": 0, "FAIL": 0, "SKIP": 0}
+        for method, path, body in REQUESTS:
+            result, text = check_one(contract, base.rstrip("/"), method, path, body)
+            counts[result] += 1
+            print(result + " " + text, file=out)
+    except URLError as error:  # before OSError, which it extends
+        print("Could not reach %s: %s" % (base, error.reason), file=out)
+        return 2
+    except (OSError, ValueError, ContractError) as error:
+        print("Could not read the contract: %s" % error, file=out)
+        return 2
+    print("Checked %d requests: %d passed, %d failed, %d skipped." % (
+        len(REQUESTS), counts["PASS"], counts["FAIL"], counts["SKIP"]), file=out)
+    return 1 if counts["FAIL"] else 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Check the Practice API against an OpenAPI contract.")
+    parser.add_argument("--contract", default=str(DEFAULT_CONTRACT), help="OpenAPI JSON file (default: openapi.json)")
+    parser.add_argument("--base", default=DEFAULT_BASE, help="server URL (default %s)" % DEFAULT_BASE)
+    args = parser.parse_args(argv)
+    if urlsplit(args.base).hostname not in ("127.0.0.1", "localhost"):
+        parser.error("--base must be the local practice server")
+    return run(args.contract, args.base)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

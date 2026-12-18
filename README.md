@@ -6,7 +6,7 @@
 
 A free, independent and trilingual guide to HTTP and APIs from Ramon Rodriguez Learning Hub: HTTP messages and methods, status codes and errors, JSON, REST and API design, authentication and authorization, caching and reliability, and API contracts with OpenAPI, independent of any framework. Practice uses curl against a local practice API on your own machine, with fictional data.
 
-Status: in development. No release yet; modules M00 to M06 are published, the other modules are planned.
+Status: in development. No release yet; modules M00 to M07 are published, the other modules are planned.
 
 ## Start here: M00 · Getting Started & Web Fundamentals
 
@@ -85,6 +85,17 @@ Status: in development. No release yet; modules M00 to M06 are published, the ot
 6. [Retries and Exponential Backoff](modules/m06/retries-backoff/README.md)
 7. [Webhooks and Callbacks](modules/m06/webhooks/README.md)
 8. [Request IDs, Logging and Observability](modules/m06/observability/README.md)
+
+## Later: M07 · API Clients & Contracts
+
+1. [curl in Depth](modules/m07/curl-in-depth/README.md)
+2. [PowerShell HTTP Clients](modules/m07/powershell-clients/README.md)
+3. [Python urllib as an HTTP Client](modules/m07/python-urllib/README.md)
+4. [Inspecting Traffic in Browser DevTools](modules/m07/browser-devtools/README.md)
+5. [Reading an OpenAPI Document](modules/m07/openapi-reading/README.md)
+6. [Writing an OpenAPI Contract](modules/m07/openapi-writing/README.md)
+7. [Contract Testing and Mocks](modules/m07/contract-testing/README.md)
+8. [GraphQL, gRPC and WebSockets Compared](modules/m07/other-api-styles/README.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Specification](docs/specs/project-foundation/specification.md)

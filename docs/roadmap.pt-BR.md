@@ -11,7 +11,7 @@
 - 06 · REST & API Design: em andamento ([spec](specs/rest-api-design/README.pt-BR.md))
 - 07 · Authentication, Authorization & Security: em andamento ([spec](specs/auth-security/README.pt-BR.md))
 - 08 · Caching, Performance & Reliability: em andamento ([spec](specs/caching-reliability/README.pt-BR.md))
-- 09 · API Clients & Contracts: planejada
+- 09 · API Clients & Contracts: em andamento ([spec](specs/clients-contracts/README.pt-BR.md))
 - 10 · Practical Projects: planejada
 - 11 · HTTP & API Reference: planejada
 - 12 · Quizzes & Challenges: planejada

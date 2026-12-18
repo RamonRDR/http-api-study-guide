@@ -13,7 +13,7 @@ DATA = json.loads((ROOT / "practice-api" / "data" / "inventory.json").read_text(
 PRODUCTS = {p["id"]: p for p in DATA["products"]}
 JSON = "application/json"
 PROBLEM = "application/problem+json"
-SERVER = {"Server": "InventoryPracticeAPI/0.7.0", "Cache-Control": "no-store"}
+SERVER = {"Server": "InventoryPracticeAPI/0.8.0", "Cache-Control": "no-store"}
 BASE = "http://127.0.0.1:8080"
 NEW = '{"sku":"TOL-003","name":"Cable crimper","category":"tools","priceCents":2990,"quantity":25}'
 CREATED = dict(json.loads(NEW), id=7)
@@ -89,7 +89,7 @@ LESSONS = (
     ("m04.representations", (
         ("curl -i " + BASE + "/products/2", response(200, PRODUCTS[2])),
         ("curl -i '" + BASE + "/products?q=box'", response(200, listing([3, 4]))),
-        ("curl -i " + BASE + "/health", response(200, {"status": "ok", "apiVersion": "0.7.0"})),
+        ("curl -i " + BASE + "/health", response(200, {"status": "ok", "apiVersion": "0.8.0"})),
     )),
     ("m04.pagination", (
         ("curl -i '" + BASE + "/products?limit=2'", page([1, 2], 6, 2, "/products?limit=2&cursor=" + CURSOR_2)),
@@ -120,7 +120,7 @@ LESSONS = (
          problem(422, "Unprocessable Content", "Field priceCents must be an integer from 0 to 100000000.")),
     )),
     ("m04.versioning", (
-        ("curl -i " + BASE + "/health", response(200, {"status": "ok", "apiVersion": "0.7.0"})),
+        ("curl -i " + BASE + "/health", response(200, {"status": "ok", "apiVersion": "0.8.0"})),
         ("curl -i " + BASE + "/products/1", response(200, PRODUCTS[1])),
     )),
     ("m04.idempotency-keys", (

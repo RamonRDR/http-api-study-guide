@@ -71,7 +71,7 @@ class M04SmokeTests(unittest.TestCase):
                     if line.startswith('{"') and "..." not in line}
                 with self.subTest(lesson=entry["id"], locale=locale):
                     self.assertLessEqual(shown, set(bodies) | {
-                        compact({"apiVersion": "0.7.0", "status": "ok"})})
+                        compact({"apiVersion": "0.8.0", "status": "ok"})})
                     self.assertLessEqual(set(re.findall(r"Content-Length: ([0-9]+)", lesson)), lengths)
 
     def test_cursor_shown_is_the_served_cursor(self):

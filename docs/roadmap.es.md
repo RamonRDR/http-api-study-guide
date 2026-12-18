@@ -11,7 +11,7 @@
 - 06 · REST & API Design: en curso ([spec](specs/rest-api-design/README.es.md))
 - 07 · Authentication, Authorization & Security: en curso ([spec](specs/auth-security/README.es.md))
 - 08 · Caching, Performance & Reliability: en curso ([spec](specs/caching-reliability/README.es.md))
-- 09 · API Clients & Contracts: planificada
+- 09 · API Clients & Contracts: en curso ([spec](specs/clients-contracts/README.es.md))
 - 10 · Practical Projects: planificada
 - 11 · HTTP & API Reference: planificada
 - 12 · Quizzes & Challenges: planificada

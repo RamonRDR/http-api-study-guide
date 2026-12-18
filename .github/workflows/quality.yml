@@ -59,3 +59,5 @@ jobs:
         run: python -m scripts.m05_smoke
       - name: M06 examples against the Practice API (urllib and curl)
         run: python -m scripts.m06_smoke
+      - name: M07 examples, urllib client and contract checker against the Practice API
+        run: python -m scripts.m07_smoke

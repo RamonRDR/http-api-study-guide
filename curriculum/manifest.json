@@ -2064,7 +2064,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m07/curl-in-depth/README.md",
             "pt-BR": "modules/m07/curl-in-depth/README.pt-BR.md",
@@ -2097,7 +2097,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m07/powershell-clients/README.md",
             "pt-BR": "modules/m07/powershell-clients/README.pt-BR.md",
@@ -2130,7 +2130,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m07/python-urllib/README.md",
             "pt-BR": "modules/m07/python-urllib/README.pt-BR.md",
@@ -2163,7 +2163,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m07/browser-devtools/README.md",
             "pt-BR": "modules/m07/browser-devtools/README.pt-BR.md",
@@ -2196,7 +2196,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m07/openapi-reading/README.md",
             "pt-BR": "modules/m07/openapi-reading/README.pt-BR.md",
@@ -2229,7 +2229,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m07/openapi-writing/README.md",
             "pt-BR": "modules/m07/openapi-writing/README.pt-BR.md",
@@ -2262,7 +2262,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m07/contract-testing/README.md",
             "pt-BR": "modules/m07/contract-testing/README.pt-BR.md",
@@ -2295,7 +2295,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "senior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m07/other-api-styles/README.md",
             "pt-BR": "modules/m07/other-api-styles/README.pt-BR.md",
