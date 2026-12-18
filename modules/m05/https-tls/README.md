@@ -27,7 +27,7 @@ A certificate binds a host name to a public key and is signed by a certificate a
 
 ## Examples
 
-The Practice API speaks plain HTTP on 127.0.0.1, which never leaves your machine. Compare its response with what you would see over HTTPS: run curl with -v against any HTTPS site you trust, and the extra lines starting with an asterisk show the TLS version, the certificate subject and its issuer. That second command is not part of the checked examples.
+The Practice API speaks plain HTTP on 127.0.0.1, which never leaves your machine. Over HTTPS, curl -v would also print lines starting with an asterisk that show the TLS version, the certificate subject and its issuer. This guide does not send that request: practice stays on loopback, so read the handshake steps above instead.
 
 ```bash
 curl -i http://127.0.0.1:8080/health

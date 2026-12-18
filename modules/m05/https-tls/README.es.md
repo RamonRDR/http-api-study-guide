@@ -27,7 +27,7 @@ Un certificado asocia un nombre de host con una clave pública y lo firma una au
 
 ## Ejemplos
 
-La Practice API habla HTTP sin cifrar en 127.0.0.1, que nunca sale de tu máquina. Compara su respuesta con lo que verías por HTTPS: ejecuta curl con -v contra cualquier sitio HTTPS de confianza, y las líneas extra que empiezan con un asterisco muestran la versión de TLS, el titular del certificado y su emisor. Ese segundo comando no forma parte de los ejemplos comprobados.
+La Practice API habla HTTP sin cifrar en 127.0.0.1, que nunca sale de tu máquina. Por HTTPS, curl -v también mostraría líneas que empiezan con un asterisco con la versión de TLS, el titular del certificado y su emisor. Esta guía no envía esa solicitud: la práctica se queda en loopback, así que lee los pasos del handshake de arriba.
 
 ```bash
 curl -i http://127.0.0.1:8080/health

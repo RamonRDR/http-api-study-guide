@@ -661,7 +661,10 @@ class InventoryHandler(BaseHTTPRequestHandler):
                 return [("X-RateLimit-Limit", str(RATE_LIMIT)), ("X-RateLimit-Remaining", str(remaining))], remaining
             if server.blocked_until is None:
                 server.blocked_until = now + RATE_BLOCK
-            wait = max(1, math.ceil(server.blocked_until - now))
+                wait = RATE_BLOCK
+            else:
+                # Clamp: float rounding in blocked_until - now must never exceed the block.
+                wait = min(RATE_BLOCK, max(1, math.ceil(server.blocked_until - now)))
         raise ApiError(429, "Too many requests to this resource; wait before retrying.",
                        [("Retry-After", str(wait)), ("X-RateLimit-Limit", str(RATE_LIMIT)),
                         ("X-RateLimit-Remaining", "0")])

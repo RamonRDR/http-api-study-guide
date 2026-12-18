@@ -151,6 +151,20 @@ class SecurityResourceTests(unittest.TestCase):
         status, headers, payload = self.call("/lab/limited")
         self.assertEqual((status, payload["remaining"], headers["x-ratelimit-remaining"]), (200, 2, "2"))
 
+    def test_rate_limit_retry_after_never_exceeds_the_block_with_fractional_clocks(self):
+        for start in (4.01, 1023.9999999999999, 0.1, 7.3):
+            with self.subTest(start=start):
+                now = [start]
+                self.server.clock = lambda: now[0]
+                self.server.used, self.server.blocked_until = 0, None
+                for _ in range(3):
+                    self.call("/lab/limited")
+                self.assertEqual(self.call("/lab/limited")[1]["retry-after"], "60")
+                now[0] += 1e-9
+                self.assertEqual(self.call("/lab/limited")[1]["retry-after"], "60")
+                now[0] += 59.5
+                self.assertEqual(self.call("/lab/limited")[1]["retry-after"], "1")
+
     def test_rate_limit_counts_head_and_ignores_other_resources(self):
         self.call("/lab/limited", method="HEAD")
         self.call("/products")
