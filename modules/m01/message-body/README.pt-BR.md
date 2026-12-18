@@ -33,7 +33,7 @@ A primeira resposta anuncia o tamanho do corpo:
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.2.0
+Server: InventoryPracticeAPI/0.3.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 103
@@ -46,7 +46,7 @@ A resposta ao OPTIONS tem status 204, um cabeçalho Allow e nenhum corpo, então
 
 ```text
 HTTP/1.1 204 No Content
-Server: InventoryPracticeAPI/0.2.0
+Server: InventoryPracticeAPI/0.3.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Cache-Control: no-store
 Allow: GET, HEAD, POST, OPTIONS

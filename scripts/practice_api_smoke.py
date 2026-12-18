@@ -12,14 +12,14 @@ import subprocess
 import sys
 import tempfile
 from urllib.error import HTTPError
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from scripts.http_smoke import TIMEOUT, curl_name, curl_version, media_type
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "practice-api" / "inventory_api.py"
 CASES = ROOT / "tests" / "fixtures" / "practice-api" / "contract-cases.json"
-CONTRACT_VERSION = "0.2.0"
+CONTRACT_VERSION = "0.3.0"
 
 
 def load_api():
@@ -64,8 +64,16 @@ def request_body(case):
     return None if body is None else body.encode("utf-8")
 
 
+class NoRedirect(HTTPRedirectHandler):
+    """Report 3xx responses as they are, like curl without --location."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def urllib_call(url, case):
-    opener = build_opener(ProxyHandler({}))
+    handlers = [ProxyHandler({})] + ([] if case.get("follow") else [NoRedirect()])
+    opener = build_opener(*handlers)
     request = Request(url + case["path"], data=request_body(case), method=case["method"],
                       headers=case.get("requestHeaders", {}))
     try:
@@ -79,8 +87,10 @@ def urllib_call(url, case):
 
 
 def parse_header_dump(text):
+    """Parse the last header block (curl --location dumps one per response)."""
+    blocks = [block for block in text.replace("\r\n", "\n").split("\n\n") if block.strip()]
     headers = {}
-    for line in text.splitlines()[1:]:
+    for line in (blocks[-1] if blocks else "").splitlines()[1:]:
         if ":" in line:
             name, value = line.split(":", 1)
             headers[name.strip().lower()] = value.strip()
@@ -94,7 +104,14 @@ def curl_call(executable, url, case):
         command = [executable, "--silent", "--show-error", "--noproxy", "*",
                    "--max-time", str(TIMEOUT), "--output", str(body_file),
                    "--dump-header", str(header_file), "--write-out", "%{http_code}"]
-        command += ["--head"] if case["method"] == "HEAD" else ["--request", case["method"]]
+        if case["method"] == "HEAD":
+            command += ["--head"]
+        elif case["method"] != "GET" or not case.get("follow"):
+            # With --location, an explicit --request GET would also be kept
+            # after a 303; leave GET implicit so curl follows like a browser.
+            command += ["--request", case["method"]]
+        if case.get("follow"):
+            command += ["--location"]
         for name, value in case.get("requestHeaders", {}).items():
             command += ["--header", name + ": " + value]
         if case.get("requestBody") is not None:

@@ -6,7 +6,7 @@
 - 01 · Project Foundation & Governance: in progress
 - 02 · Getting Started & Web Fundamentals: in progress ([spec](specs/getting-started/README.md))
 - 03 · HTTP Messages & Methods: in progress ([spec](specs/http-messages-methods/README.md))
-- 04 · Status Codes & Errors: planned
+- 04 · Status Codes & Errors: in progress ([spec](specs/status-codes-errors/README.md))
 - 05 · JSON & Data Formats: planned
 - 06 · REST & API Design: planned
 - 07 · Authentication, Authorization & Security: planned

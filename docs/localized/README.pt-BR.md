@@ -6,7 +6,7 @@
 
 Um guia gratuito, independente e trilíngue de HTTP e APIs do Ramon Rodriguez Learning Hub: mensagens e métodos HTTP, status codes e erros, JSON, REST e design de APIs, autenticação e autorização, cache e confiabilidade, e contratos de API com OpenAPI, independente de framework. A prática usa o curl contra uma API de prática local, na sua própria máquina, com dados fictícios.
 
-Status: em desenvolvimento. Ainda sem release; os módulos M00 e M01 estão publicados, os demais módulos estão planejados.
+Status: em desenvolvimento. Ainda sem release; os módulos M00, M01 e M02 estão publicados, os demais módulos estão planejados.
 
 ## Comece aqui: M00 · Primeiros passos e fundamentos da web
 
@@ -30,6 +30,16 @@ Status: em desenvolvimento. Ainda sem release; os módulos M00 e M01 estão publ
 7. [DELETE e OPTIONS](../../modules/m01/delete-and-options/README.pt-BR.md)
 8. [Métodos seguros, idempotentes e cacheáveis](../../modules/m01/safe-idempotent-cacheable/README.pt-BR.md)
 9. [Query strings e parâmetros](../../modules/m01/query-strings/README.pt-BR.md)
+
+## Depois: M02 · Status codes e erros
+
+1. [Classes de status code](../../modules/m02/status-code-classes/README.pt-BR.md)
+2. [2xx Sucesso](../../modules/m02/success-codes/README.pt-BR.md)
+3. [3xx Redirecionamento](../../modules/m02/redirects/README.pt-BR.md)
+4. [4xx Erros do cliente](../../modules/m02/client-errors/README.pt-BR.md)
+5. [5xx Erros do servidor](../../modules/m02/server-errors/README.pt-BR.md)
+6. [Problem Details (RFC 9457)](../../modules/m02/problem-details/README.pt-BR.md)
+7. [Diagnosticando requisições com falha](../../modules/m02/diagnosing-failures/README.pt-BR.md)
 
 - [Roadmap](../roadmap.pt-BR.md)
 - [Especificação](../specs/project-foundation/specification.pt-BR.md)
