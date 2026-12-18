@@ -136,6 +136,12 @@ Client differences: PowerShell 7 uses -Form; urllib has no multipart builder.
 
 Example on the Practice API, status 200:
 
+Create notes.txt in the current folder with this content:
+
+```text
+Cable test notes
+```
+
 ```bash
 curl -i -F sku=CAB-010 -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo
 ```

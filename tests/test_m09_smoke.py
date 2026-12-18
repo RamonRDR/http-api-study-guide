@@ -30,7 +30,7 @@ class M09SmokeTests(unittest.TestCase):
             self.assertTrue(label.startswith("%s %s (as m0" % (cid, name)), label)
             self.assertEqual(command, original)
             self.assertEqual(expected["status"], status)
-            parse_curl(command, m09_smoke.FILES)
+            parse_curl(command, m09_smoke.example_files(self.catalog)[0])
 
     def test_unknown_command_or_status_is_reported(self):
         for command, status in (("curl -i http://127.0.0.1:8080/products/1", 404),
@@ -66,7 +66,30 @@ class M09SmokeTests(unittest.TestCase):
     def test_sources_cover_every_lesson_module_and_the_projects(self):
         self.assertEqual([label for label, _ in m09_smoke.SOURCES],
                          ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"])
-        self.assertIn("notes.txt", m09_smoke.FILES)
+        self.assertFalse(hasattr(m09_smoke, "FILES"))
+
+    def test_uploaded_files_come_only_from_the_catalog(self):
+        files, problems = m09_smoke.example_files(self.catalog)
+        self.assertEqual((files, problems), ({"notes.txt": "Cable test notes\n"}, []))
+        uploads = [i for c in self.catalog["categories"] for i in c["entries"]
+                   if "@" in i.get("example", {}).get("command", "")]
+        self.assertEqual(len(uploads), 2)
+        for item in uploads:
+            self.assertEqual(item["example"]["files"], files)
+        conflicting = copy.deepcopy(self.catalog)
+        [i for c in conflicting["categories"] for i in c["entries"]
+         if "@" in i.get("example", {}).get("command", "")][1]["example"]["files"]["notes.txt"] = "Other\n"
+        self.assertEqual(len(m09_smoke.example_files(conflicting)[1]), 1)
+
+    def test_upload_with_other_file_text_fails_the_run(self):
+        catalog = copy.deepcopy(self.catalog)
+        for category in catalog["categories"]:
+            category["entries"] = [i for i in category["entries"] if "@" in i.get("example", {}).get("command", "")]
+            for item in category["entries"]:
+                item["example"]["files"] = {"notes.txt": "Other notes\n"}
+        text = json.dumps(catalog)
+        with patch("builtins.print"), patch.object(Path, "read_text", return_value=text):
+            self.assertEqual(m09_smoke.run(), 4)
 
 
 if __name__ == "__main__":

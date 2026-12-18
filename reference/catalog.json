@@ -1066,7 +1066,10 @@
           },
           "example": {
             "command": "curl -i -F sku=CAB-010 -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo",
-            "status": 200
+            "status": 200,
+            "files": {
+              "notes.txt": "Cable test notes\n"
+            }
           }
         },
         {
@@ -1787,7 +1790,10 @@
           },
           "example": {
             "command": "curl -i -F sku=CAB-010 -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo",
-            "status": 200
+            "status": 200,
+            "files": {
+              "notes.txt": "Cable test notes\n"
+            }
           }
         },
         {

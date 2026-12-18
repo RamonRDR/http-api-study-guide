@@ -134,6 +134,37 @@ class ReferenceTests(unittest.TestCase):
             with self.subTest(example=example):
                 self.assertTrue(self.changed(lambda c: self.first(c).update(example=example)))
 
+    def test_uploaded_files_must_be_declared(self):
+        upload = "curl -i -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo"
+        good = {"command": upload, "status": 200, "files": {"notes.txt": "Cable test notes\n"}}
+        self.assertEqual(self.changed(lambda c: self.first(c).update(example=good)), [])
+        for example in ({"command": upload, "status": 200},
+                        dict(good, files={}),
+                        dict(good, files=[]),
+                        dict(good, files={"other.txt": "Cable test notes\n"}),
+                        dict(good, files={"notes.txt": "Cable test notes\n", "extra.txt": "x\n"}),
+                        dict(good, files={"notes.txt": "Cable test notes"}),
+                        dict(good, files={"notes.txt": "two\nlines\n"}),
+                        dict(good, files={"notes.txt": "<b>x</b>\n"}),
+                        dict(good, files={"notes.txt": "\n"}),
+                        dict(good, files={"notes.txt": 5}),
+                        {"command": "curl -i http://127.0.0.1:8080/health", "status": 200, "files": {"notes.txt": "x\n"}}):
+            with self.subTest(example=example):
+                self.assertTrue(self.changed(lambda c: self.first(c).update(example=example)))
+        entry, category = self.entries[0], copy.deepcopy(self.catalog["categories"][0])
+        category["entries"][0]["example"] = good
+        page = render(entry, category, "pt-BR", None, None)
+        self.assertIn("Crie notes.txt na pasta atual com este conteúdo:\n\n```text\nCable test notes\n```\n\n```bash\n"
+                      + upload + "\n```", page)
+
+    def test_every_upload_page_shows_its_file(self):
+        for category, entry in zip(self.catalog["categories"], self.entries):
+            for item in category["entries"]:
+                if "@" in item.get("example", {}).get("command", ""):
+                    for locale in LOCALES:
+                        page = self.contents[entry["localizedPaths"][locale]]
+                        self.assertIn("```text\nCable test notes\n```", page)
+
     def test_render_is_deterministic_and_linked(self):
         entry, category = self.entries[0], self.catalog["categories"][0]
         page = render(entry, category, "en", None, self.entries[1])

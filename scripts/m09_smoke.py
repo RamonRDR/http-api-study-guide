@@ -3,8 +3,9 @@
 Every example in reference/catalog.json must be one of the commands the lessons
 and projects already check, with the same status; it then runs on its own
 freshly started server, with urllib and curl, against that lesson's expected
-response. The reference pages are never executed; they are generated from the
-catalog by scripts/reference.py.
+response. Files an example uploads come only from the catalog, the same text
+the reference page asks the reader to create. The reference pages are never
+executed; they are generated from the catalog by scripts/reference.py.
 """
 import json
 import sys
@@ -17,7 +18,6 @@ from scripts.reference import CATALOG, ROOT
 SOURCES = (("M01", m01_smoke.LESSONS), ("M02", m02_smoke.LESSONS), ("M03", m03_smoke.LESSONS),
            ("M04", m04_smoke.LESSONS), ("M05", m05_smoke.LESSONS), ("M06", m06_smoke.LESSONS),
            ("M07", m07_smoke.LESSONS), ("M08", m08_smoke.PROJECTS))
-FILES = dict(m03_smoke.FILES)
 
 
 def known_cases(sources=SOURCES):
@@ -38,6 +38,17 @@ def examples(catalog):
                 yield category["id"], item["name"], item["example"]["command"], item["example"]["status"]
 
 
+def example_files(catalog):
+    """Return (files, problems): the files declared by catalog examples, which must agree by name."""
+    files, problems = {}, []
+    for category in catalog["categories"]:
+        for item in category["entries"]:
+            for name, text in item.get("example", {}).get("files", {}).items():
+                if files.setdefault(name, text) != text:
+                    problems.append("%s %s: %s differs from another example's %s" % (category["id"], item["name"], name, name))
+    return files, problems
+
+
 def plan(catalog, cases):
     """Return (steps to run, problems): each example paired with a lesson's expected case."""
     steps, problems = [], []
@@ -56,10 +67,12 @@ def plan(catalog, cases):
 def run(require_curl=None):
     catalog = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
     steps, problems = plan(catalog, known_cases())
-    for problem in problems:
+    files, file_problems = example_files(catalog)
+    for problem in problems + file_problems:
         print("FAIL " + problem)
-    print("M09 examples: %d in the catalog, %d not found in the lessons." % (len(steps) + len(problems), len(problems)))
-    return len(problems) + run_module("M09", steps, FILES, require_curl)
+    print("M09 examples: %d in the catalog, %d not found in the lessons, %d file conflicts."
+          % (len(list(examples(catalog))), len(problems), len(file_problems)))
+    return len(problems) + len(file_problems) + run_module("M09", steps, files, require_curl)
 
 
 if __name__ == "__main__":

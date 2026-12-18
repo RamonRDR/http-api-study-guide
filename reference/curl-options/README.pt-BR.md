@@ -136,6 +136,12 @@ Diferenças entre clientes: O PowerShell 7 usa -Form; o urllib não tem montador
 
 Exemplo na Practice API, status 200:
 
+Crie notes.txt na pasta atual com este conteúdo:
+
+```text
+Cable test notes
+```
+
 ```bash
 curl -i -F sku=CAB-010 -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo
 ```

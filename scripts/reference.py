@@ -36,6 +36,11 @@ INTRO = {
 }
 TEXT_FIELDS = ("intent", "effect", "clients")
 LOOPBACK = "http://127.0.0.1:8080/"
+FILE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+FILE_REF = re.compile(r"@([A-Za-z0-9._-]+)")
+FILES_LINE = {"en": "Create %s in the current folder with this content:",
+              "pt-BR": "Crie %s na pasta atual com este conteúdo:",
+              "es": "Crea %s en la carpeta actual con este contenido:"}
 # Examples reach only the local Practice API; localhost appears only as a CORS Origin value.
 FOREIGN_URL = re.compile(r"(?i)\b[a-z][a-z0-9+.-]*://(?!127\.0\.0\.1:8080/|localhost:[0-9]+')")
 # Catalog text is plain prose: no Markdown or HTML control characters, no character references.
@@ -81,12 +86,25 @@ def catalog_errors(catalog, manifest):
             if "example" in item:
                 example = item["example"]
                 command = example.get("command") if isinstance(example, dict) else None
-                if (not isinstance(command, str) or set(example) != {"command", "status"}
+                if (not isinstance(command, str) or set(example) - {"files"} != {"command", "status"}
+                        or file_errors(command, example)
                         or not command.startswith("curl ") or re.search(r"[\r\n]", command)
                         or LOOPBACK not in command or FOREIGN_URL.search(command)
                         or type(example["status"]) is not int):
                     errors.append("%s %s: invalid example" % (cid, name))
     return errors
+
+
+def file_errors(command, example):
+    """Every @name in an example command needs a declared one-line text file, and nothing else is declared."""
+    files = example.get("files", {})
+    if not isinstance(files, dict) or ("files" in example and not files):
+        return True
+    named = set(FILE_REF.findall(command))
+    return (set(files) != named or not all(
+        isinstance(name, str) and FILE_NAME.fullmatch(name) and isinstance(text, str) and text.endswith("\n")
+        and text.count("\n") == 1 and text.strip() and not UNSAFE.search(text) and "\r" not in text
+        for name, text in files.items()))
 
 
 def render(entry, category, locale, previous, following):
@@ -110,8 +128,10 @@ def render(entry, category, locale, previous, following):
                 "%s: %s" % (labels[2], item["effect"][locale]), "",
                 "%s: %s" % (labels[3], item["clients"][locale]), ""]
         if item.get("example"):
-            out += ["%s %d:" % (labels[4], item["example"]["status"]), "",
-                    "```bash", item["example"]["command"], "```", ""]
+            out += ["%s %d:" % (labels[4], item["example"]["status"]), ""]
+            for name, text in sorted(item["example"].get("files", {}).items()):
+                out += [FILES_LINE[locale] % name, "", "```text", text.rstrip("\n"), "```", ""]
+            out += ["```bash", item["example"]["command"], "```", ""]
     nav = ["[%s](%s)" % (NAV[locale][0], rel(GUIDE[locale]))]
     if previous:
         nav.append("[%s: %s](%s)" % (NAV[locale][1], previous["titles"][locale], rel(previous["localizedPaths"][locale])))

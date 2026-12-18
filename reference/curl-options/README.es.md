@@ -136,6 +136,12 @@ Diferencias entre clientes: PowerShell 7 usa -Form; urllib no tiene constructor 
 
 Ejemplo en la Practice API, estado 200:
 
+Crea notes.txt en la carpeta actual con este contenido:
+
+```text
+Cable test notes
+```
+
 ```bash
 curl -i -F sku=CAB-010 -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo
 ```

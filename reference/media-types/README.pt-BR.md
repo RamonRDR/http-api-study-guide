@@ -88,6 +88,12 @@ Diferenças entre clientes: O curl -F o monta; o PowerShell 7 tem -Form; o urlli
 
 Exemplo na Practice API, status 200:
 
+Crie notes.txt na pasta atual com este conteúdo:
+
+```text
+Cable test notes
+```
+
 ```bash
 curl -i -F sku=CAB-010 -F 'upload=@notes.txt;type=text/plain' http://127.0.0.1:8080/lab/echo
 ```
