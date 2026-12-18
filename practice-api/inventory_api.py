@@ -7,6 +7,8 @@ Run:  python practice-api/inventory_api.py --port 8080
 Stop: press Ctrl+C in the same terminal.
 """
 import argparse
+import email.parser
+import email.policy
 import json
 import re
 import socketserver
@@ -16,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-API_VERSION = "0.3.0"
+API_VERSION = "0.4.0"
 HOST = "127.0.0.1"
 MAX_BODY = 1048576  # bytes; larger bodies are refused and the connection closed
 DATA_FILE = Path(__file__).resolve().parent / "data" / "inventory.json"
@@ -26,7 +28,7 @@ SKU = re.compile(r"[A-Z]{3}-[0-9]{3}")
 FIELDS = ("sku", "name", "category", "priceCents", "quantity")
 MAX_NUMBER = 100000000
 TITLES = {400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found",
-          405: "Method Not Allowed", 409: "Conflict", 411: "Length Required",
+          405: "Method Not Allowed", 406: "Not Acceptable", 409: "Conflict", 411: "Length Required",
           413: "Content Too Large", 415: "Unsupported Media Type", 422: "Unprocessable Content",
           429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway",
           503: "Service Unavailable", 504: "Gateway Timeout"}
@@ -38,6 +40,10 @@ REASONS = {200: "OK", 201: "Created", 202: "Accepted", 204: "No Content",
 LAB_CODES = (200, 201, 202, 204, 301, 302, 303, 307, 308, 400, 401, 403, 404, 409, 422,
              429, 500, 502, 503, 504)
 ALLOW_LAB = ("GET", "HEAD")
+ALLOW_ECHO = ("POST", "OPTIONS")
+ECHO_TYPES = ("application/json", "application/x-www-form-urlencoded", "multipart/form-data")
+ALLOW_SCHEMA = ("GET", "HEAD", "OPTIONS")
+SCHEMA_TYPE = "application/schema+json"
 ALLOW_HEALTH = ("GET", "HEAD", "OPTIONS")
 ALLOW_COLLECTION = ("GET", "HEAD", "POST", "OPTIONS")
 ALLOW_ITEM = ("GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS")
@@ -86,6 +92,101 @@ def parse_json_body(raw):
         return document
     except (UnicodeError, ValueError, RecursionError):
         raise ApiError(400, "Request body is not valid JSON.") from None
+
+
+def media_params(header):
+    """Split a Content-Type or media range into (type, {parameter: value})."""
+    parts = header.split(";")
+    params = {}
+    for part in parts[1:]:
+        name, _, value = part.partition("=")
+        params[name.strip().lower()] = value.strip().strip('"')
+    return parts[0].strip().lower(), params
+
+
+def accepts(header, offered):
+    """True if an Accept header allows the offered media type (RFC 9110 12.5.1).
+    The most specific matching range decides; q=0 excludes."""
+    if header is None or not header.strip():
+        return True
+    kind, subtype = offered.split("/")
+    best = None
+    for item in header.split(","):
+        if not item.strip():
+            continue
+        media, params = media_params(item)
+        try:
+            quality = float(params.get("q", "1"))
+        except ValueError:
+            continue
+        if not 0 <= quality <= 1:
+            continue
+        rank = (3 if media == offered else 2 if media == kind + "/*" else 1 if media == "*/*" else 0)
+        if rank and (best is None or rank > best[0]):
+            best = (rank, quality)
+    return best is not None and best[1] > 0
+
+
+def product_schema(categories):
+    """JSON Schema (draft 2020-12) for the product documents clients send."""
+    number = {"type": "integer", "minimum": 0, "maximum": MAX_NUMBER}
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Product",
+        "type": "object",
+        "properties": {
+            "sku": {"type": "string", "pattern": "^[A-Z]{3}-[0-9]{3}$"},
+            "name": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S"},
+            "category": {"enum": categories},
+            "priceCents": number,
+            "quantity": number,
+        },
+        "required": list(FIELDS),
+        "additionalProperties": False,
+    }
+
+
+def parse_form(raw):
+    try:
+        text = raw.decode("ascii")
+        return parse_qs(text, keep_blank_values=True, strict_parsing=bool(text), errors="strict")
+    except (UnicodeError, ValueError):
+        raise ApiError(400, "Request body is not valid application/x-www-form-urlencoded.") from None
+
+
+def parse_multipart(content_type, raw):
+    """Return (fields, files) from a multipart/form-data body."""
+    invalid = ApiError(400, "Request body is not valid multipart/form-data.")
+    if not media_params(content_type)[1].get("boundary"):
+        raise invalid
+    message = email.parser.BytesParser(policy=email.policy.HTTP).parsebytes(
+        b"Content-Type: " + content_type.encode("latin-1") + b"\r\n\r\n" + raw)
+    if not message.is_multipart() or message.defects:
+        raise invalid
+    fields, files = {}, []
+    try:
+        for part in message.iter_parts():
+            name = part.get_param("name", header="content-disposition")
+            if part.get_content_disposition() != "form-data" or not name or part.defects:
+                raise invalid
+            # Header bytes arrive as surrogate escapes; names are UTF-8 (RFC 7578).
+            name = utf8(name)
+            payload = part.get_payload(decode=True) or b""
+            filename = part.get_filename()
+            if filename is None:
+                fields.setdefault(name, []).append(payload.decode("utf-8"))
+            else:
+                files.append({"field": name, "filename": utf8(filename),
+                              "contentType": part.get_content_type(), "size": len(payload)})
+    except UnicodeError:
+        raise invalid from None
+    return fields, files
+
+
+def utf8(value):
+    if not isinstance(value, str):
+        raise UnicodeError("not text")
+    return value.encode("utf-8", "surrogateescape").decode("utf-8")
 
 
 def validate(document, categories, partial):
@@ -174,6 +275,11 @@ class InventoryHandler(BaseHTTPRequestHandler):
     def media_type(self):
         return self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
 
+    def require_utf8(self):
+        charset = media_params(self.headers.get("Content-Type", ""))[1].get("charset")
+        if charset is not None and charset.lower() != "utf-8":
+            raise ApiError(415, "Send text as UTF-8.")
+
     def find(self, product_id):
         for product in self.server.data["products"]:
             if product["id"] == product_id:
@@ -201,6 +307,10 @@ class InventoryHandler(BaseHTTPRequestHandler):
         lab = LAB_PATH.fullmatch(target.path)
         if lab:
             return self.lab(int(lab.group(1)), body_error)
+        if target.path == "/lab/echo":
+            return self.echo(body, body_error)
+        if target.path == "/schemas/product":
+            return self.schema(body_error)
         if target.path == "/health":
             allow = ALLOW_HEALTH
         elif target.path == "/products":
@@ -216,9 +326,12 @@ class InventoryHandler(BaseHTTPRequestHandler):
             if body_error:
                 # Never act on a request whose body framing is broken.
                 raise body_error
+            if method in ("GET", "HEAD") and not accepts(self.headers.get("Accept"), "application/json"):
+                raise ApiError(406, "This resource is only available as application/json.")
             if method in WRITE_TYPES:
                 if self.media_type() not in WRITE_TYPES[method]:
                     raise ApiError(415, "Send the body as " + " or ".join(WRITE_TYPES[method]) + ".")
+                self.require_utf8()
                 document = parse_json_body(body)
             with self.server.lock:
                 status, payload, headers = self.dispatch(target, match, method, document)
@@ -252,6 +365,46 @@ class InventoryHandler(BaseHTTPRequestHandler):
             self.send(code, {"code": code, "reason": REASONS[code]}, headers=headers)
         else:
             self.send(code, None, headers=headers)
+
+    def echo(self, body, body_error):
+        """Report how the server parsed a request body: a teaching aid."""
+        if self.command not in ALLOW_ECHO:
+            return self.fail(405, "This resource does not support " + self.command + ".", ALLOW_ECHO)
+        if body_error:
+            return self.fail(body_error.status, body_error.detail)
+        if self.command == "OPTIONS":
+            return self.send(204, None, headers=[("Allow", ", ".join(ALLOW_ECHO))])
+        media = self.media_type()
+        try:
+            if media not in ECHO_TYPES:
+                raise ApiError(415, "Send the body as " + ", ".join(ECHO_TYPES) + ".")
+            report = {"mediaType": media}
+            if media == "application/json":
+                self.require_utf8()
+                report["json"] = parse_json_body(body)
+                report["length"] = len(body)
+            elif media == "application/x-www-form-urlencoded":
+                self.require_utf8()
+                # No length here or for multipart: clients encode spaces and
+                # choose boundaries differently, so the size is not fixed.
+                report["fields"] = parse_form(body)
+            else:
+                report["fields"], report["files"] = parse_multipart(self.headers["Content-Type"], body)
+        except ApiError as error:
+            return self.fail(error.status, error.detail)
+        self.send(200, report)
+
+    def schema(self, body_error):
+        if self.command not in ALLOW_SCHEMA:
+            return self.fail(405, "This resource does not support " + self.command + ".", ALLOW_SCHEMA)
+        if body_error:
+            return self.fail(body_error.status, body_error.detail)
+        if self.command == "OPTIONS":
+            return self.send(204, None, headers=[("Allow", ", ".join(ALLOW_SCHEMA))])
+        if not accepts(self.headers.get("Accept"), SCHEMA_TYPE):
+            return self.fail(406, "This resource is only available as " + SCHEMA_TYPE + ".")
+        categories = [c["id"] for c in self.server.data["categories"]]
+        self.send(200, product_schema(categories), SCHEMA_TYPE)
 
     def dispatch(self, target, match, method, document):
         data = self.server.data

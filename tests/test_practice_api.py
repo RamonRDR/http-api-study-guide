@@ -41,7 +41,7 @@ class PracticeApiTests(unittest.TestCase):
 
     def test_contract_cases_cover_success_and_errors(self):
         statuses = sorted({case["status"] for case in load_cases()})
-        self.assertEqual(statuses, [200, 201, 202, 204, 301, 308, 400, 401, 403, 404, 405, 409, 415, 422, 429, 500, 502, 503, 504])
+        self.assertEqual(statuses, [200, 201, 202, 204, 301, 308, 400, 401, 403, 404, 405, 406, 409, 415, 422, 429, 500, 502, 503, 504])
         names = [case["name"] for case in load_cases()]
         self.assertEqual(len(names), len(set(names)))
 
@@ -158,6 +158,101 @@ class PracticeApiTests(unittest.TestCase):
         self.assertTrue(data.startswith(b"HTTP/1.1 413 Content Too Large\r\n"), data[:50])
         self.assertEqual(set(api.REASONS), {200, 201, 202, 204, 301, 302, 303, 307, 308} | set(api.TITLES))
         self.assertLessEqual(set(api.LAB_CODES), set(api.REASONS))
+
+    def test_accept_header_matching(self):
+        cases = {None: True, "": True, "*/*": True, "application/json": True, "application/*": True,
+                 "APPLICATION/JSON": True, "text/html, */*;q=0.1": True, "text/html": False,
+                 "text/*": False, "application/json;q=0, */*": False, "*/*;q=0": False,
+                 "application/json;q=abc": False, "application/json;q=2": False,
+                 "application/*;q=0, application/json": True, " , application/json": True}
+        for header, expected in cases.items():
+            with self.subTest(header=header):
+                self.assertIs(api.accepts(header, "application/json"), expected)
+
+    def test_not_acceptable_only_for_reads(self):
+        for method, path in (("GET", "/products"), ("HEAD", "/products/1"), ("GET", "/products/99")):
+            with self.subTest(method=method, path=path):
+                status, headers, _ = urllib_call(self.server.url, {
+                    "method": method, "path": path, "requestHeaders": {"Accept": "text/csv"}})
+                self.assertEqual((status, headers["content-type"]), (406, "application/problem+json"))
+        status, _, _ = urllib_call(self.server.url, {"method": "OPTIONS", "path": "/products",
+                                                     "requestHeaders": {"Accept": "text/csv"}})
+        self.assertEqual(status, 204)
+        valid = {"sku": "TOL-009", "name": "Pliers", "category": "tools", "priceCents": 100, "quantity": 1}
+        case = {"method": "POST", "path": "/products", "requestBody": json.dumps(valid),
+                "requestHeaders": {"Content-Type": "application/json", "Accept": "text/csv"}}
+        self.assertEqual(urllib_call(self.server.url, case)[0], 201)
+
+    def test_schema_matches_server_validation(self):
+        schema = api.product_schema(["cables", "storage", "tools"])
+        self.assertEqual(schema["required"], list(api.FIELDS))
+        self.assertEqual(set(schema["properties"]), set(api.FIELDS))
+        self.assertEqual(schema["properties"]["sku"]["pattern"], "^" + api.SKU.pattern + "$")
+        self.assertEqual(schema["properties"]["category"]["enum"],
+                         [c["id"] for c in self.server.data["categories"]])
+        for field in ("priceCents", "quantity"):
+            self.assertEqual(schema["properties"][field]["maximum"], api.MAX_NUMBER)
+        self.assertFalse(schema["additionalProperties"])
+
+    def echo(self, body, content_type):
+        return self.post(body, content_type, path="/lab/echo")
+
+    def test_echo_rejects_malformed_bodies_without_state_change(self):
+        before = json.dumps(self.server.data, sort_keys=True)
+        cases = [("a=%FF", "application/x-www-form-urlencoded", "x-www-form-urlencoded"),
+                 ("caf\u00e9=1", "application/x-www-form-urlencoded", "x-www-form-urlencoded"),
+                 ("a", "multipart/form-data; boundary=zz", "multipart/form-data"),
+                 ('--zz\r\nContent-Disposition: form-data\r\n\r\nx\r\n--zz--\r\n',
+                  "multipart/form-data; boundary=zz", "multipart/form-data"),
+                 ('--zz\r\nContent-Disposition: attachment; name="a"\r\n\r\nx\r\n--zz--\r\n',
+                  "multipart/form-data; boundary=zz", "multipart/form-data")]
+        for body, content_type, kind in cases:
+            with self.subTest(body=body):
+                status, _, payload = self.echo(body, content_type)
+                self.assertEqual(status, 400)
+                self.assertIn(kind, payload["detail"])
+        status, _, payload = self.echo("", "application/x-www-form-urlencoded")
+        self.assertEqual((status, payload), (200, {"mediaType": "application/x-www-form-urlencoded", "fields": {}}))
+        self.assertEqual(json.dumps(self.server.data, sort_keys=True), before)
+
+    def test_echo_multipart_non_utf8_value_and_utf8_names(self):
+        bad = b'--zz\r\nContent-Disposition: form-data; name="a"\r\n\r\n\xff\r\n--zz--\r\n'
+        good = ('--zz\r\nContent-Disposition: form-data; name="pe\u00e7a"\r\n\r\nfor\u00e7a\r\n'
+                '--zz\r\nContent-Disposition: form-data; name="f"; filename="nota\u00e7\u00e3o.txt"\r\n'
+                'Content-Type: text/plain\r\n\r\nabc\r\n--zz--\r\n').encode("utf-8")
+        for raw, expected in ((bad, 400), (good, 200)):
+            data = self.raw_exchange(b"POST /lab/echo HTTP/1.1\r\nHost: x\r\n"
+                                     b"Content-Type: multipart/form-data; boundary=zz\r\n"
+                                     b"Content-Length: " + str(len(raw)).encode() + b"\r\nConnection: close\r\n\r\n" + raw)
+            self.assertTrue(data.startswith(b"HTTP/1.1 %d " % expected), data[:40])
+        report = json.loads(data.split(b"\r\n\r\n", 1)[1])
+        self.assertEqual(report["fields"], {"pe\u00e7a": ["for\u00e7a"]})
+        self.assertEqual(report["files"], [{"field": "f", "filename": "nota\u00e7\u00e3o.txt",
+                                            "contentType": "text/plain", "size": 3}])
+
+    def test_byte_order_mark_is_invalid_json(self):
+        status, _, payload = self.echo("\ufeff{}", "application/json")
+        self.assertEqual((status, payload["detail"]), (400, "Request body is not valid JSON."))
+
+    def test_charset_parameter(self):
+        valid = {"sku": "TOL-009", "name": "Pliers", "category": "tools", "priceCents": 100, "quantity": 1}
+        status, _, _ = self.post(json.dumps(valid), "application/json; charset=UTF-8")
+        self.assertEqual(status, 201)
+        status, _, _ = self.post('{"quantity": 2}', 'application/merge-patch+json; charset="utf-8"',
+                                 method="PATCH", path="/products/1")
+        self.assertEqual(status, 200)
+        status, _, payload = self.post('{"quantity": 3}', "application/merge-patch+json; charset=latin1",
+                                       method="PATCH", path="/products/1")
+        self.assertEqual((status, payload["detail"]), (415, "Send text as UTF-8."))
+        self.assertEqual(self.server.data["products"][0]["quantity"], 2)
+
+    def test_echo_and_schema_framing_errors_close_the_connection(self):
+        for path in ("/lab/echo", "/schemas/product"):
+            data = self.raw_exchange(("POST %s HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n"
+                                      % path).encode())
+            expected = b"411" if path == "/lab/echo" else b"405"
+            self.assertTrue(data.startswith(b"HTTP/1.1 " + expected), data[:40])
+            self.assertIn(b"Connection: close", data)
 
     def test_problem_details_shape(self):
         status, headers, body = urllib_call(self.server.url, {"method": "GET", "path": "/nope"})

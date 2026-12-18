@@ -71,7 +71,7 @@ class M02SmokeTests(unittest.TestCase):
                     if line.startswith('{"') and "..." not in line}
                 with self.subTest(lesson=entry["id"], locale=locale):
                     self.assertLessEqual(shown - {m02_smoke.NEW_PRODUCT}, set(bodies) | {
-                        compact({"apiVersion": "0.3.0", "status": "ok"})})
+                        compact({"apiVersion": "0.4.0", "status": "ok"})})
                     self.assertLessEqual(set(re.findall(r"Content-Length: ([0-9]+)", lesson)), lengths)
 
     def test_windows_file_variant_matches_bash_post(self):

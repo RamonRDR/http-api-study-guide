@@ -7,7 +7,7 @@
 - 02 · Getting Started & Web Fundamentals: en curso ([spec](specs/getting-started/README.es.md))
 - 03 · HTTP Messages & Methods: en curso ([spec](specs/http-messages-methods/README.es.md))
 - 04 · Status Codes & Errors: en curso ([spec](specs/status-codes-errors/README.es.md))
-- 05 · JSON & Data Formats: planificada
+- 05 · JSON & Data Formats: en curso ([spec](specs/json-data-formats/README.es.md))
 - 06 · REST & API Design: planificada
 - 07 · Authentication, Authorization & Security: planificada
 - 08 · Caching, Performance & Reliability: planificada

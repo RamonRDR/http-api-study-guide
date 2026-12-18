@@ -12,7 +12,7 @@ Diagnosticar respuestas 400, 401, 403, 404, 405, 409, 415, 422 y 429
 
 ## Conceptos
 
-Una respuesta 4xx indica que la solicitud debe cambiar antes de poder tener éxito. 400 Bad Request: sintaxis o parámetros mal formados. 401 Unauthorized: credenciales ausentes o inválidas, con una cabecera WWW-Authenticate que indica cómo autenticarse. 403 Forbidden: autenticado, pero sin permiso. 404 Not Found: no existe el recurso. 405 Method Not Allowed: método incorrecto, con Allow.
+Una respuesta 4xx indica que el servidor no procesará la solicitud tal como se envió. Normalmente la solicitud debe cambiar; 429 es la excepción, en la que la misma solicitud puede tener éxito tras una pausa. 400 Bad Request: sintaxis o parámetros mal formados. 401 Unauthorized: credenciales ausentes o inválidas, con una cabecera WWW-Authenticate que indica cómo autenticarse. 403 Forbidden: autenticado, pero sin permiso. 404 Not Found: no existe el recurso. 405 Method Not Allowed: método incorrecto, con Allow.
 
 409 Conflict: la solicitud choca con el estado actual, como un sku duplicado. 415 Unsupported Media Type: el servidor no acepta el Content-Type del cuerpo. 422 Unprocessable Content: datos bien formados pero inválidos. 429 Too Many Requests: reduce el ritmo, a menudo con Retry-After.
 
@@ -34,7 +34,7 @@ El POST con text/plain devuelve HTTP/1.1 415 Unsupported Media Type con `{"detai
 
 ```text
 HTTP/1.1 401 Unauthorized
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 105
@@ -48,7 +48,7 @@ La respuesta 403 no tiene cabecera WWW-Authenticate, y la respuesta 429 lleva Re
 
 ## Errores comunes
 
-Confundir 401 y 403: 401 significa quién eres, 403 significa no puedes. Devolver 404 para ocultar un recurso a usuarios sin permiso es una decisión deliberada, no un accidente. Repetir un 4xx sin cambios: volverá a fallar. Ignorar Retry-After en un 429 y empeorar el límite de tasa.
+Confundir 401 y 403: 401 significa quién eres, 403 significa no puedes. Devolver 404 para ocultar un recurso a usuarios sin permiso es una decisión deliberada, no un accidente. Repetir sin cambios un 4xx que no sea 429: volverá a fallar. Ignorar Retry-After en un 429 y empeorar el límite de tasa.
 
 ## Seguridad
 
@@ -60,7 +60,7 @@ Produce un 400, un 404, un 405 y un 409 reales en el recurso de productos con co
 
 ## Resumen
 
-Los códigos 4xx piden al cliente que cambie la solicitud; 401 y 403, 409 y 422, y 429 con Retry-After apuntan cada uno a una corrección distinta.
+Los códigos 4xx piden al cliente que cambie la solicitud, o que espere, en el caso del 429; 401 y 403, 409 y 422, y 429 con Retry-After apuntan cada uno a una corrección distinta.
 
 ## Navegación
 

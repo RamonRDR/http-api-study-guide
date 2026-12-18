@@ -12,7 +12,7 @@ Diagnose 400, 401, 403, 404, 405, 409, 415, 422 and 429 responses
 
 ## Concepts
 
-A 4xx response says the request must change before it can succeed. 400 Bad Request: malformed syntax or parameters. 401 Unauthorized: missing or invalid credentials, with a WWW-Authenticate header saying how to authenticate. 403 Forbidden: authenticated but not allowed. 404 Not Found: no such resource. 405 Method Not Allowed: wrong method, with Allow.
+A 4xx response says the server will not process the request as sent. Usually the request must change; 429 is the exception, where the same request can succeed after a pause. 400 Bad Request: malformed syntax or parameters. 401 Unauthorized: missing or invalid credentials, with a WWW-Authenticate header saying how to authenticate. 403 Forbidden: authenticated but not allowed. 404 Not Found: no such resource. 405 Method Not Allowed: wrong method, with Allow.
 
 409 Conflict: the request clashes with the current state, such as a duplicate sku. 415 Unsupported Media Type: the server does not accept the body's Content-Type. 422 Unprocessable Content: well-formed but invalid data. 429 Too Many Requests: slow down, often with Retry-After.
 
@@ -34,7 +34,7 @@ The text/plain POST returns HTTP/1.1 415 Unsupported Media Type with `{"detail":
 
 ```text
 HTTP/1.1 401 Unauthorized
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 105
@@ -48,7 +48,7 @@ The 403 response has no WWW-Authenticate header, and the 429 response carries Re
 
 ## Common errors
 
-Mixing up 401 and 403: 401 means who are you, 403 means you may not. Returning 404 to hide a resource from unauthorised users is a deliberate choice, not an accident. Retrying a 4xx unchanged: it will fail again. Ignoring Retry-After on 429 and making the rate limit worse.
+Mixing up 401 and 403: 401 means who are you, 403 means you may not. Returning 404 to hide a resource from unauthorised users is a deliberate choice, not an accident. Retrying a 4xx other than 429 unchanged: it will fail again. Ignoring Retry-After on 429 and making the rate limit worse.
 
 ## Safety
 
@@ -60,7 +60,7 @@ Produce a real 400, 404, 405 and 409 from the products resource using commands f
 
 ## Summary
 
-4xx codes ask the client to change the request; 401 and 403, 409 and 422, and 429 with Retry-After each point to a different fix.
+4xx codes ask the client to change the request, or with 429 to wait; 401 and 403, 409 and 422, and 429 with Retry-After each point to a different fix.
 
 ## Navigation
 

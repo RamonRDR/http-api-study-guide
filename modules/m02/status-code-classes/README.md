@@ -41,7 +41,7 @@ Class  Meaning        What the client should do
 1xx    Informational  Wait for the final response
 2xx    Success        Use the response
 3xx    Redirection    Look at Location or reuse a cached copy
-4xx    Client error   Fix the request before sending it again
+4xx    Client error   Fix the request (429: wait, then repeat)
 5xx    Server error   Retry later only if the request is safe to repeat
 ```
 
@@ -51,7 +51,7 @@ The first request returns HTTP/1.1 200 OK with `{"code":200,"reason":"OK"}`. The
 
 ```text
 HTTP/1.1 503 Service Unavailable
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 112
@@ -63,7 +63,7 @@ Retry-After: 30
 
 ## Common errors
 
-Testing the reason phrase instead of the number. Treating every non-200 code as a failure: 201 and 204 are successes. Treating 4xx and 5xx the same way: only some 5xx responses are worth retrying, while 4xx needs a changed request. Expecting curl to fail on 404 or 503: without extra options it reports any HTTP response as success.
+Testing the reason phrase instead of the number. Treating every non-200 code as a failure: 201 and 204 are successes. Treating 4xx and 5xx the same way: only some 5xx responses are worth retrying, while most 4xx responses need a changed request; 429 asks you to wait and send the same request again. Expecting curl to fail on 404 or 503: without extra options it reports any HTTP response as success.
 
 ## Safety
 

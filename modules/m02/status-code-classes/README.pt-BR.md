@@ -41,7 +41,7 @@ Class  Meaning        What the client should do
 1xx    Informational  Wait for the final response
 2xx    Success        Use the response
 3xx    Redirection    Look at Location or reuse a cached copy
-4xx    Client error   Fix the request before sending it again
+4xx    Client error   Fix the request (429: wait, then repeat)
 5xx    Server error   Retry later only if the request is safe to repeat
 ```
 
@@ -51,7 +51,7 @@ A primeira requisição devolve HTTP/1.1 200 OK com `{"code":200,"reason":"OK"}`
 
 ```text
 HTTP/1.1 503 Service Unavailable
-Server: InventoryPracticeAPI/0.3.0
+Server: InventoryPracticeAPI/0.4.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 112
@@ -63,7 +63,7 @@ Retry-After: 30
 
 ## Erros comuns
 
-Testar a frase em vez do número. Tratar todo código diferente de 200 como falha: 201 e 204 são sucessos. Tratar 4xx e 5xx do mesmo jeito: só algumas respostas 5xx valem nova tentativa, enquanto 4xx exige mudar a requisição. Esperar que o curl falhe em 404 ou 503: sem opções extras ele considera sucesso qualquer resposta HTTP.
+Testar a frase em vez do número. Tratar todo código diferente de 200 como falha: 201 e 204 são sucessos. Tratar 4xx e 5xx do mesmo jeito: só algumas respostas 5xx valem nova tentativa, enquanto a maioria das respostas 4xx exige mudar a requisição; 429 pede para esperar e enviar a mesma requisição de novo. Esperar que o curl falhe em 404 ou 503: sem opções extras ele considera sucesso qualquer resposta HTTP.
 
 ## Segurança
 

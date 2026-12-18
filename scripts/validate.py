@@ -34,7 +34,8 @@ def required_groups():
     ] + ["docs/specs/project-foundation/contracts/README",
          "docs/specs/getting-started/README",
          "docs/specs/http-messages-methods/README",
-         "docs/specs/status-codes-errors/README"] + [
+         "docs/specs/status-codes-errors/README",
+         "docs/specs/json-data-formats/README"] + [
         "docs/adr/" + str(i).zfill(4) + "-" + n
          for i, n in enumerate(ADR_SLUGS, 1)]:
         yield [base + ".md"] + [base + s + ".md" for s in LOCALES]
@@ -43,7 +44,7 @@ REGULAR_MODES = {"100644", "100755"}
 REQUIRED_FILES = ("LICENSE", ".gitignore", ".gitattributes", ".editorconfig",
                   ".github/pull_request_template.md", ".github/workflows/quality.yml",
                   "scripts/http_smoke.py", "scripts/validate_curriculum.py",
-                  "scripts/practice_api_smoke.py", "scripts/m00_smoke.py", "scripts/lesson_smoke.py", "scripts/m01_smoke.py", "scripts/m02_smoke.py", "practice-api/inventory_api.py",
+                  "scripts/practice_api_smoke.py", "scripts/m00_smoke.py", "scripts/lesson_smoke.py", "scripts/m01_smoke.py", "scripts/m02_smoke.py", "scripts/m03_smoke.py", "practice-api/inventory_api.py",
                   "practice-api/data/inventory.json", "curriculum/manifest.json",
                   "schemas/curriculum-manifest.schema.json")
 
