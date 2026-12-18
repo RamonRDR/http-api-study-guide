@@ -13,12 +13,31 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
-API_VERSION = "0.1.0"
+API_VERSION = "0.2.0"
 HOST = "127.0.0.1"
-MAX_BODY = 1048576  # bytes; larger bodies close the connection unread
+MAX_BODY = 1048576  # bytes; larger bodies are refused and the connection closed
 DATA_FILE = Path(__file__).resolve().parent / "data" / "inventory.json"
 PRODUCT_PATH = re.compile(r"/products/([1-9][0-9]{0,8})")
+SKU = re.compile(r"[A-Z]{3}-[0-9]{3}")
+FIELDS = ("sku", "name", "category", "priceCents", "quantity")
+MAX_NUMBER = 100000000
+TITLES = {400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict",
+          411: "Length Required", 413: "Content Too Large", 415: "Unsupported Media Type",
+          422: "Unprocessable Content"}
+ALLOW_HEALTH = ("GET", "HEAD", "OPTIONS")
+ALLOW_COLLECTION = ("GET", "HEAD", "POST", "OPTIONS")
+ALLOW_ITEM = ("GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS")
+WRITE_TYPES = {"POST": ("application/json",), "PUT": ("application/json",),
+               "PATCH": ("application/merge-patch+json", "application/json")}
+
+
+class ApiError(Exception):
+    def __init__(self, status, detail):
+        super().__init__(detail)
+        self.status = status
+        self.detail = detail
 
 
 def load_data(path=DATA_FILE):
@@ -30,8 +49,54 @@ def encode(payload):
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
 
 
-def problem(status, title, detail):
-    return {"type": "about:blank", "title": title, "status": status, "detail": detail}
+def problem(status, detail):
+    return {"type": "about:blank", "title": TITLES[status], "status": status, "detail": detail}
+
+
+def unique_object(pairs):
+    keys = [key for key, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise ValueError("duplicate key")
+    return dict(pairs)
+
+
+def reject_constant(name):
+    raise ValueError("non-standard constant " + name)
+
+
+def parse_json_body(raw):
+    try:
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                          parse_constant=reject_constant)
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        raise ApiError(400, "Request body is not valid JSON.") from None
+
+
+def validate(document, categories, partial):
+    """Return the first validation error for a product document, or None."""
+    if not isinstance(document, dict):
+        return "Request body must be a JSON object."
+    unknown = sorted(set(document) - set(FIELDS))
+    if unknown:
+        return "Unknown field: " + unknown[0] + "."
+    if not partial:
+        missing = [field for field in FIELDS if field not in document]
+        if missing:
+            return "Missing field: " + missing[0] + "."
+    for field in FIELDS:
+        if field not in document:
+            continue
+        value = document[field]
+        if field == "sku" and not (isinstance(value, str) and SKU.fullmatch(value)):
+            return "Field sku must be three capital letters, a hyphen and three digits."
+        if field == "name" and not (isinstance(value, str) and value.strip() and len(value) <= 80):
+            return "Field name must be a non-empty string of at most 80 characters."
+        if field == "category" and value not in categories:
+            return "Field category must be one of " + ", ".join(categories) + "."
+        if field in ("priceCents", "quantity") and not (
+                type(value) is int and 0 <= value <= MAX_NUMBER):
+            return "Field " + field + " must be an integer from 0 to " + str(MAX_NUMBER) + "."
+    return None
 
 
 class InventoryHandler(BaseHTTPRequestHandler):
@@ -39,78 +104,148 @@ class InventoryHandler(BaseHTTPRequestHandler):
     sys_version = ""
     protocol_version = "HTTP/1.1"
 
-    def route(self):
-        """Return (allowed methods, resource payload or None) for the request path."""
-        path = self.path.split("?", 1)[0]
-        if path == "/health":
-            return ("GET", "HEAD"), {"status": "ok", "apiVersion": API_VERSION}
-        if path == "/products":
-            products = self.server.data["products"]
-            return ("GET", "HEAD"), {"items": products, "count": len(products)}
-        match = PRODUCT_PATH.fullmatch(path)
-        if match:
-            product_id = int(match.group(1))
-            for product in self.server.data["products"]:
-                if product["id"] == product_id:
-                    return ("GET", "HEAD"), product
-            return ("GET", "HEAD"), None
-        return None, None
-
-    def send(self, status, payload, media_type="application/json", allow=None):
-        body = encode(payload)
-        self.send_response(status)
-        self.send_header("Content-Type", media_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        if allow:
-            self.send_header("Allow", ", ".join(allow))
-        if self.close_connection:
-            self.send_header("Connection", "close")
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
-
     def version_string(self):
         return self.server_version
 
-    def consume_body(self):
-        """Read the whole framed request body; return False if the connection
-        cannot safely be reused (chunked, invalid, oversized or short body)."""
+    def send(self, status, payload=None, media_type="application/json", headers=()):
+        body = b"" if payload is None else encode(payload)
+        self.send_response(status)
+        if payload is not None:
+            self.send_header("Content-Type", media_type)
+            self.send_header("Content-Length", str(len(body)))
+        elif status != 204:
+            self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        for name, value in headers:
+            self.send_header(name, value)
+        if self.close_connection:
+            self.send_header("Connection", "close")
+        self.end_headers()
+        if self.command != "HEAD" and body:
+            self.wfile.write(body)
+
+    def fail(self, status, detail, allow=None):
+        headers = [("Allow", ", ".join(allow))] if allow else []
+        self.send(status, problem(status, detail), "application/problem+json", headers)
+
+    def read_body(self):
+        """Read the framed body. Return (bytes, None) or (None, ApiError).
+        On error the connection is closed so leftover bytes are never parsed
+        as the next request."""
         if self.headers.get("Transfer-Encoding") is not None:
-            return False
+            self.close_connection = True
+            return None, ApiError(411, "Send the body with a single Content-Length header.")
         lengths = self.headers.get_all("Content-Length") or []
         if not lengths:
-            return True
+            return b"", None
         if len(lengths) != 1 or not (lengths[0].isascii() and lengths[0].isdigit()):
-            return False
+            self.close_connection = True
+            return None, ApiError(400, "Content-Length must be one non-negative integer.")
         remaining = int(lengths[0])
         if remaining > MAX_BODY:
-            return False
+            self.close_connection = True
+            return None, ApiError(413, "Request body is larger than %d bytes." % MAX_BODY)
+        chunks = []
         while remaining:
             chunk = self.rfile.read(min(remaining, 65536))
             if not chunk:
-                return False
+                self.close_connection = True
+                return None, ApiError(400, "Request body is shorter than its Content-Length.")
+            chunks.append(chunk)
             remaining -= len(chunk)
-        return True
+        return b"".join(chunks), None
+
+    def media_type(self):
+        return self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+
+    def find(self, product_id):
+        for product in self.server.data["products"]:
+            if product["id"] == product_id:
+                return product
+        return None
+
+    def list_products(self, query):
+        params = parse_qs(query, keep_blank_values=True)
+        for name in ("category", "q"):
+            if len(params.get(name, [])) > 1:
+                raise ApiError(400, "Parameter " + name + " must appear at most once.")
+        items = self.server.data["products"]
+        if "category" in params:
+            items = [p for p in items if p["category"] == params["category"][0]]
+        if "q" in params:
+            needle = params["q"][0].casefold()
+            items = [p for p in items if needle in p["name"].casefold()]
+        return {"items": items, "count": len(items)}
 
     def handle_method(self):
-        # Request bodies are ignored, but must be consumed or the connection
-        # closed, so leftover bytes are never parsed as the next request.
-        if not self.consume_body():
-            self.close_connection = True
-        allowed, payload = self.route()
-        if allowed is None:
-            self.send(404, problem(404, "Not Found", "No resource matches this path."),
-                      "application/problem+json")
-        elif self.command not in allowed:
-            self.send(405, problem(405, "Method Not Allowed",
-                                   "This resource does not support " + self.command + "."),
-                      "application/problem+json", allow=allowed)
-        elif payload is None:
-            self.send(404, problem(404, "Not Found", "No product has this id."),
-                      "application/problem+json")
+        body, body_error = self.read_body()
+        target = urlsplit(self.path)
+        method = self.command
+        match = PRODUCT_PATH.fullmatch(target.path)
+        if target.path == "/health":
+            allow = ALLOW_HEALTH
+        elif target.path == "/products":
+            allow = ALLOW_COLLECTION
+        elif match:
+            allow = ALLOW_ITEM
         else:
-            self.send(200, payload)
+            return self.fail(404, "No resource matches this path.")
+        if method not in allow:
+            return self.fail(405, "This resource does not support " + method + ".", allow)
+        try:
+            document = None
+            if method in WRITE_TYPES:
+                if body_error:
+                    raise body_error
+                if self.media_type() not in WRITE_TYPES[method]:
+                    raise ApiError(415, "Send the body as " + " or ".join(WRITE_TYPES[method]) + ".")
+                document = parse_json_body(body)
+            with self.server.lock:
+                status, payload, headers = self.dispatch(target, match, method, document)
+                # Encode inside the lock: the payload may be shared state.
+                payload = None if payload is None else json.loads(encode(payload))
+        except ApiError as error:
+            return self.fail(error.status, error.detail)
+        if method == "OPTIONS":
+            headers = [("Allow", ", ".join(allow))]
+        self.send(status, payload, headers=headers)
+
+    def dispatch(self, target, match, method, document):
+        data = self.server.data
+        categories = [c["id"] for c in data["categories"]]
+        if method == "OPTIONS" and not match:
+            return 204, None, []
+        if target.path == "/health":
+            return 200, {"status": "ok", "apiVersion": API_VERSION}, []
+        if target.path == "/products":
+            if method != "POST":
+                return 200, self.list_products(target.query), []
+            error = validate(document, categories, partial=False)
+            if error:
+                raise ApiError(422, error)
+            if any(p["sku"] == document["sku"] for p in data["products"]):
+                raise ApiError(409, "A product with this sku already exists.")
+            product = dict(document, id=data["nextId"])
+            data["nextId"] += 1
+            data["products"].append(product)
+            return 201, product, [("Location", "/products/%d" % product["id"])]
+        product = self.find(int(match.group(1)))
+        if product is None:
+            raise ApiError(404, "No product has this id.")
+        if method == "OPTIONS":
+            return 204, None, []
+        if method in ("GET", "HEAD"):
+            return 200, product, []
+        if method == "DELETE":
+            data["products"].remove(product)
+            return 204, None, []
+        error = validate(document, categories, partial=(method == "PATCH"))
+        if error:
+            raise ApiError(422, error)
+        if any(p["sku"] == document.get("sku") and p is not product for p in data["products"]):
+            raise ApiError(409, "A product with this sku already exists.")
+        product.update({field: document[field] for field in FIELDS if field in document})
+        return 200, product, []
 
     do_GET = do_HEAD = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = handle_method
 
@@ -126,6 +261,8 @@ class InventoryServer(ThreadingHTTPServer):
         super().__init__((HOST, port), InventoryHandler)
         # A fresh copy on every start: nothing persists between runs.
         self.data = json.loads(json.dumps(load_data() if data is None else data))
+        self.data["nextId"] = max((p["id"] for p in self.data["products"]), default=0) + 1
+        self.lock = threading.Lock()
         self.verbose = verbose
 
     @property

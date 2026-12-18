@@ -6,7 +6,7 @@
 
 Una guía gratuita, independiente y trilingüe de HTTP y APIs del Ramon Rodriguez Learning Hub: mensajes y métodos HTTP, status codes y errores, JSON, REST y diseño de APIs, autenticación y autorización, caché y confiabilidad, y contratos de API con OpenAPI, independiente de cualquier framework. La práctica usa curl contra una API de práctica local, en tu propia máquina, con datos ficticios.
 
-Estado: en desarrollo. Aún sin release; el módulo M00 está publicado, los demás módulos están planificados.
+Estado: en desarrollo. Aún sin release; los módulos M00 y M01 están publicados, los demás módulos están planificados.
 
 ## Empieza aquí: M00 · Primeros pasos y fundamentos de la web
 
@@ -18,6 +18,18 @@ Estado: en desarrollo. Aún sin release; el módulo M00 está publicado, los dem
 6. [Ejecutar la Inventory Practice API](../../modules/m00/practice-api-setup/README.es.md)
 7. [Tus primeras solicitudes con curl](../../modules/m00/first-requests/README.es.md)
 8. [Leer un intercambio HTTP crudo](../../modules/m00/reading-an-exchange/README.es.md)
+
+## Después: M01 · Mensajes y métodos HTTP
+
+1. [Estructura de un mensaje HTTP](../../modules/m01/message-structure/README.es.md)
+2. [Campos de cabecera](../../modules/m01/headers/README.es.md)
+3. [Cuerpo del mensaje y Content-Length](../../modules/m01/message-body/README.es.md)
+4. [GET y HEAD](../../modules/m01/get-and-head/README.es.md)
+5. [POST](../../modules/m01/post/README.es.md)
+6. [PUT y PATCH](../../modules/m01/put-and-patch/README.es.md)
+7. [DELETE y OPTIONS](../../modules/m01/delete-and-options/README.es.md)
+8. [Métodos seguros, idempotentes y cacheables](../../modules/m01/safe-idempotent-cacheable/README.es.md)
+9. [Query strings y parámetros](../../modules/m01/query-strings/README.es.md)
 
 - [Roadmap](../roadmap.es.md)
 - [Especificación](../specs/project-foundation/specification.es.md)
