@@ -1,0 +1,5 @@
+# Plano de implementação
+
+[English](implementation-plan.md) · [Português](implementation-plan.pt-BR.md) · [Español](implementation-plan.es.md)
+
+01A: verificar o repositório público, metadados, licença MIT e commit inicial. Antes do 01B o mantenedor criou o ruleset ativo `main protection` sem checks obrigatórios. 01B: PR de bootstrap focado com documentos de governança, nove ADRs, configuração, validador e testes de bootstrap, e CI (smoke HTTP fixo em loopback com curl e `urllib` em Ubuntu, Windows e macOS). 01C: descobrir os nomes reais dos checks; o mantenedor os acrescenta como checks obrigatórios estritos no ruleset existente; readback. 01D: segundo PR com o manifest do currículo planejado, IDs estáveis `mNN.semantic-slug` e pré-requisitos, contratos preliminares, o esqueleto da Inventory Practice API com casos fixos de contrato e fixtures negativas. As sprints 02–09 entregam os módulos M00–M07; 10 projetos práticos; 11 referência; 12–14 avaliações; 15 consumidor do Learning Hub; 16 QA final; 17 identidade visual; 18 apresentação; 19 release depois que o social preview estiver de fato configurado e com autorização separada. A integração é separada.

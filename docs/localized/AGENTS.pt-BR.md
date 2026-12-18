@@ -1,0 +1,7 @@
+# Instruções para agentes
+
+[English](../../AGENTS.md) · [Português](AGENTS.pt-BR.md) · [Español](AGENTS.es.md)
+
+Cada PR: aprovar escopo, verificar baseline, branch autorizada, implementar/testar, PR, logs do Actions, Codex Review no HEAD exato, corrigir e revalidar findings, Final Pre-Merge Audit separada, autorização explícita de squash, squash, conferir CI da main/commit/tree/parent/branch/proteção pós-merge, encerrar. Sem push direto na main, auto-merge, bypass, force push ou threads de revisão pendentes. Conventional Commits em inglês; autoria noreply do mantenedor; verificar metadados reais. Sinal verde não é permissão. O mantenedor criou o ruleset ativo `main protection` antes do PR de bootstrap (PR obrigatório, somente squash, histórico linear, conversas resolvidas, sem bypass, sem force push ou exclusão da main, exclusão automática de branches); os checks obrigatórios estritos são acrescentados pelo administrador somente depois que seus nomes reais aparecem no CI, com readback antes de prosseguir. Nunca desabilitar checks para mergear.
+
+Leia a constituição e a especificação; use apenas ferramentas da biblioteca padrão do Python para QA. Mantenha a paridade de idiomas; sem alegações geradas sem revisão, credenciais reais ou dados pessoais, APIs de terceiros na prática ou no CI, servidores fora do loopback ou links privados do Drive. Preserve as releases dos guias existentes. Rode o validador, o smoke HTTP em loopback e os testes unitários; relate limitações e não invente resultados.
