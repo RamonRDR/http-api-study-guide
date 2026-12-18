@@ -74,6 +74,23 @@ class SchemaSubsetTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertEqual(self.errors(value, {"type": "integer"}), ["$: expected integer"])
 
+    def test_enum_and_const_keep_booleans_apart_from_numbers(self):
+        self.assertEqual(self.errors(True, {"enum": [1, 2]}), ["$: true is not one of [1, 2]"])
+        self.assertEqual(self.errors(0, {"const": False}), ["$: expected false"])
+        self.assertEqual(self.errors([1], {"const": [True]}), ["$: expected [true]"])
+        self.assertEqual(self.errors({"a": False}, {"enum": [{"a": 0}]}), ['$: {"a": false} is not one of [{"a": 0}]'])
+        self.assertEqual(self.errors(1.0, {"enum": [1]}), [])
+        self.assertEqual(self.errors({"a": [True, 2]}, {"const": {"a": [True, 2.0]}}), [])
+
+    def test_schema_valued_additional_properties(self):
+        schema = {"type": "object", "properties": {"id": {"type": "integer"}},
+                  "additionalProperties": {"type": "string"}}
+        self.assertEqual(self.errors({"id": 1, "note": "ok"}, schema), [])
+        self.assertEqual(self.errors({"id": 1, "note": 5}, schema), ["$.note: expected string"])
+        self.assertEqual(self.errors({"x": 1}, {"additionalProperties": {"$ref": "#/S"}}, {"S": {"type": "string"}}),
+                         ["$.x: expected string"])
+        self.assertEqual(self.errors({"x": 1}, {"additionalProperties": True}), [])
+
     def test_ref_siblings_are_checked_too(self):
         contract = {"components": {"schemas": {
             "P": {"type": "object", "properties": {"id": {"type": "integer"}}},
@@ -87,6 +104,16 @@ class SchemaSubsetTests(unittest.TestCase):
                          ["$: missing required tag"])
         with self.assertRaises(checker.ContractError):
             self.errors({}, {"$ref": "#/components/schemas/A"}, contract)
+
+    def test_unsupported_keywords_are_reported_not_skipped(self):
+        for schema in ({"type": "array", "minItems": 1}, {"allOf": [{"type": "string"}]},
+                       {"properties": {"a": {"exclusiveMinimum": 0}}}, {"$ref": "#/S", "anyOf": []}):
+            with self.subTest(schema=schema):
+                with self.assertRaises(checker.ContractError) as caught:
+                    self.errors({"a": 1}, schema, {"S": {}})
+                self.assertIn("unsupported schema keyword", str(caught.exception))
+        annotated = {"type": "string", "description": "d", "format": "uri", "example": "x", "x-note": 1}
+        self.assertEqual(self.errors("s", annotated), [])
 
     def test_operation_and_response_lookup(self):
         self.assertIs(checker.find_operation(OPENAPI, "GET", "/products/12"), OPENAPI["paths"]["/products/{id}"]["get"])

@@ -4,7 +4,9 @@ Standard library only (Python 3.12+). It sends a fixed list of requests that
 never change data, finds the documented operation and response for each one,
 and validates JSON bodies with a small subset of JSON Schema (type, enum, const,
 required, properties, additionalProperties, items, minimum, maximum,
-minLength, maxLength, pattern, oneOf and local $ref).
+minLength, maxLength, pattern, oneOf and local $ref). Annotations such as
+description or format are ignored; any other keyword is reported as
+unsupported instead of being skipped silently.
 
 Run from the repository root while the Practice API is running:
     python practice-api/contract_check.py
@@ -39,6 +41,10 @@ TYPES = {"object": dict, "array": list, "string": str, "boolean": bool}
 
 
 MAX_REFS = 20
+KEYWORDS = {"type", "enum", "const", "required", "properties", "additionalProperties", "items", "minimum",
+            "maximum", "minLength", "maxLength", "pattern", "oneOf"}
+ANNOTATIONS = {"title", "description", "example", "examples", "default", "format", "deprecated", "readOnly",
+               "writeOnly", "$comment", "$id", "$schema", "nullable", "externalDocs", "xml", "discriminator"}
 
 
 class ContractError(Exception):
@@ -81,6 +87,19 @@ def type_matches(value, name):
     return isinstance(value, TYPES.get(name, ())) and not (name != "boolean" and type(value) is bool)
 
 
+def same(left, right):
+    """JSON equality: true is not 1 and false is not 0, but 1 equals 1.0."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is type(right) and left == right
+    if type(left) in (int, float) and type(right) in (int, float):
+        return left == right
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(same(a, b) for a, b in zip(left, right))
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(same(left[key], right[key]) for key in left)
+    return type(left) is type(right) and left == right
+
+
 def errors(value, schema, contract, where="$", hops=0):
     """Return the ways value breaks schema, as 'location: reason' strings."""
     if isinstance(schema, dict) and "$ref" in schema:
@@ -92,6 +111,9 @@ def errors(value, schema, contract, where="$", hops=0):
         return found + (errors(value, siblings, contract, where, hops) if siblings else [])
     if not isinstance(schema, dict):
         raise ContractError("a schema must be an object at " + where)
+    unsupported = sorted(key for key in schema if key not in KEYWORDS | ANNOTATIONS and not key.startswith("x-"))
+    if unsupported:
+        raise ContractError("unsupported schema keyword %s at %s" % (", ".join(unsupported), where))
     found = []
     if "oneOf" in schema:
         results = [errors(value, option, contract, where) for option in schema["oneOf"]]
@@ -101,9 +123,9 @@ def errors(value, schema, contract, where="$", hops=0):
             found.append("%s: matches none of %d oneOf schemas; closest: %s" % (where, len(results), closest))
         elif matches > 1:
             found.append("%s: matches %d of %d oneOf schemas, not exactly one" % (where, matches, len(results)))
-    if "const" in schema and value != schema["const"]:
+    if "const" in schema and not same(value, schema["const"]):
         found.append("%s: expected %s" % (where, json.dumps(schema["const"])))
-    if "enum" in schema and value not in schema["enum"]:
+    if "enum" in schema and not any(same(value, option) for option in schema["enum"]):
         found.append("%s: %s is not one of %s" % (where, json.dumps(value), json.dumps(schema["enum"])))
     expected = schema.get("type")
     if expected is not None:
@@ -135,6 +157,8 @@ def errors(value, schema, contract, where="$", hops=0):
                 found += errors(item, properties[name], contract, where + "." + name)
             elif schema.get("additionalProperties") is False:
                 found.append("%s: unexpected property %s" % (where, name))
+            elif isinstance(schema.get("additionalProperties"), dict):
+                found += errors(item, schema["additionalProperties"], contract, where + "." + name)
     return found
 
 
