@@ -36,7 +36,7 @@ Sintaxe: `Content-Type: application/problem+json`
 
 Efeito: Um objeto JSON com type, title, status e detail. Clientes detectam erros por este tipo em vez de interpretar texto.
 
-Diferenças entre clientes: O Invoke-RestMethod lança exceção em 4xx e 5xx, então leia o corpo a partir do registro de erro; curl e urllib entregam o corpo normalmente.
+Diferenças entre clientes: O Invoke-RestMethod lança exceção em 4xx e 5xx, a menos que se use -SkipHttpErrorCheck do PowerShell 7, então leia o corpo a partir do registro de erro; o curl entrega o corpo normalmente e o urllib, a partir do HTTPError que lança.
 
 Exemplo na Practice API, status 404:
 

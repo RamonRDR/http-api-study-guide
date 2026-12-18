@@ -36,7 +36,7 @@ Sintaxe: `Accept: application/json`
 
 Efeito: Guia a negociação de conteúdo; valores q ordenam alternativas e q=0 exclui uma. A Practice API responde 406 quando JSON é excluído.
 
-Diferenças entre clientes: O curl envia qualquer tipo por padrão; o Invoke-RestMethod e o urllib enviam seus próprios padrões; navegadores enviam uma lista longa que favorece HTML.
+Diferenças entre clientes: O curl envia por padrão um Accept que permite qualquer tipo; o urllib não envia Accept, a menos que você o acrescente; navegadores enviam uma lista longa que favorece HTML.
 
 Exemplo na Practice API, status 200:
 

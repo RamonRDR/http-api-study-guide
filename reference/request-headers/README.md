@@ -36,7 +36,7 @@ Syntax: `Accept: application/json`
 
 Effect: Drives content negotiation; q values rank alternatives and q=0 excludes one. The Practice API answers 406 when JSON is excluded.
 
-Client differences: curl sends any type by default; Invoke-RestMethod and urllib send their own defaults; browsers send a long list favoring HTML.
+Client differences: curl sends an Accept header that allows any type by default; urllib sends no Accept header unless you add one; browsers send a long list favoring HTML.
 
 Example on the Practice API, status 200:
 

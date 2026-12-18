@@ -68,7 +68,7 @@ Sintaxe: `HTTP/1.1 301 Moved Permanently`
 
 Efeito: Clientes e caches devem usar a nova URL daqui em diante. Alguns clientes trocam POST por GET ao segui-lo; o 308 proíbe isso.
 
-Diferenças entre clientes: O curl só segue redirecionamentos com -L; o PowerShell e o urllib os seguem por padrão; navegadores os seguem e atualizam a barra de endereço.
+Diferenças entre clientes: O curl só segue redirecionamentos com -L; o PowerShell os segue por padrão; o urllib os segue por padrão só em GET e HEAD, transforma um POST em GET de 301 a 303 e lança HTTPError nas demais escritas; navegadores os seguem e atualizam a barra de endereço.
 
 Exemplo na Practice API, status 301:
 
@@ -196,7 +196,7 @@ Sintaxe: `HTTP/1.1 503 Service Unavailable`
 
 Efeito: Uma condição temporária, como sobrecarga ou manutenção. Tente de novo mais tarde com backoff, respeitando o Retry-After.
 
-Diferenças entre clientes: O curl --retry tenta de novo um 503 por padrão; o PowerShell 7 tenta de novo com -MaximumRetryCount; com urllib você escreve o laço.
+Diferenças entre clientes: O curl --retry trata 503 como erro transitório e tenta de novo; o PowerShell 7 tenta de novo com -MaximumRetryCount; com urllib você escreve o laço.
 
 Exemplo na Practice API, status 503:
 

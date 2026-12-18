@@ -52,7 +52,7 @@ Syntax: `Location: /products`
 
 Effect: May be relative to the request URL. With 307 and 308 the client must repeat the same method and body at the new URL.
 
-Client differences: curl follows it only with -L; PowerShell, urllib and browsers follow redirects automatically but not the Location of a 201.
+Client differences: curl follows it only with -L; PowerShell and browsers follow redirects automatically; urllib does so only for GET and HEAD, turns a POST into GET on 301 to 303 and raises HTTPError for other redirected writes. No client follows the Location of a 201.
 
 Example on the Practice API, status 307:
 

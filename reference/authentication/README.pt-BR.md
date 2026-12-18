@@ -20,7 +20,7 @@ Sintaxe: `Authorization: Basic bGVhcm5lcjpwcmFjdGljZS1vbmx5`
 
 Efeito: O valor é base64 de usuario:senha, o que é codificação, não criptografia. Use só sobre HTTPS, ou no loopback para praticar.
 
-Diferenças entre clientes: O curl -u monta o cabeçalho; o PowerShell 7 precisa de -Authentication Basic com -Credential; o urllib tem HTTPBasicAuthHandler, que espera primeiro um desafio 401.
+Diferenças entre clientes: O curl -u monta o cabeçalho; o PowerShell 7 precisa de -Authentication Basic com -Credential, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib tem HTTPBasicAuthHandler, que espera primeiro um desafio 401.
 
 Exemplo na Practice API, status 200:
 
@@ -36,7 +36,7 @@ Sintaxe: `Authorization: Bearer practice-token-reader`
 
 Efeito: Quem tem o token pode usá-lo, então mantenha-o fora de URLs, logs e código-fonte. Tokens devem expirar e levar só os scopes necessários.
 
-Diferenças entre clientes: O curl usa -H ou --oauth2-bearer; o PowerShell 7 tem -Authentication Bearer com -Token em SecureString; o urllib precisa do cabeçalho.
+Diferenças entre clientes: O curl usa -H ou --oauth2-bearer; o PowerShell 7 tem -Authentication Bearer com -Token em SecureString, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib precisa do cabeçalho.
 
 Exemplo na Practice API, status 200:
 
@@ -132,7 +132,7 @@ Sintaxe: `http://user:password@host/ or ?token=...`
 
 Efeito: URLs acabam em logs, histórico do navegador e cabeçalhos Referer, então um segredo ali vaza. Use o cabeçalho Authorization.
 
-Diferenças entre clientes: O curl transforma usuario:senha em uma URL em Basic; navegadores bloqueiam credenciais em muitas URLs; o urllib não as transforma em cabeçalho.
+Diferenças entre clientes: O curl transforma usuario:senha em uma URL em Basic; navegadores bloqueiam credenciais em muitas URLs; o urllib não as suporta e as trata como parte do nome do host.
 
 ## Navegação
 

@@ -1,8 +1,12 @@
 import copy
 import json
 import re
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import ProxyHandler, Request, build_opener
 
 from scripts import reference
 from scripts.reference import (CATALOG, LOCALES, catalog_errors, pages, reference_errors, render)
@@ -164,6 +168,99 @@ class ReferenceTests(unittest.TestCase):
                     for locale in LOCALES:
                         page = self.contents[entry["localizedPaths"][locale]]
                         self.assertIn("```text\nCable test notes\n```", page)
+
+    def test_urllib_redirect_claims_hold(self):
+        """urllib follows GET and HEAD, turns POST into GET on 301 to 303, and raises for other writes."""
+        class Handler(BaseHTTPRequestHandler):
+            def answer(self):
+                self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                if self.path.startswith("/to/"):
+                    code = int(self.path.split("/")[2])
+                    self.send_response(code)
+                    self.send_header("Location", "/done")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                body = self.command.encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            do_GET = do_POST = do_PUT = do_PATCH = answer
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        opener = build_opener(ProxyHandler({}))
+        base = "http://127.0.0.1:%d/to/" % server.server_address[1]
+        try:
+            for code in (301, 302, 303, 307, 308):
+                with opener.open(Request(base + str(code)), timeout=10) as response:
+                    self.assertEqual(response.read(), b"GET")
+            for code in (301, 302, 303):
+                with opener.open(Request(base + str(code), data=b"x", method="POST"), timeout=10) as response:
+                    self.assertEqual(response.read(), b"GET")
+            for method, code in (("POST", 307), ("POST", 308), ("PUT", 301), ("PATCH", 308)):
+                with self.subTest(method=method, code=code), self.assertRaises(HTTPError) as caught:
+                    opener.open(Request(base + str(code), data=b"x", method=method), timeout=10)
+                caught.exception.close()
+                self.assertEqual(caught.exception.code, code)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(10)
+        texts = {(c["id"], i["name"]): i["clients"] for c in self.catalog["categories"] for i in c["entries"]}
+        qualified = {"en": "only for GET and HEAD", "pt-BR": "só em GET e HEAD", "es": "solo en GET y HEAD"}
+        for key in (("m09.status-codes", "301 Moved Permanently"), ("m09.response-headers", "Location"),
+                    ("m09.curl-options", "-L")):
+            for locale in LOCALES:
+                with self.subTest(entry=key, locale=locale):
+                    self.assertIn("urllib", texts[key][locale])
+                    self.assertIn(qualified[locale], texts[key][locale])
+
+    def test_urllib_header_claims_hold(self):
+        """urllib sends no Accept, form-encodes data by default and does not use credentials in URLs."""
+        seen = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def answer(self):
+                self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                seen.append(self.headers)
+                self.send_response(200)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+            do_GET = do_POST = answer
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        opener = build_opener(ProxyHandler({}))
+        port = server.server_address[1]
+        try:
+            opener.open("http://127.0.0.1:%d/" % port, timeout=10).close()
+            self.assertIsNone(seen[-1]["Accept"])
+            self.assertTrue(seen[-1]["User-Agent"].startswith("Python-urllib/"))
+            opener.open(Request("http://127.0.0.1:%d/" % port, data=b"a=1"), timeout=10).close()
+            self.assertEqual(seen[-1]["Content-Type"], "application/x-www-form-urlencoded")
+            # The credentials stay in the host name urllib would connect to; no Authorization is built.
+            request = Request("http://learner:practice-only@127.0.0.1:%d/" % port)
+            self.assertEqual(request.host, "learner:practice-only@127.0.0.1:%d" % port)
+            self.assertFalse(request.has_header("Authorization"))
+            self.assertEqual(len(seen), 2)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(10)
+        texts = {(c["id"], i["name"]): i["clients"]["en"] for c in self.catalog["categories"] for i in c["entries"]}
+        self.assertIn("urllib sends no Accept header", texts[("m09.request-headers", "Accept")])
+        self.assertIn("urllib sends form encoding by default", texts[("m09.request-headers", "Content-Type")])
+        self.assertIn("urllib does not support them", texts[("m09.authentication", "Credentials in URLs")])
 
     def test_render_is_deterministic_and_linked(self):
         entry, category = self.entries[0], self.catalog["categories"][0]

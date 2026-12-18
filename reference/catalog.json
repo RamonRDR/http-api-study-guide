@@ -290,9 +290,9 @@
             "es": "Clientes y cachés deben usar la nueva URL a partir de ahora. Algunos clientes cambian POST por GET al seguirlo; 308 lo prohíbe."
           },
           "clients": {
-            "en": "curl follows redirects only with -L; PowerShell and urllib follow them by default; browsers follow them and update the address bar.",
-            "pt-BR": "O curl só segue redirecionamentos com -L; o PowerShell e o urllib os seguem por padrão; navegadores os seguem e atualizam a barra de endereço.",
-            "es": "curl solo sigue redirecciones con -L; PowerShell y urllib las siguen por defecto; los navegadores las siguen y actualizan la barra de direcciones."
+            "en": "curl follows redirects only with -L; PowerShell follows them by default; urllib follows them by default only for GET and HEAD, turns a POST into GET on 301 to 303 and raises HTTPError for other writes; browsers follow them and update the address bar.",
+            "pt-BR": "O curl só segue redirecionamentos com -L; o PowerShell os segue por padrão; o urllib os segue por padrão só em GET e HEAD, transforma um POST em GET de 301 a 303 e lança HTTPError nas demais escritas; navegadores os seguem e atualizam a barra de endereço.",
+            "es": "curl solo sigue redirecciones con -L; PowerShell las sigue por defecto; urllib las sigue por defecto solo en GET y HEAD, convierte un POST en GET de 301 a 303 y lanza HTTPError en las demás escrituras; los navegadores las siguen y actualizan la barra de direcciones."
           },
           "example": {
             "command": "curl -i http://127.0.0.1:8080/lab/status/301",
@@ -474,9 +474,9 @@
             "es": "Una condición temporal, como sobrecarga o mantenimiento. Reintenta más tarde con backoff, respetando Retry-After."
           },
           "clients": {
-            "en": "curl --retry retries 503 by default; PowerShell 7 retries with -MaximumRetryCount; with urllib you write the loop yourself.",
-            "pt-BR": "O curl --retry tenta de novo um 503 por padrão; o PowerShell 7 tenta de novo com -MaximumRetryCount; com urllib você escreve o laço.",
-            "es": "curl --retry reintenta un 503 por defecto; PowerShell 7 reintenta con -MaximumRetryCount; con urllib escribes el bucle tú."
+            "en": "curl --retry treats 503 as a transient error and retries it; PowerShell 7 retries with -MaximumRetryCount; with urllib you write the loop yourself.",
+            "pt-BR": "O curl --retry trata 503 como erro transitório e tenta de novo; o PowerShell 7 tenta de novo com -MaximumRetryCount; com urllib você escreve o laço.",
+            "es": "curl --retry trata 503 como un error transitorio y lo reintenta; PowerShell 7 reintenta con -MaximumRetryCount; con urllib escribes el bucle tú."
           },
           "example": {
             "command": "curl -i http://127.0.0.1:8080/lab/status/503",
@@ -525,9 +525,9 @@
             "es": "Guía la negociación de contenido; los valores q ordenan alternativas y q=0 excluye una. La Practice API responde 406 cuando se excluye JSON."
           },
           "clients": {
-            "en": "curl sends any type by default; Invoke-RestMethod and urllib send their own defaults; browsers send a long list favoring HTML.",
-            "pt-BR": "O curl envia qualquer tipo por padrão; o Invoke-RestMethod e o urllib enviam seus próprios padrões; navegadores enviam uma lista longa que favorece HTML.",
-            "es": "curl envía cualquier tipo por defecto; Invoke-RestMethod y urllib envían sus propios valores; los navegadores envían una lista larga que favorece HTML."
+            "en": "curl sends an Accept header that allows any type by default; urllib sends no Accept header unless you add one; browsers send a long list favoring HTML.",
+            "pt-BR": "O curl envia por padrão um Accept que permite qualquer tipo; o urllib não envia Accept, a menos que você o acrescente; navegadores enviam uma lista longa que favorece HTML.",
+            "es": "curl envía por defecto un Accept que permite cualquier tipo; urllib no envía Accept salvo que lo añadas; los navegadores envían una lista larga que favorece HTML."
           },
           "example": {
             "command": "curl -i -H 'Accept: application/json' http://127.0.0.1:8080/products/5",
@@ -779,9 +779,9 @@
             "es": "Puede ser relativo a la URL de la solicitud. Con 307 y 308 el cliente debe repetir el mismo método y cuerpo en la nueva URL."
           },
           "clients": {
-            "en": "curl follows it only with -L; PowerShell, urllib and browsers follow redirects automatically but not the Location of a 201.",
-            "pt-BR": "O curl só o segue com -L; PowerShell, urllib e navegadores seguem redirecionamentos automaticamente, mas não o Location de um 201.",
-            "es": "curl solo lo sigue con -L; PowerShell, urllib y los navegadores siguen las redirecciones automáticamente, pero no el Location de un 201."
+            "en": "curl follows it only with -L; PowerShell and browsers follow redirects automatically; urllib does so only for GET and HEAD, turns a POST into GET on 301 to 303 and raises HTTPError for other redirected writes. No client follows the Location of a 201.",
+            "pt-BR": "O curl só o segue com -L; PowerShell e navegadores seguem redirecionamentos automaticamente; o urllib faz isso só em GET e HEAD, transforma um POST em GET de 301 a 303 e lança HTTPError nas demais escritas redirecionadas. Nenhum cliente segue o Location de um 201.",
+            "es": "curl solo lo sigue con -L; PowerShell y los navegadores siguen las redirecciones automáticamente; urllib lo hace solo en GET y HEAD, convierte un POST en GET de 301 a 303 y lanza HTTPError en las demás escrituras redirigidas. Ningún cliente sigue el Location de un 201."
           },
           "example": {
             "command": "curl -i http://127.0.0.1:8080/lab/status/307",
@@ -991,9 +991,9 @@
             "es": "Un objeto JSON con type, title, status y detail. Los clientes detectan errores por este tipo en vez de interpretar texto."
           },
           "clients": {
-            "en": "Invoke-RestMethod throws on 4xx and 5xx, so read the body from the error record; curl and urllib give you the body as usual.",
-            "pt-BR": "O Invoke-RestMethod lança exceção em 4xx e 5xx, então leia o corpo a partir do registro de erro; curl e urllib entregam o corpo normalmente.",
-            "es": "Invoke-RestMethod lanza una excepción en 4xx y 5xx, así que lee el cuerpo desde el registro de error; curl y urllib te dan el cuerpo como siempre."
+            "en": "Invoke-RestMethod throws on 4xx and 5xx unless PowerShell 7 -SkipHttpErrorCheck is used, so read the body from the error record; curl gives you the body as usual and urllib from the HTTPError it raises.",
+            "pt-BR": "O Invoke-RestMethod lança exceção em 4xx e 5xx, a menos que se use -SkipHttpErrorCheck do PowerShell 7, então leia o corpo a partir do registro de erro; o curl entrega o corpo normalmente e o urllib, a partir do HTTPError que lança.",
+            "es": "Invoke-RestMethod lanza una excepción en 4xx y 5xx salvo que se use -SkipHttpErrorCheck de PowerShell 7, así que lee el cuerpo desde el registro de error; curl te da el cuerpo como siempre y urllib, desde el HTTPError que lanza."
           },
           "example": {
             "command": "curl -i http://127.0.0.1:8080/products/999",
@@ -1114,9 +1114,9 @@
             "es": "El valor es base64 de usuario:contraseña, que es codificación, no cifrado. Úsalo solo sobre HTTPS, o en loopback para practicar."
           },
           "clients": {
-            "en": "curl -u builds the header; PowerShell 7 needs -Authentication Basic with -Credential; urllib has HTTPBasicAuthHandler, which waits for a 401 challenge first.",
-            "pt-BR": "O curl -u monta o cabeçalho; o PowerShell 7 precisa de -Authentication Basic com -Credential; o urllib tem HTTPBasicAuthHandler, que espera primeiro um desafio 401.",
-            "es": "curl -u construye la cabecera; PowerShell 7 necesita -Authentication Basic con -Credential; urllib tiene HTTPBasicAuthHandler, que espera primero un desafío 401."
+            "en": "curl -u builds the header; PowerShell 7 needs -Authentication Basic with -Credential, plus -AllowUnencryptedAuthentication over plain HTTP; urllib has HTTPBasicAuthHandler, which waits for a 401 challenge first.",
+            "pt-BR": "O curl -u monta o cabeçalho; o PowerShell 7 precisa de -Authentication Basic com -Credential, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib tem HTTPBasicAuthHandler, que espera primeiro um desafio 401.",
+            "es": "curl -u construye la cabecera; PowerShell 7 necesita -Authentication Basic con -Credential, más -AllowUnencryptedAuthentication en HTTP plano; urllib tiene HTTPBasicAuthHandler, que espera primero un desafío 401."
           },
           "example": {
             "command": "curl -i -u learner:practice-only http://127.0.0.1:8080/lab/whoami",
@@ -1137,9 +1137,9 @@
             "es": "Quien tiene el token puede usarlo, así que mantenlo fuera de URL, logs y código fuente. Los tokens deben expirar y llevar solo los scopes necesarios."
           },
           "clients": {
-            "en": "curl uses -H or --oauth2-bearer; PowerShell 7 has -Authentication Bearer with a SecureString -Token; urllib needs the header.",
-            "pt-BR": "O curl usa -H ou --oauth2-bearer; o PowerShell 7 tem -Authentication Bearer com -Token em SecureString; o urllib precisa do cabeçalho.",
-            "es": "curl usa -H o --oauth2-bearer; PowerShell 7 tiene -Authentication Bearer con -Token como SecureString; urllib necesita la cabecera."
+            "en": "curl uses -H or --oauth2-bearer; PowerShell 7 has -Authentication Bearer with a SecureString -Token, plus -AllowUnencryptedAuthentication over plain HTTP; urllib needs the header.",
+            "pt-BR": "O curl usa -H ou --oauth2-bearer; o PowerShell 7 tem -Authentication Bearer com -Token em SecureString, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib precisa do cabeçalho.",
+            "es": "curl usa -H o --oauth2-bearer; PowerShell 7 tiene -Authentication Bearer con -Token como SecureString, más -AllowUnencryptedAuthentication en HTTP plano; urllib necesita la cabecera."
           },
           "example": {
             "command": "curl -i -H 'Authorization: Bearer practice-token-reader' http://127.0.0.1:8080/lab/whoami",
@@ -1275,9 +1275,9 @@
             "es": "Las URL terminan en logs, historial del navegador y cabeceras Referer, así que un secreto ahí se filtra. Usa la cabecera Authorization."
           },
           "clients": {
-            "en": "curl turns user:password in a URL into Basic; browsers block credentials in many URLs; urllib does not turn them into a header.",
-            "pt-BR": "O curl transforma usuario:senha em uma URL em Basic; navegadores bloqueiam credenciais em muitas URLs; o urllib não as transforma em cabeçalho.",
-            "es": "curl convierte usuario:contraseña en una URL en Basic; los navegadores bloquean credenciales en muchas URL; urllib no las convierte en cabecera."
+            "en": "curl turns user:password in a URL into Basic; browsers block credentials in many URLs; urllib does not support them and treats them as part of the host name.",
+            "pt-BR": "O curl transforma usuario:senha em uma URL em Basic; navegadores bloqueiam credenciais em muitas URLs; o urllib não as suporta e as trata como parte do nome do host.",
+            "es": "curl convierte usuario:contraseña en una URL en Basic; los navegadores bloquean credenciales en muchas URL; urllib no las admite y las trata como parte del nombre del host."
           }
         }
       ]
@@ -1810,9 +1810,9 @@
             "es": "Omite :contraseña y curl la pide, lo que la mantiene fuera del historial del shell. El valor es solo base64, así que usa HTTPS fuera del loopback."
           },
           "clients": {
-            "en": "PowerShell 7 uses -Authentication Basic with -Credential; urllib uses HTTPBasicAuthHandler.",
-            "pt-BR": "O PowerShell 7 usa -Authentication Basic com -Credential; o urllib usa HTTPBasicAuthHandler.",
-            "es": "PowerShell 7 usa -Authentication Basic con -Credential; urllib usa HTTPBasicAuthHandler."
+            "en": "PowerShell 7 uses -Authentication Basic with -Credential, plus -AllowUnencryptedAuthentication over plain HTTP; urllib uses HTTPBasicAuthHandler.",
+            "pt-BR": "O PowerShell 7 usa -Authentication Basic com -Credential, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib usa HTTPBasicAuthHandler.",
+            "es": "PowerShell 7 usa -Authentication Basic con -Credential, más -AllowUnencryptedAuthentication en HTTP plano; urllib usa HTTPBasicAuthHandler."
           },
           "example": {
             "command": "curl -i -u learner:practice-only http://127.0.0.1:8080/lab/whoami",
@@ -1833,9 +1833,9 @@
             "es": "Sin -L, curl imprime el 3xx y se detiene. curl cambia POST por GET tras 301, 302 y 303 como los navegadores, y mantiene el método tras 307 y 308."
           },
           "clients": {
-            "en": "PowerShell and urllib follow by default; PowerShell -MaximumRedirection 0 turns it off.",
-            "pt-BR": "PowerShell e urllib seguem por padrão; o PowerShell -MaximumRedirection 0 desliga isso.",
-            "es": "PowerShell y urllib siguen por defecto; PowerShell -MaximumRedirection 0 lo desactiva."
+            "en": "PowerShell follows by default, and -MaximumRedirection 0 turns it off; urllib follows by default only for GET and HEAD, turns a POST into GET on 301 to 303 and raises HTTPError for other redirected writes.",
+            "pt-BR": "O PowerShell segue por padrão, e -MaximumRedirection 0 desliga isso; o urllib segue por padrão só em GET e HEAD, transforma um POST em GET de 301 a 303 e lança HTTPError nas demais escritas redirecionadas.",
+            "es": "PowerShell sigue por defecto, y -MaximumRedirection 0 lo desactiva; urllib sigue por defecto solo en GET y HEAD, convierte un POST en GET de 301 a 303 y lanza HTTPError en las demás escrituras redirigidas."
           },
           "example": {
             "command": "curl -L http://127.0.0.1:8080/lab/status/301",

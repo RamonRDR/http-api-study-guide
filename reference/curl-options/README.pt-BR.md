@@ -154,7 +154,7 @@ Sintaxe: `curl -u user:password URL`
 
 Efeito: Omita :senha e o curl a pede, o que a mantém fora do histórico do shell. O valor é só base64, então use HTTPS fora do loopback.
 
-Diferenças entre clientes: O PowerShell 7 usa -Authentication Basic com -Credential; o urllib usa HTTPBasicAuthHandler.
+Diferenças entre clientes: O PowerShell 7 usa -Authentication Basic com -Credential, além de -AllowUnencryptedAuthentication em HTTP puro; o urllib usa HTTPBasicAuthHandler.
 
 Exemplo na Practice API, status 200:
 
@@ -170,7 +170,7 @@ Sintaxe: `curl -L URL`
 
 Efeito: Sem -L, o curl imprime o 3xx e para. O curl troca POST por GET depois de 301, 302 e 303, como navegadores, e mantém o método depois de 307 e 308.
 
-Diferenças entre clientes: PowerShell e urllib seguem por padrão; o PowerShell -MaximumRedirection 0 desliga isso.
+Diferenças entre clientes: O PowerShell segue por padrão, e -MaximumRedirection 0 desliga isso; o urllib segue por padrão só em GET e HEAD, transforma um POST em GET de 301 a 303 e lança HTTPError nas demais escritas redirecionadas.
 
 Exemplo na Practice API, status 200:
 
