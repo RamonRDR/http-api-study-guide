@@ -66,6 +66,28 @@ class SchemaSubsetTests(unittest.TestCase):
                 with self.assertRaises(checker.ContractError):
                     self.errors(1, {"$ref": ref}, contract)
 
+    def test_whole_valued_numbers_are_integers(self):
+        for value in (2990.0, 2.99e3, -0.0):
+            with self.subTest(value=value):
+                self.assertEqual(self.errors(value, {"type": "integer"}), [])
+        for value in (2990.5, float("inf"), float("nan"), "2990"):
+            with self.subTest(value=value):
+                self.assertEqual(self.errors(value, {"type": "integer"}), ["$: expected integer"])
+
+    def test_ref_siblings_are_checked_too(self):
+        contract = {"components": {"schemas": {
+            "P": {"type": "object", "properties": {"id": {"type": "integer"}}},
+            "Tagged": {"$ref": "#/components/schemas/P", "required": ["tag"]},
+            "A": {"$ref": "#/components/schemas/B", "required": ["a"]},
+            "B": {"$ref": "#/components/schemas/A", "required": ["b"]}}}}
+        schema = {"$ref": "#/components/schemas/P", "required": ["missingField"]}
+        self.assertEqual(self.errors({"id": 1}, schema, contract), ["$: missing required missingField"])
+        self.assertEqual(self.errors({"id": "1", "missingField": 0}, schema, contract), ["$.id: expected integer"])
+        self.assertEqual(self.errors({"id": 1}, {"$ref": "#/components/schemas/Tagged", "maxLength": 3}, contract),
+                         ["$: missing required tag"])
+        with self.assertRaises(checker.ContractError):
+            self.errors({}, {"$ref": "#/components/schemas/A"}, contract)
+
     def test_operation_and_response_lookup(self):
         self.assertIs(checker.find_operation(OPENAPI, "GET", "/products/12"), OPENAPI["paths"]["/products/{id}"]["get"])
         self.assertIsNone(checker.find_operation(OPENAPI, "GET", "/products/12/x"))

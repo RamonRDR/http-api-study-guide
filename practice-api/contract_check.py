@@ -38,32 +38,42 @@ REQUESTS = (
 TYPES = {"object": dict, "array": list, "string": str, "boolean": bool}
 
 
+MAX_REFS = 20
+
+
 class ContractError(Exception):
     pass
 
 
+def pointer_target(contract, pointer):
+    """Return what one local $ref pointer such as #/components/schemas/Product names."""
+    if not isinstance(pointer, str) or not pointer.startswith("#/"):
+        raise ContractError("only local $ref values are supported: " + str(pointer))
+    node = contract
+    for part in pointer[2:].split("/"):
+        part = part.replace("~1", "/").replace("~0", "~")
+        if not isinstance(node, dict) or part not in node:
+            raise ContractError("$ref points nowhere: " + pointer)
+        node = node[part]
+    return node
+
+
 def resolve(contract, node):
-    """Follow local $ref pointers such as #/components/schemas/Product."""
+    """Follow local $ref pointers until a node without one."""
     seen = 0
     while isinstance(node, dict) and "$ref" in node:
         pointer = node["$ref"]
-        if not pointer.startswith("#/"):
-            raise ContractError("only local $ref values are supported: " + pointer)
-        node = contract
-        for part in pointer[2:].split("/"):
-            part = part.replace("~1", "/").replace("~0", "~")
-            if not isinstance(node, dict) or part not in node:
-                raise ContractError("$ref points nowhere: " + pointer)
-            node = node[part]
+        node = pointer_target(contract, pointer)
         seen += 1
-        if seen > 20:
+        if seen > MAX_REFS:
             raise ContractError("$ref loop at " + pointer)
     return node
 
 
 def type_matches(value, name):
     if name == "integer":
-        return type(value) is int
+        # JSON Schema integers are whole numbers whatever their notation: 2990.0 counts.
+        return type(value) is int or (type(value) is float and value.is_integer())
     if name == "number":
         return type(value) in (int, float)
     if name == "null":
@@ -71,9 +81,15 @@ def type_matches(value, name):
     return isinstance(value, TYPES.get(name, ())) and not (name != "boolean" and type(value) is bool)
 
 
-def errors(value, schema, contract, where="$"):
+def errors(value, schema, contract, where="$", hops=0):
     """Return the ways value breaks schema, as 'location: reason' strings."""
-    schema = resolve(contract, schema)
+    if isinstance(schema, dict) and "$ref" in schema:
+        # OpenAPI 3.1 keeps keywords beside $ref: check the target and the siblings.
+        if hops >= MAX_REFS:
+            raise ContractError("$ref loop at " + str(schema["$ref"]))
+        siblings = {key: item for key, item in schema.items() if key != "$ref"}
+        found = errors(value, pointer_target(contract, schema["$ref"]), contract, where, hops + 1)
+        return found + (errors(value, siblings, contract, where, hops) if siblings else [])
     if not isinstance(schema, dict):
         raise ContractError("a schema must be an object at " + where)
     found = []
