@@ -45,7 +45,7 @@ MAX_REFS = 20
 KEYWORDS = {"type", "enum", "const", "required", "properties", "additionalProperties", "items", "minimum",
             "maximum", "minLength", "maxLength", "pattern", "oneOf"}
 ANNOTATIONS = {"title", "description", "example", "examples", "default", "format", "deprecated", "readOnly",
-               "writeOnly", "$comment", "$id", "$schema", "nullable", "externalDocs", "xml", "discriminator"}
+               "writeOnly", "$comment", "$id", "$schema", "externalDocs", "xml", "discriminator"}
 
 
 class ContractError(Exception):
@@ -153,8 +153,12 @@ def errors(value, schema, contract, where="$", hops=0):
         siblings = {key: item for key, item in schema.items() if key != "$ref"}
         found = errors(value, pointer_target(contract, schema["$ref"]), contract, where, hops + 1)
         return found + (errors(value, siblings, contract, where, hops) if siblings else [])
+    if schema is True:
+        return []
+    if schema is False:
+        return ["%s: no value is allowed here" % where]
     if not isinstance(schema, dict):
-        raise ContractError("a schema must be an object at " + where)
+        raise ContractError("a schema must be an object or a boolean at " + where)
     unsupported = sorted(key for key in schema if key not in KEYWORDS | ANNOTATIONS and not key.startswith("x-"))
     if unsupported:
         raise ContractError("unsupported schema keyword %s at %s" % (", ".join(unsupported), where))
@@ -207,13 +211,23 @@ def errors(value, schema, contract, where="$", hops=0):
 
 
 def find_operation(contract, method, path):
+    """Find the operation for a path; concrete paths win over templates, then fewer parameters win."""
+    matches = []
     for template, item in contract.get("paths", {}).items():
-        pattern = "".join("[^/]+" if part.startswith("{") else re.escape(part)
-                          for part in re.split(r"(\{[^}]+\})", template))
+        parts = re.split(r"(\{[^}]+\})", template)
+        pattern = "".join("[^/]+" if part.startswith("{") else re.escape(part) for part in parts)
         if re.fullmatch(pattern, path):
             operation = resolve(contract, item).get(method.lower())
             if operation is not None:
-                return operation
+                matches.append((len(parts) // 2, operation))
+    return min(matches, key=lambda match: match[0])[1] if matches else None
+
+
+def find_media(content, media_type):
+    """Pick the documented media type: exact first, then a type/* range, then */*."""
+    for key in (media_type, media_type.split("/")[0] + "/*", "*/*"):
+        if key in content:
+            return key
     return None
 
 
@@ -254,13 +268,16 @@ def check_one(contract, base, method, path, body):
     content = response.get("content")
     if not content:
         return ("PASS", label) if not raw else ("FAIL", label + ": a body was sent but none is documented")
-    if media_type not in content:
+    documented = find_media(content, media_type)
+    if documented is None:
         return "FAIL", label + ": media type %s is not documented" % media_type
+    if not (media_type == "application/json" or media_type.endswith("+json")):
+        return "PASS", label + " " + media_type + " (body not checked: not JSON)"
     try:
         document = decode(raw)
     except (UnicodeError, ValueError):
         return "FAIL", label + ": the body is not JSON"
-    schema = content[media_type].get("schema")
+    schema = content[documented].get("schema")
     found = [] if schema is None else errors(document, schema, contract)
     if found:
         return "FAIL", label + ": " + "; ".join(found[:3])

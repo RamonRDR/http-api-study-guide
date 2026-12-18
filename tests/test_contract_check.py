@@ -125,6 +125,31 @@ class SchemaSubsetTests(unittest.TestCase):
         self.assertEqual(checker.find_response({}, operation, 404)["description"], "b")
         self.assertEqual(checker.find_response({}, operation, 503)["description"], "c")
 
+    def test_concrete_paths_win_over_templates(self):
+        concrete = {"responses": {"200": {"description": "one"}}}
+        paths = {"/products/{id}": {"get": {"responses": {}}}, "/products/1": {"get": concrete},
+                 "/a/{x}/{y}": {"get": {"responses": {}}}, "/a/b/{y}": {"get": {"description": "fewer"}}}
+        contract = {"paths": paths}
+        self.assertIs(checker.find_operation(contract, "GET", "/products/1"), concrete)
+        self.assertIs(checker.find_operation(contract, "GET", "/products/2"), paths["/products/{id}"]["get"])
+        self.assertIs(checker.find_operation(contract, "GET", "/a/b/c"), paths["/a/b/{y}"]["get"])
+
+    def test_media_type_ranges(self):
+        content = {"application/*": {"schema": {"type": "object"}}, "*/*": {}}
+        self.assertEqual(checker.find_media(content, "application/json"), "application/*")
+        self.assertEqual(checker.find_media(content, "text/plain"), "*/*")
+        self.assertEqual(checker.find_media({"application/json": {}, "application/*": {}}, "application/json"),
+                         "application/json")
+        self.assertIsNone(checker.find_media({"text/*": {}}, "application/json"))
+
+    def test_boolean_schemas_and_nullable(self):
+        self.assertEqual(checker.errors(1, True, {}), [])
+        self.assertEqual(checker.errors(1, False, {}), ["$: no value is allowed here"])
+        self.assertEqual(checker.errors({"a": 1}, {"additionalProperties": False, "properties": {"a": True}}, {}), [])
+        self.assertEqual(checker.errors({"b": 1}, {"properties": {"b": False}}, {}), ["$.b: no value is allowed here"])
+        with self.assertRaises(checker.ContractError):
+            checker.errors(None, {"type": "string", "nullable": True}, {})
+
     def test_only_the_local_server_can_be_checked(self):
         with self.assertRaises(SystemExit):
             with unittest.mock.patch("sys.stderr", io.StringIO()):
