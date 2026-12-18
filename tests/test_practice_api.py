@@ -168,7 +168,9 @@ class PracticeApiTests(unittest.TestCase):
                  "application/json;version=2;q=0, application/json": True,
                  "application/json;version=2": False, "application/json;charset=UTF-8": True,
                  'application/json;charset="utf-8";q=0': False, "application/json;charset=latin-1": False,
-                 "application/json;q=0.5;ext=1": True}
+                 "application/json;q=0.5;ext=1": True,
+                 "application/json;q=0, application/json;charset=utf-8;q=1": True,
+                 "application/json;q=1, application/json;charset=utf-8;q=0": False}
         for header, expected in cases.items():
             with self.subTest(header=header):
                 self.assertIs(api.accepts(header, "application/json"), expected)
@@ -249,7 +251,8 @@ class PracticeApiTests(unittest.TestCase):
         status, _, created = self.post(body)
         self.assertEqual((status, created["priceCents"], created["quantity"]), (201, 1890, 12))
         self.assertIs(type(self.server.data["products"][-1]["priceCents"]), int)
-        for value in ("18.9", "1e9", "true", "1e-400", "0.99999999999999999", "7.0000000000000001"):
+        for value in ("18.9", "1e9", "true", "1e-400", "0.99999999999999999", "7.0000000000000001",
+                      "1e-9999999999999999999", "12.00010e3"):
             with self.subTest(value=value):
                 status, _, payload = self.post('{"quantity": %s}' % value, "application/merge-patch+json",
                                                method="PATCH", path="/products/1")
@@ -257,6 +260,18 @@ class PracticeApiTests(unittest.TestCase):
         status, _, patched = self.post('{"quantity": 7.0}', "application/merge-patch+json",
                                        method="PATCH", path="/products/1")
         self.assertEqual((status, patched["quantity"]), (200, 7))
+
+    def test_whole_number_text(self):
+        cases = {"2.99e3": True, "2990.0": True, "-0.0e5": True, "100e-2": True, "12.0001e4": True,
+                 "1e-400": False, "0.99999999999999999": False, "15e-1": False, "12.00010e3": False,
+                 "1e-9999999999999999999": False, "0e-99999999999999999999999": True}
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertIs(api.whole_number_text(text), expected)
+
+    def test_huge_exponent_echo(self):
+        status, _, payload = self.echo('{"n":1e-9999999999999999999}', "application/json")
+        self.assertEqual((status, payload["json"]), (200, {"n": 0.0}))
 
     def test_byte_order_mark_is_invalid_json(self):
         status, _, payload = self.echo("\ufeff{}", "application/json")

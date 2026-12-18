@@ -7,7 +7,6 @@ Run:  python practice-api/inventory_api.py --port 8080
 Stop: press Ctrl+C in the same terminal.
 """
 import argparse
-import decimal
 import email.parser
 import email.policy
 import json
@@ -97,9 +96,25 @@ def finite_float(text):
         raise ValueError("number out of range")
     # Decide on the exact decimal text, not the rounded float: 1e-400 and
     # 0.99999999999999999 round to whole floats but are not whole numbers.
-    exact = decimal.Decimal(text)
-    value.whole = exact == exact.to_integral_value()
+    value.whole = whole_number_text(text)
     return value
+
+
+def whole_number_text(text):
+    """True if a JSON number's exact value has no fractional part."""
+    mantissa, _, exponent = text.lower().partition("e")
+    integer, _, fraction = mantissa.lstrip("-").partition(".")
+    digits = (integer + fraction).rstrip("0")
+    if not digits.strip("0"):
+        return True  # zero, however it is written
+    # The value is digits * 10 ** scale; it is whole when scale >= 0. Comparing
+    # lengths avoids converting an exponent of any size into an integer.
+    scale_sign = -1 if exponent.startswith("-") else 1
+    exponent = exponent.lstrip("+-").lstrip("0") or "0"
+    shift = len(fraction) - (len(integer + fraction) - len(digits))  # places left of the point
+    if scale_sign < 0:
+        return shift <= 0 and (len(exponent) < 20 and int(exponent) <= -shift)
+    return len(exponent) >= 20 or int(exponent) >= shift
 
 
 def parse_json_body(raw):
@@ -154,6 +169,8 @@ def accepts(header, offered):
         if any(not (name == "charset" and value == "utf-8") for name, value in extra.items()):
             continue
         rank = (3 if media == offered else 2 if media == kind + "/*" else 1 if media == "*/*" else 0)
+        # A range with matching parameters is more specific than the same range without.
+        rank = rank * 2 + bool(extra) if rank else 0
         if rank and (best is None or rank > best[0]):
             best = (rank, quality)
     return best is not None and best[1] > 0
