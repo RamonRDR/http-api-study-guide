@@ -19,7 +19,7 @@ from scripts.http_smoke import TIMEOUT, curl_name, curl_version, media_type
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "practice-api" / "inventory_api.py"
 CASES = ROOT / "tests" / "fixtures" / "practice-api" / "contract-cases.json"
-CONTRACT_VERSION = "0.1.0"
+CONTRACT_VERSION = "0.2.0"
 
 
 def load_api():
@@ -40,7 +40,7 @@ def check(case, status, headers, body):
     problems = []
     if status != case["status"]:
         problems.append("status %r != %r" % (status, case["status"]))
-    if media_type(headers.get("content-type")) != case["mediaType"]:
+    if media_type(headers.get("content-type")) != (case["mediaType"] or ""):
         problems.append("media type %r != %r" % (headers.get("content-type"), case["mediaType"]))
     for name, value in case.get("headers", {}).items():
         if headers.get(name.lower()) != value:
@@ -59,9 +59,15 @@ def check(case, status, headers, body):
     return problems
 
 
+def request_body(case):
+    body = case.get("requestBody")
+    return None if body is None else body.encode("utf-8")
+
+
 def urllib_call(url, case):
     opener = build_opener(ProxyHandler({}))
-    request = Request(url + case["path"], method=case["method"])
+    request = Request(url + case["path"], data=request_body(case), method=case["method"],
+                      headers=case.get("requestHeaders", {}))
     try:
         with opener.open(request, timeout=TIMEOUT) as response:
             headers = {k.lower(): v for k, v in response.headers.items()}
@@ -89,6 +95,12 @@ def curl_call(executable, url, case):
                    "--max-time", str(TIMEOUT), "--output", str(body_file),
                    "--dump-header", str(header_file), "--write-out", "%{http_code}"]
         command += ["--head"] if case["method"] == "HEAD" else ["--request", case["method"]]
+        for name, value in case.get("requestHeaders", {}).items():
+            command += ["--header", name + ": " + value]
+        if case.get("requestBody") is not None:
+            request_file = Path(tmp) / "request"
+            request_file.write_bytes(request_body(case))
+            command += ["--data-binary", "@" + str(request_file)]
         result = subprocess.run(command + [url + case["path"]], capture_output=True, text=True,
                                 timeout=TIMEOUT + 5, check=True)
         headers = parse_header_dump(header_file.read_text(encoding="latin-1"))
