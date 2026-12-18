@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Sprint 06 candidate: nine M04 lessons in three languages (27 files); Inventory Practice API 0.5.0 with sorting, price-range filters, offset and cursor pagination with a next link and the Link header, and Idempotency-Key replay on POST /products; contract cases 0.5.0; per-lesson M04 smoke with urllib and curl.
 - Sprint 05 candidate: seven M03 lessons in three languages (21 files); Inventory Practice API 0.4.0 with Accept negotiation (406), a UTF-8 charset rule (415), the product JSON Schema at /schemas/product and the /lab/echo practice resource for JSON, URL-encoded forms and multipart uploads; contract cases 0.4.0; per-lesson M03 smoke with urllib and curl.
 - Sprint 04 candidate: seven M02 lessons in three languages (21 files); Inventory Practice API 0.3.0 with the /lab/status/{code} practice resource (20 simulated codes, Location, Retry-After and WWW-Authenticate); contract cases 0.3.0 with redirect handling in both clients; per-lesson M02 smoke with urllib and curl.
 - Sprint 03 candidate: nine M01 lessons in three languages (27 files); Inventory Practice API 0.2.0 with POST, PUT, PATCH, DELETE, OPTIONS, query parameters, validation and problem details; contract cases 0.2.0; per-lesson M01 smoke with urllib and curl.

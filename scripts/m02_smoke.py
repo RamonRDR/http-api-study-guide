@@ -14,7 +14,7 @@ PRODUCTS = {p["id"]: p for p in json.loads(
 LIST = {"items": list(PRODUCTS.values()), "count": 6}
 JSON = "application/json"
 PROBLEM = "application/problem+json"
-SERVER = {"Server": "InventoryPracticeAPI/0.4.0", "Cache-Control": "no-store"}
+SERVER = {"Server": "InventoryPracticeAPI/0.5.0", "Cache-Control": "no-store"}
 NEW_PRODUCT = '{"sku":"TOL-003","name":"Cable crimper","category":"tools","priceCents":2990,"quantity":25}'
 CREATED = dict(json.loads(NEW_PRODUCT), id=7)
 BAD_SKU = '{"sku":"tool-3","name":"Cable crimper","category":"tools","priceCents":2990,"quantity":25}'

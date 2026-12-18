@@ -1,5 +1,5 @@
 {
-  "contractVersion": "0.4.0",
+  "contractVersion": "0.5.0",
   "cases": [
     {
       "name": "health",
@@ -9,7 +9,7 @@
       "mediaType": "application/json",
       "body": {
         "status": "ok",
-        "apiVersion": "0.4.0"
+        "apiVersion": "0.5.0"
       }
     },
     {
@@ -777,7 +777,7 @@
       "mediaType": "application/json",
       "body": {
         "status": "ok",
-        "apiVersion": "0.4.0"
+        "apiVersion": "0.5.0"
       }
     },
     {
@@ -1092,6 +1092,353 @@
       }
     },
     {
+      "name": "list-sorted",
+      "method": "GET",
+      "path": "/products?sort=-priceCents",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "count": 6,
+        "items": [
+          {
+            "category": "tools",
+            "id": 6,
+            "name": "Cable tester",
+            "priceCents": 5490,
+            "quantity": 7,
+            "sku": "TOL-002"
+          },
+          {
+            "category": "tools",
+            "id": 5,
+            "name": "Screwdriver set",
+            "priceCents": 3990,
+            "quantity": 18,
+            "sku": "TOL-001"
+          },
+          {
+            "category": "cables",
+            "id": 2,
+            "name": "HDMI cable 2 m",
+            "priceCents": 2450,
+            "quantity": 45,
+            "sku": "CBL-002"
+          },
+          {
+            "category": "storage",
+            "id": 4,
+            "name": "Storage box large",
+            "priceCents": 1590,
+            "quantity": 0,
+            "sku": "STO-002"
+          },
+          {
+            "category": "cables",
+            "id": 1,
+            "name": "USB-C cable 1 m",
+            "priceCents": 1290,
+            "quantity": 120,
+            "sku": "CBL-001"
+          },
+          {
+            "category": "storage",
+            "id": 3,
+            "name": "Storage box small",
+            "priceCents": 890,
+            "quantity": 300,
+            "sku": "STO-001"
+          }
+        ]
+      }
+    },
+    {
+      "name": "list-price-range",
+      "method": "GET",
+      "path": "/products?minPriceCents=1000&maxPriceCents=3000",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "count": 3,
+        "items": [
+          {
+            "category": "cables",
+            "id": 1,
+            "name": "USB-C cable 1 m",
+            "priceCents": 1290,
+            "quantity": 120,
+            "sku": "CBL-001"
+          },
+          {
+            "category": "cables",
+            "id": 2,
+            "name": "HDMI cable 2 m",
+            "priceCents": 2450,
+            "quantity": 45,
+            "sku": "CBL-002"
+          },
+          {
+            "category": "storage",
+            "id": 4,
+            "name": "Storage box large",
+            "priceCents": 1590,
+            "quantity": 0,
+            "sku": "STO-002"
+          }
+        ]
+      }
+    },
+    {
+      "name": "list-sort-invalid",
+      "method": "GET",
+      "path": "/products?sort=price",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "detail": "Parameter sort must be one of id, sku, name, priceCents, quantity, optionally prefixed with - for descending order.",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    {
+      "name": "page-offset",
+      "method": "GET",
+      "path": "/products?limit=2&offset=2",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "count": 2,
+        "items": [
+          {
+            "category": "storage",
+            "id": 3,
+            "name": "Storage box small",
+            "priceCents": 890,
+            "quantity": 300,
+            "sku": "STO-001"
+          },
+          {
+            "category": "storage",
+            "id": 4,
+            "name": "Storage box large",
+            "priceCents": 1590,
+            "quantity": 0,
+            "sku": "STO-002"
+          }
+        ],
+        "limit": 2,
+        "next": "/products?limit=2&offset=4",
+        "offset": 2,
+        "total": 6
+      },
+      "headers": {
+        "Link": "</products?limit=2&offset=4>; rel=\"next\""
+      }
+    },
+    {
+      "name": "page-offset-last",
+      "method": "GET",
+      "path": "/products?limit=4&offset=4",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "count": 2,
+        "items": [
+          {
+            "category": "tools",
+            "id": 5,
+            "name": "Screwdriver set",
+            "priceCents": 3990,
+            "quantity": 18,
+            "sku": "TOL-001"
+          },
+          {
+            "category": "tools",
+            "id": 6,
+            "name": "Cable tester",
+            "priceCents": 5490,
+            "quantity": 7,
+            "sku": "TOL-002"
+          }
+        ],
+        "limit": 4,
+        "next": null,
+        "offset": 4,
+        "total": 6
+      }
+    },
+    {
+      "name": "page-cursor-first",
+      "method": "GET",
+      "path": "/products?category=cables&limit=1",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "count": 1,
+        "items": [
+          {
+            "category": "cables",
+            "id": 1,
+            "name": "USB-C cable 1 m",
+            "priceCents": 1290,
+            "quantity": 120,
+            "sku": "CBL-001"
+          }
+        ],
+        "limit": 1,
+        "next": "/products?category=cables&limit=1&cursor=eyJmIjoiY2F0ZWdvcnk9Y2FibGVzIiwiayI6WzEsMV19",
+        "total": 2
+      },
+      "headers": {
+        "Link": "</products?category=cables&limit=1&cursor=eyJmIjoiY2F0ZWdvcnk9Y2FibGVzIiwiayI6WzEsMV19>; rel=\"next\""
+      }
+    },
+    {
+      "name": "page-limit-invalid",
+      "method": "GET",
+      "path": "/products?limit=101",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "detail": "Parameter limit must be an integer from 1 to 100.",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    {
+      "name": "page-offset-and-cursor",
+      "method": "GET",
+      "path": "/products?limit=2&offset=0&cursor=x",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "detail": "Use either offset or cursor, not both.",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    {
+      "name": "page-cursor-invalid",
+      "method": "GET",
+      "path": "/products?limit=2&cursor=not-a-cursor",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "detail": "Parameter cursor is not valid for this query.",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    {
+      "name": "page-cursor-next",
+      "method": "GET",
+      "path": "/products?category=cables&limit=1&cursor=eyJmIjoiY2F0ZWdvcnk9Y2FibGVzIiwiayI6WzEsMV19",
+      "status": 200,
+      "mediaType": "application/json",
+      "body": {
+        "count": 1,
+        "items": [
+          {
+            "category": "cables",
+            "id": 2,
+            "name": "HDMI cable 2 m",
+            "priceCents": 2450,
+            "quantity": 45,
+            "sku": "CBL-002"
+          }
+        ],
+        "limit": 1,
+        "next": null,
+        "total": 2
+      }
+    },
+    {
+      "name": "idempotent-create",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "order-0001"
+      },
+      "requestBody": "{\"sku\":\"TOL-009\",\"name\":\"Wire stripper\",\"category\":\"tools\",\"priceCents\":1890,\"quantity\":12}",
+      "status": 201,
+      "mediaType": "application/json",
+      "body": {
+        "category": "tools",
+        "id": 8,
+        "name": "Wire stripper",
+        "priceCents": 1890,
+        "quantity": 12,
+        "sku": "TOL-009"
+      },
+      "headers": {
+        "Location": "/products/8"
+      }
+    },
+    {
+      "name": "idempotent-replay",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "order-0001"
+      },
+      "requestBody": "{\"sku\":\"TOL-009\",\"name\":\"Wire stripper\",\"category\":\"tools\",\"priceCents\":1890,\"quantity\":12}",
+      "status": 201,
+      "mediaType": "application/json",
+      "body": {
+        "category": "tools",
+        "id": 8,
+        "name": "Wire stripper",
+        "priceCents": 1890,
+        "quantity": 12,
+        "sku": "TOL-009"
+      },
+      "headers": {
+        "Location": "/products/8",
+        "Idempotent-Replayed": "true"
+      }
+    },
+    {
+      "name": "idempotent-mismatch",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "order-0001"
+      },
+      "requestBody": "{\"sku\":\"TOL-009\",\"name\":\"Wire stripper\",\"category\":\"tools\",\"priceCents\":1890,\"quantity\":13}",
+      "status": 422,
+      "mediaType": "application/problem+json",
+      "body": {
+        "detail": "This Idempotency-Key was already used with a different request.",
+        "status": 422,
+        "title": "Unprocessable Content",
+        "type": "about:blank"
+      }
+    },
+    {
+      "name": "idempotent-bad-key",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "two words"
+      },
+      "requestBody": "{\"sku\":\"TOL-009\",\"name\":\"Wire stripper\",\"category\":\"tools\",\"priceCents\":1890,\"quantity\":12}",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "detail": "Idempotency-Key must be 1 to 255 visible ASCII characters.",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    {
       "name": "echo-number-overflow",
       "method": "POST",
       "path": "/lab/echo",
@@ -1120,14 +1467,14 @@
       "mediaType": "application/json",
       "body": {
         "category": "tools",
-        "id": 8,
+        "id": 9,
         "name": "Wire cutter",
         "priceCents": 1490,
         "quantity": 10,
         "sku": "TOL-007"
       },
       "headers": {
-        "Location": "/products/8"
+        "Location": "/products/9"
       }
     }
   ]

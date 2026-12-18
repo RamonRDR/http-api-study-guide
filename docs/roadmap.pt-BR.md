@@ -8,7 +8,7 @@
 - 03 · HTTP Messages & Methods: em andamento ([spec](specs/http-messages-methods/README.pt-BR.md))
 - 04 · Status Codes & Errors: em andamento ([spec](specs/status-codes-errors/README.pt-BR.md))
 - 05 · JSON & Data Formats: em andamento ([spec](specs/json-data-formats/README.pt-BR.md))
-- 06 · REST & API Design: planejada
+- 06 · REST & API Design: em andamento ([spec](specs/rest-api-design/README.pt-BR.md))
 - 07 · Authentication, Authorization & Security: planejada
 - 08 · Caching, Performance & Reliability: planejada
 - 09 · API Clients & Contracts: planejada
