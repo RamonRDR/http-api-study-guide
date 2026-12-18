@@ -131,6 +131,58 @@ class SchemaSubsetTests(unittest.TestCase):
                 checker.main(["--base", "http://example.com"])
 
 
+class DecodingAndRedirectTests(unittest.TestCase):
+    def test_numbers_keep_their_precision(self):
+        document = checker.decode(b'{"priceCents": 1290.00000000000001, "whole": 2990.0, "rate": 0.1}')
+        integer = {"type": "integer"}
+        self.assertEqual(checker.errors(document["priceCents"], integer, {}), ["$: expected integer"])
+        self.assertEqual(checker.errors(document["whole"], integer, {}), [])
+        self.assertEqual(checker.errors(document["rate"], {"type": "number", "maximum": 0.1}, {}), [])
+        self.assertEqual(checker.errors(checker.decode(b"1290.00000000000001"), {"maximum": 1290}, {}),
+                         ["$: above maximum 1290"])
+        self.assertEqual(checker.errors(document["whole"], {"enum": [2990]}, {}), [])
+        self.assertEqual(checker.errors(document["rate"], {"enum": ["x"]}, {}), ['$: 0.1 is not one of ["x"]'])
+
+    def test_non_json_constants_are_not_json(self):
+        for raw in (b"NaN", b"Infinity", b"-Infinity", b'{"a": [NaN]}'):
+            with self.subTest(raw=raw):
+                with self.assertRaises(ValueError):
+                    checker.decode(raw)
+
+    def test_redirects_are_checked_not_followed(self):
+        import http.server
+        import threading
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/target":
+                    body = b'{"status":"ok"}'
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                else:
+                    self.send_response(302)
+                    self.send_header("Location", "/target")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            base = "http://127.0.0.1:%d" % server.server_address[1]
+            self.assertEqual(checker.call(base, "GET", "/health", None)[0], 302)
+            result, text = checker.check_one(OPENAPI, base, "GET", "/health", None)
+            self.assertEqual((result, text), ("FAIL", "GET /health -> 302: status 302 is not documented"))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
 class OpenApiDocumentTests(unittest.TestCase):
     def test_document_matches_the_server(self):
         self.assertEqual(OPENAPI["openapi"], "3.1.0")

@@ -15,13 +15,14 @@ Exit code: 0 all checks passed, 1 a response broke the contract, 2 the
 contract or the server could not be read.
 """
 import argparse
+from decimal import Decimal
 import json
 import re
 import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 DEFAULT_CONTRACT = Path(__file__).resolve().parent / "openapi.json"
 DEFAULT_BASE = "http://127.0.0.1:8080"
@@ -49,6 +50,37 @@ ANNOTATIONS = {"title", "description", "example", "examples", "default", "format
 
 class ContractError(Exception):
     pass
+
+
+class NoRedirect(HTTPRedirectHandler):
+    """Return redirects as responses: a 3XX the contract does not document must fail."""
+
+    def redirect_request(self, *args):
+        return None
+
+
+def reject_constant(name):
+    raise ValueError("%s is not JSON" % name)
+
+
+def decode(raw):
+    """Parse a body as strict JSON; fractions stay exact Decimals, so 1290.00000000000001 is not 1290."""
+    return json.loads(raw.decode("utf-8"), parse_float=Decimal, parse_constant=reject_constant)
+
+
+def is_number(value):
+    return type(value) in (int, float, Decimal)
+
+
+def plain(value):
+    """Turn decoded Decimals back into JSON-printable numbers for messages."""
+    if isinstance(value, Decimal):
+        return int(value) if value == value.to_integral_value() else float(value)
+    if isinstance(value, list):
+        return [plain(item) for item in value]
+    if isinstance(value, dict):
+        return {key: plain(item) for key, item in value.items()}
+    return value
 
 
 def pointer_target(contract, pointer):
@@ -79,9 +111,11 @@ def resolve(contract, node):
 def type_matches(value, name):
     if name == "integer":
         # JSON Schema integers are whole numbers whatever their notation: 2990.0 counts.
+        if type(value) is Decimal:
+            return value == value.to_integral_value()
         return type(value) is int or (type(value) is float and value.is_integer())
     if name == "number":
-        return type(value) in (int, float)
+        return is_number(value)
     if name == "null":
         return value is None
     return isinstance(value, TYPES.get(name, ())) and not (name != "boolean" and type(value) is bool)
@@ -91,7 +125,7 @@ def same(left, right):
     """JSON equality: true is not 1 and false is not 0, but 1 equals 1.0."""
     if isinstance(left, bool) or isinstance(right, bool):
         return type(left) is type(right) and left == right
-    if type(left) in (int, float) and type(right) in (int, float):
+    if is_number(left) and is_number(right):
         return left == right
     if isinstance(left, list) and isinstance(right, list):
         return len(left) == len(right) and all(same(a, b) for a, b in zip(left, right))
@@ -126,13 +160,13 @@ def errors(value, schema, contract, where="$", hops=0):
     if "const" in schema and not same(value, schema["const"]):
         found.append("%s: expected %s" % (where, json.dumps(schema["const"])))
     if "enum" in schema and not any(same(value, option) for option in schema["enum"]):
-        found.append("%s: %s is not one of %s" % (where, json.dumps(value), json.dumps(schema["enum"])))
+        found.append("%s: %s is not one of %s" % (where, json.dumps(plain(value)), json.dumps(schema["enum"])))
     expected = schema.get("type")
     if expected is not None:
         names = expected if isinstance(expected, list) else [expected]
         if not any(type_matches(value, name) for name in names):
             return found + ["%s: expected %s" % (where, " or ".join(names))]
-    if type(value) in (int, float):
+    if is_number(value):
         if "minimum" in schema and value < schema["minimum"]:
             found.append("%s: below minimum %s" % (where, schema["minimum"]))
         if "maximum" in schema and value > schema["maximum"]:
@@ -183,7 +217,7 @@ def find_response(contract, operation, status):
 
 def call(base, method, path, body):
     """Send one request, ignoring proxy settings: the practice server is local."""
-    opener = build_opener(ProxyHandler({}))
+    opener = build_opener(ProxyHandler({}), NoRedirect())
     data = None if body is None else json.dumps(body).encode("utf-8")
     headers = {"Accept": "application/json"}
     if data is not None:
@@ -213,7 +247,7 @@ def check_one(contract, base, method, path, body):
     if media_type not in content:
         return "FAIL", label + ": media type %s is not documented" % media_type
     try:
-        document = json.loads(raw.decode("utf-8"))
+        document = decode(raw)
     except (UnicodeError, ValueError):
         return "FAIL", label + ": the body is not JSON"
     schema = content[media_type].get("schema")
@@ -225,7 +259,7 @@ def check_one(contract, base, method, path, body):
 
 def run(contract_path=DEFAULT_CONTRACT, base=DEFAULT_BASE, out=sys.stdout):
     try:
-        contract = json.loads(Path(contract_path).read_text(encoding="utf-8"))
+        contract = json.loads(Path(contract_path).read_text(encoding="utf-8"), parse_constant=reject_constant)
         if not isinstance(contract, dict) or not str(contract.get("openapi", "")).startswith("3."):
             raise ContractError("not an OpenAPI 3 document")
         counts = {"PASS": 0, "FAIL": 0, "SKIP": 0}
