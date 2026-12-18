@@ -1,0 +1,5 @@
+# Implementation plan
+
+[English](implementation-plan.md) · [Português](implementation-plan.pt-BR.md) · [Español](implementation-plan.es.md)
+
+01A: verify the public repository, metadata, MIT license and initial commit. Before 01B the maintainer created the active ruleset `main protection` without required checks. 01B: focused bootstrap PR with governance documents, nine ADRs, configuration, bootstrap validator and tests, and CI (fixed loopback HTTP smoke with curl and `urllib` on Ubuntu, Windows and macOS). 01C: discover the real check names; the maintainer adds them as strict required checks to the existing ruleset; read back. 01D: second PR with the planned curriculum manifest, stable `mNN.semantic-slug` IDs and prerequisites, preliminary contracts, the Inventory Practice API skeleton with fixed contract cases, and negative fixtures. Sprints 02–09 deliver modules M00–M07; 10 practical projects; 11 reference; 12–14 assessments; 15 Learning Hub consumer; 16 final QA; 17 visual identity; 18 presentation; 19 release after the social preview is actually configured and with separate authorization. Integration is separate.

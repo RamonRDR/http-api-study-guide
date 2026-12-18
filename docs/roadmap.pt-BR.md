@@ -1,0 +1,26 @@
+# Roadmap v1.0.0
+
+[English](roadmap.md) · [Português](roadmap.pt-BR.md) · [Español](roadmap.es.md)
+
+- 00 · Discovery & Planning: aprovada
+- 01 · Project Foundation & Governance: em andamento
+- 02 · Getting Started & Web Fundamentals: planejada
+- 03 · HTTP Messages & Methods: planejada
+- 04 · Status Codes & Errors: planejada
+- 05 · JSON & Data Formats: planejada
+- 06 · REST & API Design: planejada
+- 07 · Authentication, Authorization & Security: planejada
+- 08 · Caching, Performance & Reliability: planejada
+- 09 · API Clients & Contracts: planejada
+- 10 · Practical Projects: planejada
+- 11 · HTTP & API Reference: planejada
+- 12 · Quizzes & Challenges: planejada
+- 13 · Technical Interviews: planejada
+- 14 · Mock Interviews: planejada
+- 15 · Learning Hub Foundation: planejada
+- 16 · Curriculum Final QA: planejada
+- 17 · Visual Identity: planejada
+- 18 · README & Repository Presentation: planejada
+- 19 · Final Release v1.0.0: planejada
+
+Discovery da Sprint 00 aprovado pelo mantenedor em 2026-12-18: HTTP & API Study Guide, guide ID `http-api-study-guide`, perfil Standard, curl com uma API de prática local da biblioteca padrão, sprints 00–19. Cada PR continua exigindo seus gates e autorização de squash. A integração ao Learning Hub depois da release exige aprovação separada.
