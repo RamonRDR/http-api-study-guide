@@ -49,7 +49,7 @@ Old versions still need security fixes for as long as they run; a sunset date li
 
 ## Guided activity
 
-Classify five changes to the products resource as breaking or not: add a weightGrams field, rename name to title, allow sort=sku, make quantity optional on POST, return 422 instead of 400 for a bad limit. Justify each.
+Classify five changes to the products resource as breaking or not: add a weightGrams field, rename name to title, allow sort=category, make quantity optional on POST, return 422 instead of 400 for a bad limit. Justify each.
 
 ## Summary
 

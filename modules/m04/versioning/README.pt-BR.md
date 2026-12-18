@@ -49,7 +49,7 @@ Versões antigas ainda precisam de correções de segurança enquanto rodarem; u
 
 ## Atividade guiada
 
-Classifique cinco mudanças no recurso de produtos como quebra ou não: acrescentar um campo weightGrams, renomear name para title, permitir sort=sku, tornar quantity opcional no POST, devolver 422 em vez de 400 para um limit ruim. Justifique cada uma.
+Classifique cinco mudanças no recurso de produtos como quebra ou não: acrescentar um campo weightGrams, renomear name para title, permitir sort=category, tornar quantity opcional no POST, devolver 422 em vez de 400 para um limit ruim. Justifique cada uma.
 
 ## Resumo
 

@@ -49,7 +49,7 @@ Las versiones antiguas siguen necesitando correcciones de seguridad mientras est
 
 ## Actividad guiada
 
-Clasifica cinco cambios en el recurso de productos como incompatibles o no: añadir un campo weightGrams, renombrar name a title, permitir sort=sku, hacer quantity opcional en POST, devolver 422 en lugar de 400 para un limit incorrecto. Justifica cada uno.
+Clasifica cinco cambios en el recurso de productos como incompatibles o no: añadir un campo weightGrams, renombrar name a title, permitir sort=category, hacer quantity opcional en POST, devolver 422 en lugar de 400 para un limit incorrecto. Justifica cada uno.
 
 ## Resumen
 

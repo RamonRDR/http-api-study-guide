@@ -42,7 +42,7 @@ Asigna los parámetros de ordenación y filtro a una lista fija de campos permit
 
 ## Actividad guiada
 
-Encuentra todos los productos de storage por debajo de 10 euros, ordenados por precio descendente, dos por página, y sigue todas las páginas. Luego reutiliza el primer cursor con category=tools y explica el 400.
+Encuentra todos los productos por debajo de 30 euros (maxPriceCents=2999), ordenados por precio descendente, dos por página, y sigue todas las páginas. Luego reutiliza el primer cursor con category=tools y explica el 400.
 
 ## Resumen
 

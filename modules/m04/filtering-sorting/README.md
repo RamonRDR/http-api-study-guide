@@ -42,7 +42,7 @@ Map sort and filter parameters to a fixed list of allowed fields on the server; 
 
 ## Guided activity
 
-Find all storage products cheaper than 10 euros, sorted by price descending, two per page, and follow every page. Then reuse the first cursor with category=tools and explain the 400.
+Find all products cheaper than 30 euros (maxPriceCents=2999), sorted by price descending, two per page, and follow every page. Then reuse the first cursor with category=tools and explain the 400.
 
 ## Summary
 

@@ -42,7 +42,7 @@ Mapeie parâmetros de ordenação e filtro para uma lista fixa de campos permiti
 
 ## Atividade guiada
 
-Encontre todos os produtos de storage abaixo de 10 euros, ordenados por preço decrescente, dois por página, e siga todas as páginas. Depois reutilize o primeiro cursor com category=tools e explique o 400.
+Encontre todos os produtos abaixo de 30 euros (maxPriceCents=2999), ordenados por preço decrescente, dois por página, e siga todas as páginas. Depois reutilize o primeiro cursor com category=tools e explique o 400.
 
 ## Resumo
 
