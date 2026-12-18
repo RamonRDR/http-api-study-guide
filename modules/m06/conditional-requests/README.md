@@ -43,7 +43,7 @@ Both revalidations return 304 with no body. The settings return `{"lowStockThres
 
 ```text
 HTTP/1.1 428 Precondition Required
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 126
@@ -56,7 +56,7 @@ The conditional write returns `{"lowStockThreshold":8}` with the new ETag "setti
 
 ```text
 HTTP/1.1 412 Precondition Failed
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 130

@@ -24,7 +24,7 @@ change a field's type or meaning           yes
 make an optional request field required    yes
 ```
 
-Common strategies are a version in the path (/v2/products), a version in a header or media type, or careful evolution without versions. Announce breaking changes early; the Deprecation and Sunset headers (RFC 9745 and RFC 8594) tell clients when a resource will stop working. This Practice API grew from 0.1.0 to 0.7.0 only by additions and reports its version in /health.
+Common strategies are a version in the path (/v2/products), a version in a header or media type, or careful evolution without versions. Announce breaking changes early; the Deprecation and Sunset headers (RFC 9745 and RFC 8594) tell clients when a resource will stop working. This Practice API grew from 0.1.0 to 0.8.0 only by additions and reports its version in /health.
 
 ## Examples
 
@@ -37,7 +37,7 @@ curl -i http://127.0.0.1:8080/products/1
 
 ## Expected results
 
-The health check returns `{"apiVersion":"0.7.0","status":"ok"}`, and product 1 returns `{"category":"cables","id":1,"name":"USB-C cable 1 m","priceCents":1290,"quantity":120,"sku":"CBL-001"}`: the same fields every earlier lesson showed.
+The health check returns `{"apiVersion":"0.8.0","status":"ok"}`, and product 1 returns `{"category":"cables","id":1,"name":"USB-C cable 1 m","priceCents":1290,"quantity":120,"sku":"CBL-001"}`: the same fields every earlier lesson showed.
 
 ## Common errors
 

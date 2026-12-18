@@ -41,7 +41,7 @@ Tu propio ID se conserva y se repite en la cabecera y en el cuerpo:
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 115
@@ -55,7 +55,7 @@ Sin ID, el servidor genera uno, empezando por req-000001. Con credenciales, la e
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 166

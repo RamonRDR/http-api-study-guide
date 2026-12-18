@@ -43,7 +43,7 @@ The form returns 415, the trailing comma 400, the price written as a string 422 
 
 ```text
 HTTP/1.1 201 Created
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 98

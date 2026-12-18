@@ -21,7 +21,7 @@ from scripts.http_smoke import TIMEOUT, curl_name, curl_version, media_type
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "practice-api" / "inventory_api.py"
 CASES = ROOT / "tests" / "fixtures" / "practice-api" / "contract-cases.json"
-CONTRACT_VERSION = "0.7.0"
+CONTRACT_VERSION = "0.8.0"
 
 
 def load_api():
@@ -47,7 +47,9 @@ def check(case, status, headers, body):
     for name, value in case.get("headers", {}).items():
         if headers.get(name.lower()) != value:
             problems.append("header %s %r != %r" % (name, headers.get(name.lower()), value))
-    if case["body"] is None:
+    if body is None and case.get("fail") and status >= 400:
+        pass  # curl --fail stops before writing an error body; its exit code is checked instead
+    elif case["body"] is None:
         if body:
             problems.append("unexpected body")
     else:
@@ -91,6 +93,7 @@ def multipart_body(parts):
 # What urllib sends for curl --compressed; curl sends its own list, which always includes gzip.
 COMPRESSED = "deflate, gzip"
 CURL_TIMED_OUT = 28
+CURL_HTTP_ERROR = 22  # curl --fail and a status of 400 or more
 
 
 def request_headers(case):
@@ -166,6 +169,8 @@ def curl_call(executable, url, case):
             command += ["--location"]
         if case.get("compressed"):
             command += ["--compressed"]
+        if case.get("fail"):
+            command += ["--fail"]
         for name, value in case.get("requestHeaders", {}).items():
             command += ["--header", name + ": " + value]
         if case.get("requestBody") is not None:
@@ -185,6 +190,13 @@ def curl_call(executable, url, case):
                                 timeout=TIMEOUT + 5)
         if result.returncode == CURL_TIMED_OUT and case.get("maxTime"):
             return 0, {}, b""
+        if case.get("fail") and result.returncode == CURL_HTTP_ERROR:
+            status = int(result.stdout)
+            if status < 400:
+                raise RuntimeError("curl --fail reported an error for status %d" % status)
+            return status, parse_header_dump(header_file.read_text(encoding="latin-1")), None
+        if case.get("fail") and int(result.stdout) >= 400:
+            raise RuntimeError("curl --fail did not fail for status " + result.stdout)
         result.check_returncode()
         headers = parse_header_dump(header_file.read_text(encoding="latin-1"))
         body = b"" if case["method"] == "HEAD" else (body_file.read_bytes() if body_file.exists() else b"")

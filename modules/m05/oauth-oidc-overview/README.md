@@ -42,7 +42,7 @@ The reader token gets 403 and the challenge names the scope it lacks:
 
 ```text
 HTTP/1.1 403 Forbidden
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 113

@@ -19,8 +19,12 @@ from scripts.http_smoke import TIMEOUT, curl_name, curl_version
 from scripts.practice_api_smoke import check, curl_call, load_api, urllib_call
 
 LESSON_BASE = "http://127.0.0.1:8080"
-FLAGS = {"-i", "-v", "-s", "-I", "-G", "-L", "--compressed"}
-VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode", "-F", "-u", "--max-time"}
+FLAGS = {"-i", "-v", "-s", "-S", "-sS", "-I", "-G", "-L", "--compressed", "--fail"}
+VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode", "-F", "-u", "--max-time", "--json",
+                 "-o", "-w"}
+# Output-only options: they change what curl prints, not the request it sends.
+OUTPUT_FILE = re.compile(r"[A-Za-z0-9_-]+\.[a-z]+")
+WRITE_OUT = {"%{http_code}\\n", "%{http_code} %{content_type}\\n"}
 SECONDS = re.compile(r"[1-9][0-9]?")
 FORM_FILE = re.compile(r"([^=@<;]+)=@([A-Za-z0-9._-]+);type=([a-z]+/[a-z0-9.+-]+)")
 
@@ -37,7 +41,7 @@ def parse_curl(command, files=None):
     if not words or words[0] not in ("curl", "curl.exe"):
         raise ValueError("not a curl command: " + command)
     method, headers, data, query, get, head, url = None, {}, [], [], False, False, None
-    follow, form, encoding, compressed, max_time = False, [], None, False, None
+    follow, form, encoding, compressed, max_time, fail, json_body = False, [], None, False, None, False, False
     index = 1
     while index < len(words):
         word = words[index]
@@ -46,6 +50,7 @@ def parse_curl(command, files=None):
             get = get or word == "-G"
             follow = follow or word == "-L"
             compressed = compressed or word == "--compressed"
+            fail = fail or word == "--fail"
         elif word in VALUE_OPTIONS:
             index += 1
             if index == len(words):
@@ -53,6 +58,16 @@ def parse_curl(command, files=None):
             value = words[index]
             if word == "-X":
                 method = value
+            elif word == "-o":
+                if not OUTPUT_FILE.fullmatch(value):
+                    raise ValueError("-o needs a plain file name: " + value)
+            elif word == "-w":
+                if value not in WRITE_OUT:
+                    raise ValueError("unsupported -w format: " + value)
+            elif word == "--json":
+                # curl --json sends the data as given, with JSON Content-Type and Accept headers.
+                json_body = True
+                data.append(value)
             elif word == "--max-time":
                 if not SECONDS.fullmatch(value) or max_time is not None:
                     raise ValueError("--max-time needs one whole number of seconds: " + value)
@@ -117,6 +132,9 @@ def parse_curl(command, files=None):
     body = "&".join(data) if data else None
     if method is None:
         method = "HEAD" if head else "POST" if body is not None or form else "GET"
+    if json_body:
+        headers.setdefault("Content-Type", "application/json")
+        headers.setdefault("Accept", "application/json")
     if body is not None and "Content-Type" not in headers:
         # curl's default for -d and --data-binary.
         headers["Content-Type"] = "application/x-www-form-urlencoded"
@@ -131,6 +149,8 @@ def parse_curl(command, files=None):
         request["follow"] = True
     if compressed:
         request["compressed"] = True
+    if fail:
+        request["fail"] = True
     if max_time is not None:
         request["maxTime"] = max_time
     return request
