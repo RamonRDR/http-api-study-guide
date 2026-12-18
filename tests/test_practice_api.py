@@ -119,6 +119,35 @@ class PracticeApiTests(unittest.TestCase):
                 self.assertIn(b"\r\nConnection: close\r\n", data)
         self.assertEqual(len(self.server.data["products"]), 6)
 
+    def test_framing_errors_never_reach_a_mutation(self):
+        requests = (
+            b"DELETE /products/6 HTTP/1.1\r\nHost: x\r\nContent-Length: invalid\r\n\r\n",
+            b"DELETE /products/6 HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
+            b"DELETE /products/6 HTTP/1.1\r\nHost: x\r\nContent-Length: " + str(api.MAX_BODY + 1).encode()
+            + b"\r\n\r\n",
+            b"DELETE /products/6 HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\nab",
+            b"GET /products/6 HTTP/1.1\r\nHost: x\r\nContent-Length: 1\r\nContent-Length: 1\r\n\r\nx",
+        )
+        for request in requests:
+            with self.subTest(request=request[:60]):
+                data = self.raw_exchange(request)
+                self.assertRegex(data[:13], rb"HTTP/1.1 4(00|11|13)")
+                self.assertIn(b"\r\nConnection: close\r\n", data)
+        self.assertIsNotNone(next((p for p in self.server.data["products"] if p["id"] == 6), None))
+
+    def test_lone_surrogates_are_rejected_and_state_stays_readable(self):
+        bodies = ('{"name": "\\ud800"}', '{"\\udc00": 1}',
+                  '{"sku":"TOL-009","name":"\\udfff","category":"tools","priceCents":1,"quantity":1}')
+        for method, path, body in (("PATCH", "/products/1", bodies[0]), ("PATCH", "/products/1", bodies[1]),
+                                   ("POST", "/products", bodies[2]), ("PUT", "/products/1", bodies[2])):
+            with self.subTest(method=method, body=body):
+                status, _, payload = self.post(body, method=method, path=path)
+                self.assertEqual((status, payload["detail"]), (400, "Request body is not valid JSON."))
+        status, _, body = urllib_call(self.server.url, {"method": "GET", "path": "/products"})
+        self.assertEqual((status, json.loads(body)["count"]), (200, 6))
+        self.assertEqual(json.loads(urllib_call(self.server.url, {"method": "GET", "path": "/products/1"})[2])["name"],
+                         "USB-C cable 1 m")
+
     def test_problem_details_shape(self):
         status, headers, body = urllib_call(self.server.url, {"method": "GET", "path": "/nope"})
         self.assertEqual(status, 404)

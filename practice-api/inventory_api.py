@@ -67,9 +67,13 @@ def reject_constant(name):
 
 def parse_json_body(raw):
     try:
-        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
-                          parse_constant=reject_constant)
-    except (UnicodeDecodeError, ValueError, RecursionError):
+        document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                              parse_constant=reject_constant)
+        # Escaped lone surrogates such as "\ud800" decode but are not valid
+        # Unicode text; reject them before they can reach shared state.
+        encode(document)
+        return document
+    except (UnicodeError, ValueError, RecursionError):
         raise ApiError(400, "Request body is not valid JSON.") from None
 
 
@@ -195,9 +199,10 @@ class InventoryHandler(BaseHTTPRequestHandler):
             return self.fail(405, "This resource does not support " + method + ".", allow)
         try:
             document = None
+            if body_error:
+                # Never act on a request whose body framing is broken.
+                raise body_error
             if method in WRITE_TYPES:
-                if body_error:
-                    raise body_error
                 if self.media_type() not in WRITE_TYPES[method]:
                     raise ApiError(415, "Send the body as " + " or ".join(WRITE_TYPES[method]) + ".")
                 document = parse_json_body(body)
