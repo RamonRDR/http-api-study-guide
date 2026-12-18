@@ -1,0 +1,1812 @@
+{
+  "quizzes": {
+    "junior": [
+      {
+        "id": "quiz-junior-01",
+        "lesson": "m00.url-anatomy",
+        "prompt": {
+          "en": "In http://127.0.0.1:8080/products?category=storage, which part is the query string?",
+          "pt-BR": "Em http://127.0.0.1:8080/products?category=storage, qual parte é a query string?",
+          "es": "En http://127.0.0.1:8080/products?category=storage, ¿qué parte es la query string?"
+        },
+        "options": [
+          {
+            "en": "/products",
+            "pt-BR": "/products",
+            "es": "/products"
+          },
+          {
+            "en": "category=storage",
+            "pt-BR": "category=storage",
+            "es": "category=storage"
+          },
+          {
+            "en": "127.0.0.1",
+            "pt-BR": "127.0.0.1",
+            "es": "127.0.0.1"
+          },
+          {
+            "en": "8080",
+            "pt-BR": "8080",
+            "es": "8080"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "Everything after ? is the query string; /products is the path, 127.0.0.1 the host and 8080 the port.",
+          "pt-BR": "Tudo depois de ? é a query string; /products é o path, 127.0.0.1 o host e 8080 a porta.",
+          "es": "Todo lo que va después de ? es la query string; /products es la ruta, 127.0.0.1 el host y 8080 el puerto."
+        }
+      },
+      {
+        "id": "quiz-junior-02",
+        "lesson": "m01.get-and-head",
+        "prompt": {
+          "en": "What does a HEAD request return compared with GET on the same URL?",
+          "pt-BR": "O que uma requisição HEAD devolve em comparação com um GET na mesma URL?",
+          "es": "¿Qué devuelve una solicitud HEAD en comparación con un GET en la misma URL?"
+        },
+        "options": [
+          {
+            "en": "The same status and headers, without a body",
+            "pt-BR": "O mesmo status e cabeçalhos, sem corpo",
+            "es": "El mismo estado y cabeceras, sin cuerpo"
+          },
+          {
+            "en": "Only the body, without headers",
+            "pt-BR": "Só o corpo, sem cabeçalhos",
+            "es": "Solo el cuerpo, sin cabeceras"
+          },
+          {
+            "en": "A list of the allowed methods",
+            "pt-BR": "Uma lista dos métodos permitidos",
+            "es": "Una lista de los métodos permitidos"
+          },
+          {
+            "en": "Nothing, because HEAD is deprecated",
+            "pt-BR": "Nada, porque HEAD está obsoleto",
+            "es": "Nada, porque HEAD está obsoleto"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "HEAD answers like GET without the body: curl -I on product 6 shows status 200 and the headers only. The list of allowed methods comes from OPTIONS.",
+          "pt-BR": "HEAD responde como o GET, sem o corpo: curl -I no produto 6 mostra status 200 e só os cabeçalhos. A lista de métodos permitidos vem do OPTIONS.",
+          "es": "HEAD responde como GET sin el cuerpo: curl -I en el producto 6 muestra el estado 200 y solo las cabeceras. La lista de métodos permitidos viene de OPTIONS."
+        },
+        "check": {
+          "command": "curl -I http://127.0.0.1:8080/products/6",
+          "status": 200
+        }
+      },
+      {
+        "id": "quiz-junior-03",
+        "lesson": "m01.post",
+        "prompt": {
+          "en": "Which status does the Practice API return when a POST to /products creates a product?",
+          "pt-BR": "Qual status a Practice API devolve quando um POST em /products cria um produto?",
+          "es": "¿Qué estado devuelve la Practice API cuando un POST a /products crea un producto?"
+        },
+        "options": [
+          {
+            "en": "200 OK",
+            "pt-BR": "200 OK",
+            "es": "200 OK"
+          },
+          {
+            "en": "204 No Content",
+            "pt-BR": "204 No Content",
+            "es": "204 No Content"
+          },
+          {
+            "en": "201 Created",
+            "pt-BR": "201 Created",
+            "es": "201 Created"
+          },
+          {
+            "en": "202 Accepted",
+            "pt-BR": "202 Accepted",
+            "es": "202 Accepted"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "A creation answers 201 Created with a Location header pointing to the new product.",
+          "pt-BR": "Uma criação responde 201 Created com um cabeçalho Location que aponta para o novo produto.",
+          "es": "Una creación responde 201 Created con una cabecera Location que apunta al nuevo producto."
+        },
+        "check": {
+          "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+          "status": 201
+        }
+      },
+      {
+        "id": "quiz-junior-04",
+        "lesson": "m01.safe-idempotent-cacheable",
+        "prompt": {
+          "en": "Which method is safe, meaning it must not change state on the server?",
+          "pt-BR": "Qual método é seguro, ou seja, não deve mudar estado no servidor?",
+          "es": "¿Qué método es seguro, es decir, no debe cambiar el estado en el servidor?"
+        },
+        "options": [
+          {
+            "en": "POST",
+            "pt-BR": "POST",
+            "es": "POST"
+          },
+          {
+            "en": "PATCH",
+            "pt-BR": "PATCH",
+            "es": "PATCH"
+          },
+          {
+            "en": "DELETE",
+            "pt-BR": "DELETE",
+            "es": "DELETE"
+          },
+          {
+            "en": "GET",
+            "pt-BR": "GET",
+            "es": "GET"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "GET is safe, idempotent and cacheable. DELETE is idempotent but not safe; POST and PATCH are neither in general.",
+          "pt-BR": "GET é seguro, idempotente e cacheável. DELETE é idempotente, mas não seguro; POST e PATCH em geral não são nenhum dos dois.",
+          "es": "GET es seguro, idempotente y cacheable. DELETE es idempotente pero no seguro; POST y PATCH en general no son ninguna de las dos cosas."
+        }
+      },
+      {
+        "id": "quiz-junior-05",
+        "lesson": "m01.put-and-patch",
+        "prompt": {
+          "en": "A PUT to /products/4 sends only the quantity field. What does the Practice API answer?",
+          "pt-BR": "Um PUT em /products/4 envia só o campo quantity. O que a Practice API responde?",
+          "es": "Un PUT a /products/4 envía solo el campo quantity. ¿Qué responde la Practice API?"
+        },
+        "options": [
+          {
+            "en": "422, because PUT replaces the whole product and required fields are missing",
+            "pt-BR": "422, porque o PUT substitui o produto inteiro e faltam campos obrigatórios",
+            "es": "422, porque PUT reemplaza el producto entero y faltan campos obligatorios"
+          },
+          {
+            "en": "200, and only the quantity changes",
+            "pt-BR": "200, e só a quantity muda",
+            "es": "200, y solo cambia la quantity"
+          },
+          {
+            "en": "201, and a new product is created",
+            "pt-BR": "201, e um novo produto é criado",
+            "es": "201, y se crea un producto nuevo"
+          },
+          {
+            "en": "405, because PUT is not allowed",
+            "pt-BR": "405, porque PUT não é permitido",
+            "es": "405, porque PUT no está permitido"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "PUT sends the full representation, so missing fields fail validation with 422. To change one field, use PATCH with a merge patch.",
+          "pt-BR": "O PUT envia a representação completa, então campos ausentes falham na validação com 422. Para mudar um campo, use PATCH com merge patch.",
+          "es": "PUT envía la representación completa, así que los campos ausentes fallan la validación con 422. Para cambiar un campo, usa PATCH con un merge patch."
+        },
+        "check": {
+          "command": "curl -i -X PUT -H 'Content-Type: application/json' -d '{\"quantity\":40}' http://127.0.0.1:8080/products/4",
+          "status": 422
+        }
+      },
+      {
+        "id": "quiz-junior-06",
+        "lesson": "m02.status-code-classes",
+        "prompt": {
+          "en": "What does a status code in the 5xx class tell the client?",
+          "pt-BR": "O que um código de status da classe 5xx diz ao cliente?",
+          "es": "¿Qué le dice al cliente un código de estado de la clase 5xx?"
+        },
+        "options": [
+          {
+            "en": "The request was malformed and must be fixed",
+            "pt-BR": "A requisição estava malformada e precisa ser corrigida",
+            "es": "La solicitud estaba mal formada y debe corregirse"
+          },
+          {
+            "en": "The resource moved to another URL",
+            "pt-BR": "O recurso mudou para outra URL",
+            "es": "El recurso se movió a otra URL"
+          },
+          {
+            "en": "The request succeeded without a body",
+            "pt-BR": "A requisição deu certo sem corpo",
+            "es": "La solicitud tuvo éxito sin cuerpo"
+          },
+          {
+            "en": "The server failed to handle a request that may be valid",
+            "pt-BR": "O servidor falhou ao tratar uma requisição que pode ser válida",
+            "es": "El servidor falló al atender una solicitud que puede ser válida"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "5xx means a server-side failure; 503 on /lab/status/503 is an example. Malformed requests are 4xx, moves are 3xx and success is 2xx.",
+          "pt-BR": "5xx significa falha no servidor; o 503 em /lab/status/503 é um exemplo. Requisições malformadas são 4xx, mudanças de endereço são 3xx e sucesso é 2xx.",
+          "es": "5xx significa un fallo del servidor; el 503 en /lab/status/503 es un ejemplo. Las solicitudes mal formadas son 4xx, los cambios de dirección son 3xx y el éxito es 2xx."
+        },
+        "check": {
+          "command": "curl -i http://127.0.0.1:8080/lab/status/503",
+          "status": 503
+        }
+      },
+      {
+        "id": "quiz-junior-07",
+        "lesson": "m05.authn-vs-authz",
+        "prompt": {
+          "en": "A request to /lab/whoami without any credentials gets which status?",
+          "pt-BR": "Uma requisição a /lab/whoami sem nenhuma credencial recebe qual status?",
+          "es": "Una solicitud a /lab/whoami sin ninguna credencial recibe ¿qué estado?"
+        },
+        "options": [
+          {
+            "en": "403 Forbidden",
+            "pt-BR": "403 Forbidden",
+            "es": "403 Forbidden"
+          },
+          {
+            "en": "401 Unauthorized",
+            "pt-BR": "401 Unauthorized",
+            "es": "401 Unauthorized"
+          },
+          {
+            "en": "404 Not Found",
+            "pt-BR": "404 Not Found",
+            "es": "404 Not Found"
+          },
+          {
+            "en": "400 Bad Request",
+            "pt-BR": "400 Bad Request",
+            "es": "400 Bad Request"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "401 means the client is not authenticated and comes with WWW-Authenticate. 403 is for a known client that lacks permission.",
+          "pt-BR": "401 significa que o cliente não está autenticado e vem com WWW-Authenticate. 403 é para um cliente conhecido sem permissão.",
+          "es": "401 significa que el cliente no está autenticado y llega con WWW-Authenticate. 403 es para un cliente conocido sin permiso."
+        },
+        "check": {
+          "command": "curl -i http://127.0.0.1:8080/lab/whoami",
+          "status": 401
+        }
+      },
+      {
+        "id": "quiz-junior-08",
+        "lesson": "m02.redirects",
+        "prompt": {
+          "en": "You run curl -i on a URL that answers 301. What happens without -L?",
+          "pt-BR": "Você roda curl -i em uma URL que responde 301. O que acontece sem -L?",
+          "es": "Ejecutas curl -i en una URL que responde 301. ¿Qué pasa sin -L?"
+        },
+        "options": [
+          {
+            "en": "curl follows the Location header automatically",
+            "pt-BR": "O curl segue o cabeçalho Location automaticamente",
+            "es": "curl sigue la cabecera Location automáticamente"
+          },
+          {
+            "en": "curl exits with an error code",
+            "pt-BR": "O curl sai com um código de erro",
+            "es": "curl sale con un código de error"
+          },
+          {
+            "en": "curl prints the 301 response and stops",
+            "pt-BR": "O curl imprime a resposta 301 e para",
+            "es": "curl imprime la respuesta 301 y se detiene"
+          },
+          {
+            "en": "curl retries the same URL",
+            "pt-BR": "O curl repete a mesma URL",
+            "es": "curl reintenta la misma URL"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "curl shows the 301 with its Location and stops; add -L to follow it. PowerShell, urllib and browsers follow redirects by default.",
+          "pt-BR": "O curl mostra o 301 com seu Location e para; acrescente -L para segui-lo. PowerShell, urllib e navegadores seguem redirecionamentos por padrão.",
+          "es": "curl muestra el 301 con su Location y se detiene; añade -L para seguirlo. PowerShell, urllib y los navegadores siguen las redirecciones por defecto."
+        },
+        "check": {
+          "command": "curl -i http://127.0.0.1:8080/lab/status/301",
+          "status": 301
+        }
+      },
+      {
+        "id": "quiz-junior-09",
+        "lesson": "m03.json-syntax",
+        "prompt": {
+          "en": "Which of these request bodies is valid JSON?",
+          "pt-BR": "Qual destes corpos de requisição é JSON válido?",
+          "es": "¿Cuál de estos cuerpos de solicitud es JSON válido?"
+        },
+        "options": [
+          {
+            "en": "{sku: \"TOL-003\"}",
+            "pt-BR": "{sku: \"TOL-003\"}",
+            "es": "{sku: \"TOL-003\"}"
+          },
+          {
+            "en": "{\"sku\": \"TOL-003\",}",
+            "pt-BR": "{\"sku\": \"TOL-003\",}",
+            "es": "{\"sku\": \"TOL-003\",}"
+          },
+          {
+            "en": "{\"sku\": \"TOL-003\"}",
+            "pt-BR": "{\"sku\": \"TOL-003\"}",
+            "es": "{\"sku\": \"TOL-003\"}"
+          },
+          {
+            "en": "{'sku': 'TOL-003'}",
+            "pt-BR": "{'sku': 'TOL-003'}",
+            "es": "{'sku': 'TOL-003'}"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "JSON needs double-quoted keys and strings and allows no trailing comma; the echo resource answers 400 to the trailing comma.",
+          "pt-BR": "JSON exige chaves e strings entre aspas duplas e não aceita vírgula final; o recurso de eco responde 400 à vírgula final.",
+          "es": "JSON exige claves y cadenas entre comillas dobles y no admite coma final; el recurso de eco responde 400 a la coma final."
+        },
+        "check": {
+          "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",}' http://127.0.0.1:8080/lab/echo",
+          "status": 400
+        }
+      },
+      {
+        "id": "quiz-junior-10",
+        "lesson": "m03.content-negotiation",
+        "prompt": {
+          "en": "A client sends Accept: text/csv for /products/1, but the API only produces JSON. What is the answer?",
+          "pt-BR": "Um cliente envia Accept: text/csv para /products/1, mas a API só produz JSON. Qual é a resposta?",
+          "es": "Un cliente envía Accept: text/csv para /products/1, pero la API solo produce JSON. ¿Cuál es la respuesta?"
+        },
+        "options": [
+          {
+            "en": "200 with a CSV body",
+            "pt-BR": "200 com corpo CSV",
+            "es": "200 con cuerpo CSV"
+          },
+          {
+            "en": "406 Not Acceptable",
+            "pt-BR": "406 Not Acceptable",
+            "es": "406 Not Acceptable"
+          },
+          {
+            "en": "415 Unsupported Media Type",
+            "pt-BR": "415 Unsupported Media Type",
+            "es": "415 Unsupported Media Type"
+          },
+          {
+            "en": "400 Bad Request",
+            "pt-BR": "400 Bad Request",
+            "es": "400 Bad Request"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "406 means the server cannot produce any type the client accepts. 415 is about the type of the body the client sent.",
+          "pt-BR": "406 significa que o servidor não consegue produzir nenhum tipo que o cliente aceita. 415 trata do tipo do corpo que o cliente enviou.",
+          "es": "406 significa que el servidor no puede producir ningún tipo que el cliente acepte. 415 se refiere al tipo del cuerpo que envió el cliente."
+        },
+        "check": {
+          "command": "curl -i -H 'Accept: text/csv' http://127.0.0.1:8080/products/1",
+          "status": 406
+        }
+      },
+      {
+        "id": "quiz-junior-11",
+        "lesson": "m03.forms-and-multipart",
+        "prompt": {
+          "en": "curl -d sku=TOL-003 sends a body with which Content-Type when you set none?",
+          "pt-BR": "curl -d sku=TOL-003 envia um corpo com qual Content-Type quando você não define nenhum?",
+          "es": "curl -d sku=TOL-003 envía un cuerpo con ¿qué Content-Type cuando no indicas ninguno?"
+        },
+        "options": [
+          {
+            "en": "application/json",
+            "pt-BR": "application/json",
+            "es": "application/json"
+          },
+          {
+            "en": "text/plain",
+            "pt-BR": "text/plain",
+            "es": "text/plain"
+          },
+          {
+            "en": "multipart/form-data",
+            "pt-BR": "multipart/form-data",
+            "es": "multipart/form-data"
+          },
+          {
+            "en": "application/x-www-form-urlencoded",
+            "pt-BR": "application/x-www-form-urlencoded",
+            "es": "application/x-www-form-urlencoded"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "curl -d defaults to form encoding, so the JSON-only /products answers 415; use --json or set Content-Type.",
+          "pt-BR": "O curl -d usa codificação de formulário por padrão, então o /products, que só aceita JSON, responde 415; use --json ou defina o Content-Type.",
+          "es": "curl -d usa codificación de formulario por defecto, así que /products, que solo acepta JSON, responde 415; usa --json o indica el Content-Type."
+        },
+        "check": {
+          "command": "curl -i -d sku=TOL-003 http://127.0.0.1:8080/products",
+          "status": 415
+        }
+      },
+      {
+        "id": "quiz-junior-12",
+        "lesson": "m07.curl-in-depth",
+        "prompt": {
+          "en": "Which curl option makes a 4xx or 5xx response end the command with a non-zero exit code?",
+          "pt-BR": "Qual opção do curl faz uma resposta 4xx ou 5xx terminar o comando com código de saída diferente de zero?",
+          "es": "¿Qué opción de curl hace que una respuesta 4xx o 5xx termine el comando con un código de salida distinto de cero?"
+        },
+        "options": [
+          {
+            "en": "--fail",
+            "pt-BR": "--fail",
+            "es": "--fail"
+          },
+          {
+            "en": "-i",
+            "pt-BR": "-i",
+            "es": "-i"
+          },
+          {
+            "en": "-L",
+            "pt-BR": "-L",
+            "es": "-L"
+          },
+          {
+            "en": "-v",
+            "pt-BR": "-v",
+            "es": "-v"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "With --fail, curl exits with code 22 on an HTTP error such as the 404 for product 99. -i shows headers, -L follows redirects and -v shows the exchange.",
+          "pt-BR": "Com --fail, o curl sai com código 22 em um erro HTTP, como o 404 do produto 99. -i mostra cabeçalhos, -L segue redirecionamentos e -v mostra a troca.",
+          "es": "Con --fail, curl sale con código 22 ante un error HTTP como el 404 del producto 99. -i muestra cabeceras, -L sigue redirecciones y -v muestra el intercambio."
+        },
+        "check": {
+          "command": "curl -sS --fail http://127.0.0.1:8080/products/99",
+          "status": 404
+        }
+      }
+    ],
+    "mid-level": [
+      {
+        "id": "quiz-mid-01",
+        "lesson": "m03.json-schema",
+        "prompt": {
+          "en": "A POST to /products omits the required quantity field. Which status and why?",
+          "pt-BR": "Um POST em /products omite o campo obrigatório quantity. Qual status e por quê?",
+          "es": "Un POST a /products omite el campo obligatorio quantity. ¿Qué estado y por qué?"
+        },
+        "options": [
+          {
+            "en": "400, because the JSON cannot be parsed",
+            "pt-BR": "400, porque o JSON não pode ser interpretado",
+            "es": "400, porque el JSON no se puede interpretar"
+          },
+          {
+            "en": "201, because missing fields get defaults",
+            "pt-BR": "201, porque campos ausentes recebem valores padrão",
+            "es": "201, porque los campos ausentes reciben valores por defecto"
+          },
+          {
+            "en": "422, because the JSON is valid but breaks the schema",
+            "pt-BR": "422, porque o JSON é válido, mas viola o schema",
+            "es": "422, porque el JSON es válido pero incumple el schema"
+          },
+          {
+            "en": "415, because the media type is wrong",
+            "pt-BR": "415, porque o media type está errado",
+            "es": "415, porque el media type es incorrecto"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "Syntax errors are 400; a well-formed document that breaks the schema, such as a missing required field, is 422.",
+          "pt-BR": "Erros de sintaxe são 400; um documento bem formado que viola o schema, como um campo obrigatório ausente, é 422.",
+          "es": "Los errores de sintaxis son 400; un documento bien formado que incumple el schema, como un campo obligatorio ausente, es 422."
+        },
+        "check": {
+          "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990}' http://127.0.0.1:8080/products",
+          "status": 422
+        }
+      },
+      {
+        "id": "quiz-mid-02",
+        "lesson": "m04.pagination",
+        "prompt": {
+          "en": "Why does the Practice API prefer a cursor to an offset for paging products?",
+          "pt-BR": "Por que a Practice API prefere cursor a offset para paginar produtos?",
+          "es": "¿Por qué la Practice API prefiere un cursor a un offset para paginar productos?"
+        },
+        "options": [
+          {
+            "en": "Cursors allow larger pages than offsets",
+            "pt-BR": "Cursores permitem páginas maiores que offsets",
+            "es": "Los cursores permiten páginas más grandes que los offsets"
+          },
+          {
+            "en": "Offsets are not valid in a query string",
+            "pt-BR": "Offsets não são válidos em uma query string",
+            "es": "Los offsets no son válidos en una query string"
+          },
+          {
+            "en": "Cursors make the server skip authentication",
+            "pt-BR": "Cursores fazem o servidor pular a autenticação",
+            "es": "Los cursores hacen que el servidor omita la autenticación"
+          },
+          {
+            "en": "A cursor continues after the last item seen, so inserts and deletes do not shift pages",
+            "pt-BR": "Um cursor continua depois do último item visto, então inserções e exclusões não deslocam as páginas",
+            "es": "Un cursor continúa después del último elemento visto, así que las inserciones y eliminaciones no desplazan las páginas"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "An offset counts rows, so changes between requests skip or repeat items; a cursor names a position. Page size still has a limit: limit=101 answers 400.",
+          "pt-BR": "Um offset conta linhas, então mudanças entre requisições pulam ou repetem itens; um cursor nomeia uma posição. O tamanho da página ainda tem limite: limit=101 responde 400.",
+          "es": "Un offset cuenta filas, así que los cambios entre solicitudes saltan o repiten elementos; un cursor nombra una posición. El tamaño de página sigue teniendo límite: limit=101 responde 400."
+        },
+        "check": {
+          "command": "curl -i 'http://127.0.0.1:8080/products?limit=101'",
+          "status": 400
+        }
+      },
+      {
+        "id": "quiz-mid-03",
+        "lesson": "m04.error-design",
+        "prompt": {
+          "en": "Which media type does the Practice API use for every error body?",
+          "pt-BR": "Qual media type a Practice API usa em todo corpo de erro?",
+          "es": "¿Qué media type usa la Practice API en todo cuerpo de error?"
+        },
+        "options": [
+          {
+            "en": "application/problem+json",
+            "pt-BR": "application/problem+json",
+            "es": "application/problem+json"
+          },
+          {
+            "en": "text/html",
+            "pt-BR": "text/html",
+            "es": "text/html"
+          },
+          {
+            "en": "application/json with an error string",
+            "pt-BR": "application/json com uma string de erro",
+            "es": "application/json con una cadena de error"
+          },
+          {
+            "en": "text/plain",
+            "pt-BR": "text/plain",
+            "es": "text/plain"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "Errors follow RFC 9457 problem details with type, title, status and detail, for example the 422 for a negative price.",
+          "pt-BR": "Os erros seguem os problem details da RFC 9457, com type, title, status e detail, por exemplo o 422 para um preço negativo.",
+          "es": "Los errores siguen los problem details de la RFC 9457, con type, title, status y detail, por ejemplo el 422 para un precio negativo."
+        },
+        "check": {
+          "command": "curl -i -X PATCH -H 'Content-Type: application/merge-patch+json' -d '{\"priceCents\":-5}' http://127.0.0.1:8080/products/1",
+          "status": 422
+        }
+      },
+      {
+        "id": "quiz-mid-04",
+        "lesson": "m04.idempotency-keys",
+        "prompt": {
+          "en": "Which Idempotency-Key value does the Practice API reject before doing anything?",
+          "pt-BR": "Qual valor de Idempotency-Key a Practice API rejeita antes de fazer qualquer coisa?",
+          "es": "¿Qué valor de Idempotency-Key rechaza la Practice API antes de hacer nada?"
+        },
+        "options": [
+          {
+            "en": "order-2026-0001",
+            "pt-BR": "order-2026-0001",
+            "es": "order-2026-0001"
+          },
+          {
+            "en": "order 1, because it contains a space",
+            "pt-BR": "order 1, porque contém um espaço",
+            "es": "order 1, porque contiene un espacio"
+          },
+          {
+            "en": "A key used once before with the same body",
+            "pt-BR": "Uma chave já usada antes com o mesmo corpo",
+            "es": "Una clave usada antes con el mismo cuerpo"
+          },
+          {
+            "en": "Any key longer than 8 characters",
+            "pt-BR": "Qualquer chave com mais de 8 caracteres",
+            "es": "Cualquier clave de más de 8 caracteres"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "Keys must be 1 to 255 visible ASCII characters, so a space gives 400. Reusing a key with the same body replays the first answer instead.",
+          "pt-BR": "As chaves precisam ter de 1 a 255 caracteres ASCII visíveis, então um espaço dá 400. Reusar uma chave com o mesmo corpo repete a primeira resposta.",
+          "es": "Las claves deben tener de 1 a 255 caracteres ASCII visibles, así que un espacio da 400. Reutilizar una clave con el mismo cuerpo repite la primera respuesta."
+        },
+        "check": {
+          "command": "curl -i -H 'Idempotency-Key: order 1' -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+          "status": 400
+        }
+      },
+      {
+        "id": "quiz-mid-05",
+        "lesson": "m05.jwt",
+        "prompt": {
+          "en": "Before trusting a JWT, what must the server check?",
+          "pt-BR": "Antes de confiar em um JWT, o que o servidor precisa conferir?",
+          "es": "Antes de confiar en un JWT, ¿qué debe comprobar el servidor?"
+        },
+        "options": [
+          {
+            "en": "Only that the payload decodes as base64url",
+            "pt-BR": "Só que o payload decodifica como base64url",
+            "es": "Solo que el payload se decodifique como base64url"
+          },
+          {
+            "en": "Only the exp claim",
+            "pt-BR": "Só a claim exp",
+            "es": "Solo la claim exp"
+          },
+          {
+            "en": "Nothing, because a JWT is encrypted",
+            "pt-BR": "Nada, porque um JWT é criptografado",
+            "es": "Nada, porque un JWT está cifrado"
+          },
+          {
+            "en": "The signature with the expected algorithm, then exp, iss and aud",
+            "pt-BR": "A assinatura com o algoritmo esperado, depois exp, iss e aud",
+            "es": "La firma con el algoritmo esperado, y después exp, iss y aud"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "A signed JWT is readable by anyone; trust comes from verifying it. A token with alg none is refused with 401.",
+          "pt-BR": "Um JWT assinado pode ser lido por qualquer um; a confiança vem de verificá-lo. Um token com alg none é recusado com 401.",
+          "es": "Un JWT firmado lo puede leer cualquiera; la confianza viene de verificarlo. Un token con alg none se rechaza con 401."
+        },
+        "check": {
+          "command": "curl -i -H 'Authorization: Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJhdWQiOiJpbnZlbnRvcnkiLCJleHAiOjQxMDI0NDQ4MDAsImlzcyI6InByYWN0aWNlLWFwaSIsInNjb3BlIjoicmVhZCIsInN1YiI6ImxlYXJuZXIifQ.' http://127.0.0.1:8080/lab/jwt",
+          "status": 401
+        }
+      },
+      {
+        "id": "quiz-mid-06",
+        "lesson": "m05.oauth-oidc-overview",
+        "prompt": {
+          "en": "Which OAuth 2.0 flow fits a browser or mobile app that signs a user in?",
+          "pt-BR": "Qual fluxo do OAuth 2.0 serve para um app de navegador ou celular que faz login de um usuário?",
+          "es": "¿Qué flujo de OAuth 2.0 sirve para una app de navegador o móvil que inicia sesión de un usuario?"
+        },
+        "options": [
+          {
+            "en": "Resource owner password credentials",
+            "pt-BR": "Resource owner password credentials",
+            "es": "Resource owner password credentials"
+          },
+          {
+            "en": "Authorization code with PKCE",
+            "pt-BR": "Authorization code com PKCE",
+            "es": "Authorization code con PKCE"
+          },
+          {
+            "en": "Implicit flow",
+            "pt-BR": "Implicit flow",
+            "es": "Implicit flow"
+          },
+          {
+            "en": "Client credentials",
+            "pt-BR": "Client credentials",
+            "es": "Client credentials"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "Authorization code with PKCE keeps tokens out of the URL and protects the code. Client credentials is for machine-to-machine calls; password and implicit flows are discouraged.",
+          "pt-BR": "Authorization code com PKCE mantém os tokens fora da URL e protege o code. Client credentials é para chamadas entre máquinas; os fluxos password e implicit são desaconselhados.",
+          "es": "Authorization code con PKCE mantiene los tokens fuera de la URL y protege el code. Client credentials es para llamadas entre máquinas; los flujos password e implicit se desaconsejan."
+        }
+      },
+      {
+        "id": "quiz-mid-07",
+        "lesson": "m05.cors",
+        "prompt": {
+          "en": "A script calls the API with curl and an Origin the API does not allow. What happens?",
+          "pt-BR": "Um script chama a API com curl e uma Origin que a API não permite. O que acontece?",
+          "es": "Un script llama a la API con curl y un Origin que la API no permite. ¿Qué pasa?"
+        },
+        "options": [
+          {
+            "en": "curl gets the normal response; CORS is enforced only by browsers",
+            "pt-BR": "O curl recebe a resposta normal; CORS só é aplicado por navegadores",
+            "es": "curl recibe la respuesta normal; CORS solo lo aplican los navegadores"
+          },
+          {
+            "en": "The server answers 403",
+            "pt-BR": "O servidor responde 403",
+            "es": "El servidor responde 403"
+          },
+          {
+            "en": "curl refuses to send the request",
+            "pt-BR": "O curl se recusa a enviar a requisição",
+            "es": "curl se niega a enviar la solicitud"
+          },
+          {
+            "en": "The server answers 401",
+            "pt-BR": "O servidor responde 401",
+            "es": "El servidor responde 401"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "The API answers 200 without CORS headers, and only a browser would hide that answer from the page. CORS is not access control.",
+          "pt-BR": "A API responde 200 sem cabeçalhos CORS, e só um navegador esconderia essa resposta da página. CORS não é controle de acesso.",
+          "es": "La API responde 200 sin cabeceras CORS, y solo un navegador ocultaría esa respuesta a la página. CORS no es control de acceso."
+        },
+        "check": {
+          "command": "curl -i -H 'Origin: http://localhost:4000' http://127.0.0.1:8080/lab/cors",
+          "status": 200
+        }
+      },
+      {
+        "id": "quiz-mid-08",
+        "lesson": "m05.rate-limiting",
+        "prompt": {
+          "en": "A client gets 429 with Retry-After: 60. What should it do?",
+          "pt-BR": "Um cliente recebe 429 com Retry-After: 60. O que ele deve fazer?",
+          "es": "Un cliente recibe 429 con Retry-After: 60. ¿Qué debe hacer?"
+        },
+        "options": [
+          {
+            "en": "Retry at once with a new connection",
+            "pt-BR": "Tentar de novo na hora com outra conexão",
+            "es": "Reintentar enseguida con otra conexión"
+          },
+          {
+            "en": "Switch to another API key",
+            "pt-BR": "Trocar para outra chave de API",
+            "es": "Cambiar a otra clave de API"
+          },
+          {
+            "en": "Wait at least 60 seconds before retrying",
+            "pt-BR": "Esperar pelo menos 60 segundos antes de tentar de novo",
+            "es": "Esperar al menos 60 segundos antes de reintentar"
+          },
+          {
+            "en": "Treat it as a permanent failure",
+            "pt-BR": "Tratar como falha permanente",
+            "es": "Tratarlo como un fallo permanente"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "Retry-After says how long to wait; retrying earlier only adds load, and rotating keys to dodge a limit breaks the API's terms.",
+          "pt-BR": "O Retry-After diz quanto esperar; tentar antes só aumenta a carga, e trocar de chave para fugir do limite viola os termos da API.",
+          "es": "Retry-After indica cuánto esperar; reintentar antes solo añade carga, y cambiar de clave para esquivar el límite incumple los términos de la API."
+        }
+      },
+      {
+        "id": "quiz-mid-09",
+        "lesson": "m06.cache-control",
+        "prompt": {
+          "en": "What does Cache-Control: no-cache mean?",
+          "pt-BR": "O que Cache-Control: no-cache significa?",
+          "es": "¿Qué significa Cache-Control: no-cache?"
+        },
+        "options": [
+          {
+            "en": "Never store the response",
+            "pt-BR": "Nunca guardar a resposta",
+            "es": "No guardar nunca la respuesta"
+          },
+          {
+            "en": "Store it, but revalidate with the server before every reuse",
+            "pt-BR": "Guardar, mas revalidar com o servidor antes de cada reuso",
+            "es": "Guardarla, pero revalidar con el servidor antes de cada reutilización"
+          },
+          {
+            "en": "Store it only in the browser",
+            "pt-BR": "Guardar só no navegador",
+            "es": "Guardarla solo en el navegador"
+          },
+          {
+            "en": "Store it for one hour",
+            "pt-BR": "Guardar por uma hora",
+            "es": "Guardarla durante una hora"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "no-cache allows storing but requires revalidation; no-store forbids storing; private limits storage to the user's browser. The profile resource sends private, no-cache with 200.",
+          "pt-BR": "no-cache permite guardar, mas exige revalidação; no-store proíbe guardar; private limita o armazenamento ao navegador do usuário. O recurso de perfil envia private, no-cache com 200.",
+          "es": "no-cache permite guardar pero exige revalidación; no-store prohíbe guardar; private limita el almacenamiento al navegador del usuario. El recurso de perfil envía private, no-cache con 200."
+        },
+        "check": {
+          "command": "curl -i http://127.0.0.1:8080/lab/cache/profile",
+          "status": 200
+        }
+      },
+      {
+        "id": "quiz-mid-10",
+        "lesson": "m06.conditional-requests",
+        "prompt": {
+          "en": "A PUT to /lab/settings has no If-Match header. What does the Practice API answer?",
+          "pt-BR": "Um PUT em /lab/settings não tem cabeçalho If-Match. O que a Practice API responde?",
+          "es": "Un PUT a /lab/settings no tiene cabecera If-Match. ¿Qué responde la Practice API?"
+        },
+        "options": [
+          {
+            "en": "200, and the settings change",
+            "pt-BR": "200, e as configurações mudam",
+            "es": "200, y la configuración cambia"
+          },
+          {
+            "en": "412 Precondition Failed",
+            "pt-BR": "412 Precondition Failed",
+            "es": "412 Precondition Failed"
+          },
+          {
+            "en": "428 Precondition Required",
+            "pt-BR": "428 Precondition Required",
+            "es": "428 Precondition Required"
+          },
+          {
+            "en": "409 Conflict",
+            "pt-BR": "409 Conflict",
+            "es": "409 Conflict"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "The resource requires a precondition, so a missing If-Match gives 428. A stale ETag in If-Match gives 412.",
+          "pt-BR": "O recurso exige uma pré-condição, então um If-Match ausente dá 428. Um ETag desatualizado no If-Match dá 412.",
+          "es": "El recurso exige una precondición, así que un If-Match ausente da 428. Un ETag desactualizado en If-Match da 412."
+        },
+        "check": {
+          "command": "curl -i -X PUT -H 'Content-Type: application/json' -d '{\"lowStockThreshold\":8}' http://127.0.0.1:8080/lab/settings",
+          "status": 428
+        }
+      },
+      {
+        "id": "quiz-mid-11",
+        "lesson": "m06.compression",
+        "prompt": {
+          "en": "Which response header tells caches that a compressed and an uncompressed version exist?",
+          "pt-BR": "Qual cabeçalho de resposta diz aos caches que existem uma versão comprimida e outra sem compressão?",
+          "es": "¿Qué cabecera de respuesta indica a las cachés que existen una versión comprimida y otra sin comprimir?"
+        },
+        "options": [
+          {
+            "en": "Content-Length",
+            "pt-BR": "Content-Length",
+            "es": "Content-Length"
+          },
+          {
+            "en": "ETag",
+            "pt-BR": "ETag",
+            "es": "ETag"
+          },
+          {
+            "en": "Accept-Encoding",
+            "pt-BR": "Accept-Encoding",
+            "es": "Accept-Encoding"
+          },
+          {
+            "en": "Vary: Accept-Encoding",
+            "pt-BR": "Vary: Accept-Encoding",
+            "es": "Vary: Accept-Encoding"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "Vary: Accept-Encoding makes caches keep one copy per Accept-Encoding value. Accept-Encoding itself is a request header. The report answers 200 either way.",
+          "pt-BR": "Vary: Accept-Encoding faz os caches guardarem uma cópia por valor de Accept-Encoding. O Accept-Encoding em si é um cabeçalho de requisição. O relatório responde 200 nos dois casos.",
+          "es": "Vary: Accept-Encoding hace que las cachés guarden una copia por valor de Accept-Encoding. Accept-Encoding en sí es una cabecera de solicitud. El informe responde 200 en ambos casos."
+        },
+        "check": {
+          "command": "curl -i --compressed http://127.0.0.1:8080/lab/report",
+          "status": 200
+        }
+      },
+      {
+        "id": "quiz-mid-12",
+        "lesson": "m06.retries-backoff",
+        "prompt": {
+          "en": "Which request is safe to retry automatically after a 503?",
+          "pt-BR": "Qual requisição é segura para repetir automaticamente depois de um 503?",
+          "es": "¿Qué solicitud es segura para reintentar automáticamente tras un 503?"
+        },
+        "options": [
+          {
+            "en": "A GET, with backoff and the Retry-After delay",
+            "pt-BR": "Um GET, com backoff e o atraso do Retry-After",
+            "es": "Un GET, con backoff y la espera de Retry-After"
+          },
+          {
+            "en": "A POST without an Idempotency-Key",
+            "pt-BR": "Um POST sem Idempotency-Key",
+            "es": "Un POST sin Idempotency-Key"
+          },
+          {
+            "en": "Any request, immediately and without limit",
+            "pt-BR": "Qualquer requisição, na hora e sem limite",
+            "es": "Cualquier solicitud, enseguida y sin límite"
+          },
+          {
+            "en": "None; 503 is never temporary",
+            "pt-BR": "Nenhuma; 503 nunca é temporário",
+            "es": "Ninguna; 503 nunca es temporal"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "Idempotent requests can be retried with capped backoff; a POST needs an Idempotency-Key first. /lab/flaky answers 503 with Retry-After: 1 on the first call.",
+          "pt-BR": "Requisições idempotentes podem ser repetidas com backoff limitado; um POST precisa antes de uma Idempotency-Key. /lab/flaky responde 503 com Retry-After: 1 na primeira chamada.",
+          "es": "Las solicitudes idempotentes se pueden reintentar con backoff limitado; un POST necesita antes una Idempotency-Key. /lab/flaky responde 503 con Retry-After: 1 en la primera llamada."
+        },
+        "check": {
+          "command": "curl -i http://127.0.0.1:8080/lab/flaky",
+          "status": 503
+        }
+      }
+    ],
+    "senior": [
+      {
+        "id": "quiz-senior-01",
+        "lesson": "m04.versioning",
+        "prompt": {
+          "en": "Which change to a published response is breaking for existing clients?",
+          "pt-BR": "Qual mudança em uma resposta publicada quebra clientes existentes?",
+          "es": "¿Qué cambio en una respuesta publicada rompe a los clientes existentes?"
+        },
+        "options": [
+          {
+            "en": "Adding a new optional field",
+            "pt-BR": "Acrescentar um novo campo opcional",
+            "es": "Añadir un nuevo campo opcional"
+          },
+          {
+            "en": "Adding a new endpoint",
+            "pt-BR": "Acrescentar um novo endpoint",
+            "es": "Añadir un nuevo endpoint"
+          },
+          {
+            "en": "Documenting an existing header",
+            "pt-BR": "Documentar um cabeçalho existente",
+            "es": "Documentar una cabecera existente"
+          },
+          {
+            "en": "Removing or renaming a field clients read",
+            "pt-BR": "Remover ou renomear um campo que os clientes leem",
+            "es": "Eliminar o renombrar un campo que leen los clientes"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "Removing or renaming a field breaks readers; additions are compatible for tolerant clients. Breaking changes need a new version and a deprecation period.",
+          "pt-BR": "Remover ou renomear um campo quebra quem o lê; acréscimos são compatíveis para clientes tolerantes. Mudanças que quebram exigem nova versão e um período de descontinuação.",
+          "es": "Eliminar o renombrar un campo rompe a quien lo lee; las adiciones son compatibles para clientes tolerantes. Los cambios que rompen exigen una versión nueva y un periodo de retirada."
+        }
+      },
+      {
+        "id": "quiz-senior-02",
+        "lesson": "m04.versioning",
+        "prompt": {
+          "en": "Which response headers announce that an endpoint is deprecated and when it will stop working?",
+          "pt-BR": "Quais cabeçalhos de resposta anunciam que um endpoint está descontinuado e quando deixará de funcionar?",
+          "es": "¿Qué cabeceras de respuesta anuncian que un endpoint está obsoleto y cuándo dejará de funcionar?"
+        },
+        "options": [
+          {
+            "en": "Cache-Control and Expires",
+            "pt-BR": "Cache-Control e Expires",
+            "es": "Cache-Control y Expires"
+          },
+          {
+            "en": "Deprecation and Sunset",
+            "pt-BR": "Deprecation e Sunset",
+            "es": "Deprecation y Sunset"
+          },
+          {
+            "en": "Retry-After and Warning",
+            "pt-BR": "Retry-After e Warning",
+            "es": "Retry-After y Warning"
+          },
+          {
+            "en": "Allow and Vary",
+            "pt-BR": "Allow e Vary",
+            "es": "Allow y Vary"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "Deprecation (RFC 9745) marks the resource as deprecated and Sunset (RFC 8594) gives the date it goes away; a Link can point to migration notes.",
+          "pt-BR": "Deprecation (RFC 9745) marca o recurso como descontinuado e Sunset (RFC 8594) dá a data em que ele sai; um Link pode apontar para notas de migração.",
+          "es": "Deprecation (RFC 9745) marca el recurso como obsoleto y Sunset (RFC 8594) indica la fecha en que desaparece; un Link puede apuntar a notas de migración."
+        }
+      },
+      {
+        "id": "quiz-senior-03",
+        "lesson": "m05.api-security-risks",
+        "prompt": {
+          "en": "A user changes the id in /orders/123 to /orders/124 and sees another customer's order. Which risk is this?",
+          "pt-BR": "Um usuário troca o id em /orders/123 para /orders/124 e vê o pedido de outro cliente. Que risco é esse?",
+          "es": "Un usuario cambia el id en /orders/123 por /orders/124 y ve el pedido de otro cliente. ¿Qué riesgo es este?"
+        },
+        "options": [
+          {
+            "en": "Missing rate limiting",
+            "pt-BR": "Falta de rate limiting",
+            "es": "Falta de rate limiting"
+          },
+          {
+            "en": "Cross-site scripting",
+            "pt-BR": "Cross-site scripting",
+            "es": "Cross-site scripting"
+          },
+          {
+            "en": "Broken object level authorization",
+            "pt-BR": "Broken object level authorization",
+            "es": "Broken object level authorization"
+          },
+          {
+            "en": "Weak TLS configuration",
+            "pt-BR": "Configuração fraca de TLS",
+            "es": "Configuración débil de TLS"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "Authentication passed, but the server never checked that this user may read this object. Check ownership on every object access.",
+          "pt-BR": "A autenticação passou, mas o servidor nunca conferiu se este usuário pode ler este objeto. Confira a posse em todo acesso a objeto.",
+          "es": "La autenticación pasó, pero el servidor nunca comprobó que este usuario pueda leer este objeto. Comprueba la propiedad en cada acceso a un objeto."
+        }
+      },
+      {
+        "id": "quiz-senior-04",
+        "lesson": "m05.api-security-risks",
+        "prompt": {
+          "en": "A valid read-only API key calls /lab/admin. Which answer shows least privilege working?",
+          "pt-BR": "Uma chave de API válida, só de leitura, chama /lab/admin. Qual resposta mostra o menor privilégio funcionando?",
+          "es": "Una clave de API válida de solo lectura llama a /lab/admin. ¿Qué respuesta muestra que el mínimo privilegio funciona?"
+        },
+        "options": [
+          {
+            "en": "403, because the key is known but lacks the admin scope",
+            "pt-BR": "403, porque a chave é conhecida, mas não tem o scope admin",
+            "es": "403, porque la clave es conocida pero no tiene el scope admin"
+          },
+          {
+            "en": "200, because the key is valid",
+            "pt-BR": "200, porque a chave é válida",
+            "es": "200, porque la clave es válida"
+          },
+          {
+            "en": "401, because API keys are never accepted",
+            "pt-BR": "401, porque chaves de API nunca são aceitas",
+            "es": "401, porque las claves de API nunca se aceptan"
+          },
+          {
+            "en": "404, to hide every admin feature from all users",
+            "pt-BR": "404, para esconder toda função de admin de todos os usuários",
+            "es": "404, para ocultar toda función de admin a todos los usuarios"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "The caller is authenticated, so 401 is wrong; the permission is missing, so the answer is 403 and nothing runs.",
+          "pt-BR": "Quem chama está autenticado, então 401 está errado; falta a permissão, então a resposta é 403 e nada é executado.",
+          "es": "Quien llama está autenticado, así que 401 es incorrecto; falta el permiso, así que la respuesta es 403 y no se ejecuta nada."
+        },
+        "check": {
+          "command": "curl -i -H 'X-API-Key: practice-key-0001' http://127.0.0.1:8080/lab/admin",
+          "status": 403
+        }
+      },
+      {
+        "id": "quiz-senior-05",
+        "lesson": "m06.webhooks",
+        "prompt": {
+          "en": "How should a receiver verify a signed webhook?",
+          "pt-BR": "Como um receptor deve verificar um webhook assinado?",
+          "es": "¿Cómo debe verificar un receptor un webhook firmado?"
+        },
+        "options": [
+          {
+            "en": "Check that the sender IP looks familiar",
+            "pt-BR": "Conferir se o IP do remetente parece conhecido",
+            "es": "Comprobar que la IP del remitente parece conocida"
+          },
+          {
+            "en": "Recompute the HMAC over the id, timestamp and raw body, compare in constant time and reject old timestamps",
+            "pt-BR": "Recalcular o HMAC sobre id, timestamp e corpo cru, comparar em tempo constante e rejeitar timestamps antigos",
+            "es": "Recalcular el HMAC sobre el id, el timestamp y el cuerpo crudo, comparar en tiempo constante y rechazar timestamps antiguos"
+          },
+          {
+            "en": "Parse the JSON first and sign the parsed object",
+            "pt-BR": "Interpretar o JSON primeiro e assinar o objeto interpretado",
+            "es": "Interpretar primero el JSON y firmar el objeto interpretado"
+          },
+          {
+            "en": "Accept it if the signature header is present",
+            "pt-BR": "Aceitar se o cabeçalho de assinatura estiver presente",
+            "es": "Aceptarlo si la cabecera de firma está presente"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "The signature covers the exact bytes received; parsing first changes them. A missing signature header is answered with 400.",
+          "pt-BR": "A assinatura cobre os bytes exatos recebidos; interpretar antes os altera. Um cabeçalho de assinatura ausente é respondido com 400.",
+          "es": "La firma cubre los bytes exactos recibidos; interpretar antes los cambia. Una cabecera de firma ausente se responde con 400."
+        },
+        "check": {
+          "command": "curl -i -H 'Content-Type: application/json' -H 'Webhook-Id: evt_0001' -H 'Webhook-Timestamp: 1798200000' -d '{\"type\":\"stock.low\",\"productId\":3,\"quantity\":4}' http://127.0.0.1:8080/lab/webhooks",
+          "status": 400
+        }
+      },
+      {
+        "id": "quiz-senior-06",
+        "lesson": "m06.webhooks",
+        "prompt": {
+          "en": "The same webhook event id arrives twice. What should the receiver do?",
+          "pt-BR": "O mesmo id de evento de webhook chega duas vezes. O que o receptor deve fazer?",
+          "es": "El mismo id de evento de webhook llega dos veces. ¿Qué debe hacer el receptor?"
+        },
+        "options": [
+          {
+            "en": "Acknowledge it and skip the work already done for that id",
+            "pt-BR": "Confirmar o recebimento e pular o trabalho já feito para aquele id",
+            "es": "Confirmar la recepción y omitir el trabajo ya hecho para ese id"
+          },
+          {
+            "en": "Process it again, since retries never happen",
+            "pt-BR": "Processar de novo, já que retries nunca acontecem",
+            "es": "Procesarlo otra vez, ya que los reintentos nunca ocurren"
+          },
+          {
+            "en": "Answer 500 so the sender stops",
+            "pt-BR": "Responder 500 para o remetente parar",
+            "es": "Responder 500 para que el remitente se detenga"
+          },
+          {
+            "en": "Disable the webhook",
+            "pt-BR": "Desativar o webhook",
+            "es": "Desactivar el webhook"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "Delivery is at least once, so duplicates are normal; store processed ids and answer success without repeating side effects.",
+          "pt-BR": "A entrega é pelo menos uma vez, então duplicatas são normais; guarde os ids processados e responda sucesso sem repetir efeitos colaterais.",
+          "es": "La entrega es al menos una vez, así que los duplicados son normales; guarda los ids procesados y responde éxito sin repetir efectos secundarios."
+        }
+      },
+      {
+        "id": "quiz-senior-07",
+        "lesson": "m06.observability",
+        "prompt": {
+          "en": "Why send an X-Request-ID header with a request?",
+          "pt-BR": "Por que enviar um cabeçalho X-Request-ID com uma requisição?",
+          "es": "¿Por qué enviar una cabecera X-Request-ID con una solicitud?"
+        },
+        "options": [
+          {
+            "en": "To authenticate the client",
+            "pt-BR": "Para autenticar o cliente",
+            "es": "Para autenticar al cliente"
+          },
+          {
+            "en": "To make the response cacheable",
+            "pt-BR": "Para tornar a resposta cacheável",
+            "es": "Para hacer la respuesta cacheable"
+          },
+          {
+            "en": "To bypass rate limits",
+            "pt-BR": "Para contornar limites de taxa",
+            "es": "Para eludir los límites de tasa"
+          },
+          {
+            "en": "To find the same request in client and server logs",
+            "pt-BR": "Para achar a mesma requisição nos logs do cliente e do servidor",
+            "es": "Para encontrar la misma solicitud en los logs del cliente y del servidor"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "A request id correlates one call across systems; the trace resource echoes it with 200. It carries no authority.",
+          "pt-BR": "Um id de requisição correlaciona uma chamada entre sistemas; o recurso de trace o devolve com 200. Ele não dá nenhuma autoridade.",
+          "es": "Un id de solicitud correlaciona una llamada entre sistemas; el recurso de trace lo devuelve con 200. No otorga ninguna autoridad."
+        },
+        "check": {
+          "command": "curl -i -H 'X-Request-ID: checkout-42' http://127.0.0.1:8080/lab/trace",
+          "status": 200
+        }
+      },
+      {
+        "id": "quiz-senior-08",
+        "lesson": "m06.observability",
+        "prompt": {
+          "en": "A client puts its token in the query string. Why is that a problem even over HTTPS?",
+          "pt-BR": "Um cliente coloca o token na query string. Por que isso é um problema mesmo com HTTPS?",
+          "es": "Un cliente pone su token en la query string. ¿Por qué es un problema incluso con HTTPS?"
+        },
+        "options": [
+          {
+            "en": "HTTPS does not encrypt query strings",
+            "pt-BR": "HTTPS não criptografa query strings",
+            "es": "HTTPS no cifra las query strings"
+          },
+          {
+            "en": "Servers cannot read query strings",
+            "pt-BR": "Servidores não conseguem ler query strings",
+            "es": "Los servidores no pueden leer las query strings"
+          },
+          {
+            "en": "URLs are written to logs, histories and Referer headers",
+            "pt-BR": "URLs são gravadas em logs, históricos e cabeçalhos Referer",
+            "es": "Las URL se escriben en logs, historiales y cabeceras Referer"
+          },
+          {
+            "en": "Tokens in URLs expire faster",
+            "pt-BR": "Tokens em URLs expiram mais rápido",
+            "es": "Los tokens en URL caducan antes"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "TLS protects the URL on the wire, but endpoints keep it in many places. Send tokens in the Authorization header and redact them from logs.",
+          "pt-BR": "O TLS protege a URL no caminho, mas as pontas a guardam em muitos lugares. Envie tokens no cabeçalho Authorization e oculte-os nos logs.",
+          "es": "TLS protege la URL en tránsito, pero los extremos la guardan en muchos sitios. Envía los tokens en la cabecera Authorization y ocúltalos en los logs."
+        }
+      },
+      {
+        "id": "quiz-senior-09",
+        "lesson": "m07.other-api-styles",
+        "prompt": {
+          "en": "A GraphQL call answers HTTP 200 with an errors array. What should the client conclude?",
+          "pt-BR": "Uma chamada GraphQL responde HTTP 200 com um array errors. O que o cliente deve concluir?",
+          "es": "Una llamada GraphQL responde HTTP 200 con un array errors. ¿Qué debe concluir el cliente?"
+        },
+        "options": [
+          {
+            "en": "The operation may have failed; read the errors array, not only the status",
+            "pt-BR": "A operação pode ter falhado; leia o array errors, não só o status",
+            "es": "La operación puede haber fallado; lee el array errors, no solo el estado"
+          },
+          {
+            "en": "Everything succeeded, because the status is 200",
+            "pt-BR": "Tudo deu certo, porque o status é 200",
+            "es": "Todo salió bien, porque el estado es 200"
+          },
+          {
+            "en": "The server is misconfigured",
+            "pt-BR": "O servidor está mal configurado",
+            "es": "El servidor está mal configurado"
+          },
+          {
+            "en": "The request must be retried",
+            "pt-BR": "A requisição precisa ser repetida",
+            "es": "La solicitud debe repetirse"
+          }
+        ],
+        "answer": 0,
+        "explanation": {
+          "en": "Many GraphQL servers report field errors inside a 200 response, sometimes with partial data, so status-only checks miss failures.",
+          "pt-BR": "Muitos servidores GraphQL informam erros de campo dentro de uma resposta 200, às vezes com dados parciais, então checagens só de status deixam falhas passarem.",
+          "es": "Muchos servidores GraphQL informan errores de campo dentro de una respuesta 200, a veces con datos parciales, así que comprobar solo el estado deja pasar fallos."
+        }
+      },
+      {
+        "id": "quiz-senior-10",
+        "lesson": "m06.retries-backoff",
+        "prompt": {
+          "en": "Thousands of clients retry a failed service at the same fixed intervals. What reduces the spike?",
+          "pt-BR": "Milhares de clientes repetem chamadas a um serviço que falhou nos mesmos intervalos fixos. O que reduz o pico?",
+          "es": "Miles de clientes reintentan contra un servicio caído a los mismos intervalos fijos. ¿Qué reduce el pico?"
+        },
+        "options": [
+          {
+            "en": "Shorter timeouts",
+            "pt-BR": "Timeouts mais curtos",
+            "es": "Timeouts más cortos"
+          },
+          {
+            "en": "More retries per client",
+            "pt-BR": "Mais retries por cliente",
+            "es": "Más reintentos por cliente"
+          },
+          {
+            "en": "Retrying POST requests as well",
+            "pt-BR": "Repetir também requisições POST",
+            "es": "Reintentar también las solicitudes POST"
+          },
+          {
+            "en": "Exponential backoff with random jitter and a retry budget",
+            "pt-BR": "Backoff exponencial com jitter aleatório e um orçamento de retries",
+            "es": "Backoff exponencial con jitter aleatorio y un presupuesto de reintentos"
+          }
+        ],
+        "answer": 3,
+        "explanation": {
+          "en": "Jitter spreads retries over time and a budget caps the extra load, so the service can recover.",
+          "pt-BR": "O jitter espalha os retries no tempo e o orçamento limita a carga extra, para que o serviço possa se recuperar.",
+          "es": "El jitter reparte los reintentos en el tiempo y el presupuesto limita la carga extra, para que el servicio pueda recuperarse."
+        }
+      },
+      {
+        "id": "quiz-senior-11",
+        "lesson": "m06.http-caching",
+        "prompt": {
+          "en": "A response contains one user's account data and passes through a CDN. Which Cache-Control fits?",
+          "pt-BR": "Uma resposta contém dados da conta de um usuário e passa por uma CDN. Qual Cache-Control é adequado?",
+          "es": "Una respuesta contiene datos de la cuenta de un usuario y pasa por una CDN. ¿Qué Cache-Control encaja?"
+        },
+        "options": [
+          {
+            "en": "public, max-age=3600",
+            "pt-BR": "public, max-age=3600",
+            "es": "public, max-age=3600"
+          },
+          {
+            "en": "s-maxage=600",
+            "pt-BR": "s-maxage=600",
+            "es": "s-maxage=600"
+          },
+          {
+            "en": "private, or no-store if it must not be kept at all",
+            "pt-BR": "private, ou no-store se não puder ser guardada de jeito nenhum",
+            "es": "private, o no-store si no debe guardarse en absoluto"
+          },
+          {
+            "en": "No header, so caches decide",
+            "pt-BR": "Nenhum cabeçalho, para os caches decidirem",
+            "es": "Ninguna cabecera, para que decidan las cachés"
+          }
+        ],
+        "answer": 2,
+        "explanation": {
+          "en": "Shared caches must not store personal data; private keeps it to the user's browser and no-store keeps it nowhere. The profile resource answers 200 with private, no-cache.",
+          "pt-BR": "Caches compartilhados não devem guardar dados pessoais; private os limita ao navegador do usuário e no-store não os guarda em lugar nenhum. O recurso de perfil responde 200 com private, no-cache.",
+          "es": "Las cachés compartidas no deben guardar datos personales; private los limita al navegador del usuario y no-store no los guarda en ningún sitio. El recurso de perfil responde 200 con private, no-cache."
+        },
+        "check": {
+          "command": "curl -i http://127.0.0.1:8080/lab/cache/profile",
+          "status": 200
+        }
+      },
+      {
+        "id": "quiz-senior-12",
+        "lesson": "m07.contract-testing",
+        "prompt": {
+          "en": "The provider adds a new field to a response. How should a well-written client react?",
+          "pt-BR": "O provedor acrescenta um novo campo a uma resposta. Como um cliente bem escrito deve reagir?",
+          "es": "El proveedor añade un campo nuevo a una respuesta. ¿Cómo debe reaccionar un cliente bien escrito?"
+        },
+        "options": [
+          {
+            "en": "Fail validation, because the field is unknown",
+            "pt-BR": "Falhar na validação, porque o campo é desconhecido",
+            "es": "Fallar la validación, porque el campo es desconocido"
+          },
+          {
+            "en": "Ignore the field it does not use, as a tolerant reader",
+            "pt-BR": "Ignorar o campo que não usa, como um leitor tolerante",
+            "es": "Ignorar el campo que no usa, como un lector tolerante"
+          },
+          {
+            "en": "Retry until the field disappears",
+            "pt-BR": "Repetir até o campo sumir",
+            "es": "Reintentar hasta que el campo desaparezca"
+          },
+          {
+            "en": "Switch to an older API version",
+            "pt-BR": "Trocar para uma versão antiga da API",
+            "es": "Cambiar a una versión antigua de la API"
+          }
+        ],
+        "answer": 1,
+        "explanation": {
+          "en": "Clients should depend only on the fields they use, so providers can add fields without a new version. Contract tests check the fields consumers rely on.",
+          "pt-BR": "Clientes devem depender só dos campos que usam, para que provedores possam acrescentar campos sem nova versão. Testes de contrato verificam os campos de que os consumidores dependem.",
+          "es": "Los clientes deben depender solo de los campos que usan, para que los proveedores puedan añadir campos sin una versión nueva. Las pruebas de contrato comprueban los campos de los que dependen los consumidores."
+        }
+      }
+    ]
+  },
+  "challenges": {
+    "junior": [
+      {
+        "id": "challenge-junior-01",
+        "lessons": [
+          "m01.get-and-head",
+          "m00.reading-an-exchange"
+        ],
+        "title": {
+          "en": "Read one product",
+          "pt-BR": "Ler um produto",
+          "es": "Leer un producto"
+        },
+        "task": {
+          "en": "Fetch product 3 with its status line and headers, then name its category, its media type and how caches may treat it.",
+          "pt-BR": "Busque o produto 3 com a linha de status e os cabeçalhos, depois diga a categoria, o media type e como os caches podem tratá-lo.",
+          "es": "Obtén el producto 3 con la línea de estado y las cabeceras, y luego indica su categoría, su media type y cómo pueden tratarlo las cachés."
+        },
+        "hint": {
+          "en": "curl -i shows the headers before the body; look for Content-Type and Cache-Control.",
+          "pt-BR": "O curl -i mostra os cabeçalhos antes do corpo; procure Content-Type e Cache-Control.",
+          "es": "curl -i muestra las cabeceras antes del cuerpo; busca Content-Type y Cache-Control."
+        },
+        "solution": {
+          "command": "curl -i http://127.0.0.1:8080/products/3",
+          "status": 200
+        },
+        "explanation": {
+          "en": "The answer is 200 with application/json and Cache-Control: no-store, so no cache may keep it; the category is in the body.",
+          "pt-BR": "A resposta é 200 com application/json e Cache-Control: no-store, então nenhum cache pode guardá-la; a categoria está no corpo.",
+          "es": "La respuesta es 200 con application/json y Cache-Control: no-store, así que ninguna caché puede guardarla; la categoría está en el cuerpo."
+        }
+      },
+      {
+        "id": "challenge-junior-02",
+        "lessons": [
+          "m01.post"
+        ],
+        "title": {
+          "en": "Create a product",
+          "pt-BR": "Criar um produto",
+          "es": "Crear un producto"
+        },
+        "task": {
+          "en": "Create the product TOL-003, Cable crimper, in the tools category at 2990 cents with 25 units, and find the URL of the new product in the response.",
+          "pt-BR": "Crie o produto TOL-003, Cable crimper, na categoria tools, a 2990 centavos, com 25 unidades, e encontre na resposta a URL do novo produto.",
+          "es": "Crea el producto TOL-003, Cable crimper, en la categoría tools a 2990 céntimos con 25 unidades, y encuentra en la respuesta la URL del nuevo producto."
+        },
+        "hint": {
+          "en": "Send JSON with a Content-Type header and read the Location header.",
+          "pt-BR": "Envie JSON com um cabeçalho Content-Type e leia o cabeçalho Location.",
+          "es": "Envía JSON con una cabecera Content-Type y lee la cabecera Location."
+        },
+        "solution": {
+          "command": "curl -i -H 'Content-Type: application/json' -d '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+          "status": 201
+        },
+        "explanation": {
+          "en": "The API answers 201 Created and Location: /products/7 on a fresh server.",
+          "pt-BR": "A API responde 201 Created e Location: /products/7 em um servidor novo.",
+          "es": "La API responde 201 Created y Location: /products/7 en un servidor nuevo."
+        }
+      },
+      {
+        "id": "challenge-junior-03",
+        "lessons": [
+          "m02.problem-details",
+          "m02.diagnosing-failures"
+        ],
+        "title": {
+          "en": "Read a problem detail",
+          "pt-BR": "Ler um problem detail",
+          "es": "Leer un problem detail"
+        },
+        "task": {
+          "en": "Ask for product 999 and explain the error using only the fields of the response body.",
+          "pt-BR": "Peça o produto 999 e explique o erro usando só os campos do corpo da resposta.",
+          "es": "Pide el producto 999 y explica el error usando solo los campos del cuerpo de la respuesta."
+        },
+        "hint": {
+          "en": "Check Content-Type first: application/problem+json has type, title, status and detail.",
+          "pt-BR": "Confira primeiro o Content-Type: application/problem+json tem type, title, status e detail.",
+          "es": "Revisa primero el Content-Type: application/problem+json tiene type, title, status y detail."
+        },
+        "solution": {
+          "command": "curl -i http://127.0.0.1:8080/products/999",
+          "status": 404
+        },
+        "explanation": {
+          "en": "The answer is 404 with a problem detail; detail says no product has this id, and the status in the body matches the status line.",
+          "pt-BR": "A resposta é 404 com um problem detail; o detail diz que nenhum produto tem esse id, e o status no corpo coincide com a linha de status.",
+          "es": "La respuesta es 404 con un problem detail; detail indica que ningún producto tiene ese id, y el estado del cuerpo coincide con la línea de estado."
+        }
+      },
+      {
+        "id": "challenge-junior-04",
+        "lessons": [
+          "m01.query-strings"
+        ],
+        "title": {
+          "en": "Search with a space",
+          "pt-BR": "Buscar com um espaço",
+          "es": "Buscar con un espacio"
+        },
+        "task": {
+          "en": "Search the products whose name contains box large, letting curl encode the space for you.",
+          "pt-BR": "Busque os produtos cujo nome contém box large, deixando o curl codificar o espaço por você.",
+          "es": "Busca los productos cuyo nombre contiene box large, dejando que curl codifique el espacio por ti."
+        },
+        "hint": {
+          "en": "Combine -G with --data-urlencode so the value goes into the query string.",
+          "pt-BR": "Combine -G com --data-urlencode para o valor ir para a query string.",
+          "es": "Combina -G con --data-urlencode para que el valor vaya a la query string."
+        },
+        "solution": {
+          "command": "curl -G --data-urlencode 'q=box large' http://127.0.0.1:8080/products",
+          "status": 200
+        },
+        "explanation": {
+          "en": "curl sends q=box%20large and the API answers 200 with the matching products.",
+          "pt-BR": "O curl envia q=box%20large e a API responde 200 com os produtos correspondentes.",
+          "es": "curl envía q=box%20large y la API responde 200 con los productos que coinciden."
+        }
+      }
+    ],
+    "mid-level": [
+      {
+        "id": "challenge-mid-01",
+        "lessons": [
+          "m06.conditional-requests",
+          "m06.http-caching"
+        ],
+        "title": {
+          "en": "Revalidate the catalog",
+          "pt-BR": "Revalidar o catálogo",
+          "es": "Revalidar el catálogo"
+        },
+        "task": {
+          "en": "You hold the catalog with ETag \"catalog-v1\". Ask whether it changed without downloading it again.",
+          "pt-BR": "Você tem o catálogo com ETag \"catalog-v1\". Pergunte se ele mudou sem baixá-lo de novo.",
+          "es": "Tienes el catálogo con ETag \"catalog-v1\". Pregunta si cambió sin descargarlo otra vez."
+        },
+        "hint": {
+          "en": "Send the ETag, quotes included, in If-None-Match.",
+          "pt-BR": "Envie o ETag, com as aspas, no If-None-Match.",
+          "es": "Envía el ETag, con las comillas, en If-None-Match."
+        },
+        "solution": {
+          "command": "curl -i -H 'If-None-Match: \"catalog-v1\"' http://127.0.0.1:8080/lab/cache/catalog",
+          "status": 304
+        },
+        "explanation": {
+          "en": "304 Not Modified has no body: keep using your copy.",
+          "pt-BR": "304 Not Modified não tem corpo: continue usando sua cópia.",
+          "es": "304 Not Modified no tiene cuerpo: sigue usando tu copia."
+        }
+      },
+      {
+        "id": "challenge-mid-02",
+        "lessons": [
+          "m06.conditional-requests"
+        ],
+        "title": {
+          "en": "Update without losing changes",
+          "pt-BR": "Atualizar sem perder mudanças",
+          "es": "Actualizar sin perder cambios"
+        },
+        "task": {
+          "en": "Set lowStockThreshold to 8 on /lab/settings so that the change is refused if someone changed the settings since your read of version settings-v1.",
+          "pt-BR": "Defina lowStockThreshold como 8 em /lab/settings de modo que a mudança seja recusada se alguém tiver mudado as configurações desde sua leitura da versão settings-v1.",
+          "es": "Pon lowStockThreshold en 8 en /lab/settings de modo que el cambio se rechace si alguien cambió la configuración desde tu lectura de la versión settings-v1."
+        },
+        "hint": {
+          "en": "Use PUT with If-Match carrying the ETag you read.",
+          "pt-BR": "Use PUT com If-Match levando o ETag que você leu.",
+          "es": "Usa PUT con If-Match llevando el ETag que leíste."
+        },
+        "solution": {
+          "command": "curl -i -X PUT -H 'Content-Type: application/json' -H 'If-Match: \"settings-v1\"' -d '{\"lowStockThreshold\":8}' http://127.0.0.1:8080/lab/settings",
+          "status": 200
+        },
+        "explanation": {
+          "en": "The first update answers 200 with a new ETag; repeating it with settings-v1 would now get 412.",
+          "pt-BR": "A primeira atualização responde 200 com um novo ETag; repeti-la com settings-v1 agora daria 412.",
+          "es": "La primera actualización responde 200 con un ETag nuevo; repetirla con settings-v1 ahora daría 412."
+        }
+      },
+      {
+        "id": "challenge-mid-03",
+        "lessons": [
+          "m04.pagination"
+        ],
+        "title": {
+          "en": "Follow the next page",
+          "pt-BR": "Seguir a próxima página",
+          "es": "Seguir la página siguiente"
+        },
+        "task": {
+          "en": "List products two at a time and fetch the second page using the link the first page gives you.",
+          "pt-BR": "Liste os produtos de dois em dois e busque a segunda página usando o link que a primeira página fornece.",
+          "es": "Lista los productos de dos en dos y obtén la segunda página usando el enlace que te da la primera."
+        },
+        "hint": {
+          "en": "The first page sends a Link header with rel=\"next\"; copy its URL as is.",
+          "pt-BR": "A primeira página envia um cabeçalho Link com rel=\"next\"; copie a URL dele como está.",
+          "es": "La primera página envía una cabecera Link con rel=\"next\"; copia su URL tal cual."
+        },
+        "solution": {
+          "command": "curl -i 'http://127.0.0.1:8080/products?limit=2&cursor=eyJmIjoiIiwiayI6WzIsMl19'",
+          "status": 200
+        },
+        "explanation": {
+          "en": "The second page answers 200 with products 3 and 4 and another next link; never build the cursor yourself.",
+          "pt-BR": "A segunda página responde 200 com os produtos 3 e 4 e outro link next; nunca monte o cursor por conta própria.",
+          "es": "La segunda página responde 200 con los productos 3 y 4 y otro enlace next; nunca construyas el cursor por tu cuenta."
+        }
+      },
+      {
+        "id": "challenge-mid-04",
+        "lessons": [
+          "m05.bearer-tokens",
+          "m05.authn-vs-authz"
+        ],
+        "title": {
+          "en": "Call with a bearer token",
+          "pt-BR": "Chamar com um token bearer",
+          "es": "Llamar con un token bearer"
+        },
+        "task": {
+          "en": "Ask /lab/whoami who you are, authenticating with the published practice token practice-token-reader.",
+          "pt-BR": "Pergunte a /lab/whoami quem você é, autenticando com o token de prática publicado practice-token-reader.",
+          "es": "Pregunta a /lab/whoami quién eres, autenticándote con el token de práctica publicado practice-token-reader."
+        },
+        "hint": {
+          "en": "The token goes in the Authorization header after the word Bearer.",
+          "pt-BR": "O token vai no cabeçalho Authorization depois da palavra Bearer.",
+          "es": "El token va en la cabecera Authorization después de la palabra Bearer."
+        },
+        "solution": {
+          "command": "curl -i -H 'Authorization: Bearer practice-token-reader' http://127.0.0.1:8080/lab/whoami",
+          "status": 200
+        },
+        "explanation": {
+          "en": "The answer is 200 with the subject and the read scope; without the header the same call gets 401.",
+          "pt-BR": "A resposta é 200 com o subject e o scope de leitura; sem o cabeçalho a mesma chamada recebe 401.",
+          "es": "La respuesta es 200 con el subject y el scope de lectura; sin la cabecera la misma llamada recibe 401."
+        }
+      }
+    ],
+    "senior": [
+      {
+        "id": "challenge-senior-01",
+        "lessons": [
+          "m06.conditional-requests",
+          "m04.error-design"
+        ],
+        "title": {
+          "en": "Require a precondition",
+          "pt-BR": "Exigir uma pré-condição",
+          "es": "Exigir una precondición"
+        },
+        "task": {
+          "en": "Show that the settings resource refuses a blind update, and explain why a server should require it for shared configuration.",
+          "pt-BR": "Mostre que o recurso de configurações recusa uma atualização às cegas e explique por que um servidor deve exigi-la para configuração compartilhada.",
+          "es": "Muestra que el recurso de configuración rechaza una actualización a ciegas y explica por qué un servidor debe exigirla para configuración compartida."
+        },
+        "hint": {
+          "en": "Send the PUT without If-Match.",
+          "pt-BR": "Envie o PUT sem If-Match.",
+          "es": "Envía el PUT sin If-Match."
+        },
+        "solution": {
+          "command": "curl -i -X PUT -H 'Content-Type: application/json' -d '{\"lowStockThreshold\":8}' http://127.0.0.1:8080/lab/settings",
+          "status": 428
+        },
+        "explanation": {
+          "en": "428 Precondition Required stops lost updates: every writer must prove which version it read.",
+          "pt-BR": "428 Precondition Required impede atualizações perdidas: todo escritor precisa provar qual versão leu.",
+          "es": "428 Precondition Required evita actualizaciones perdidas: todo escritor debe demostrar qué versión leyó."
+        }
+      },
+      {
+        "id": "challenge-senior-02",
+        "lessons": [
+          "m05.api-security-risks",
+          "m05.authn-vs-authz"
+        ],
+        "title": {
+          "en": "Check least privilege",
+          "pt-BR": "Verificar o menor privilégio",
+          "es": "Comprobar el mínimo privilegio"
+        },
+        "task": {
+          "en": "Prove that the reader token cannot reach the admin resource, and say what a 200 here would mean for the API.",
+          "pt-BR": "Prove que o token de leitura não alcança o recurso de admin e diga o que um 200 aqui significaria para a API.",
+          "es": "Demuestra que el token de lectura no alcanza el recurso de admin y di qué significaría un 200 aquí para la API."
+        },
+        "hint": {
+          "en": "Call /lab/admin with Bearer practice-token-reader.",
+          "pt-BR": "Chame /lab/admin com Bearer practice-token-reader.",
+          "es": "Llama a /lab/admin con Bearer practice-token-reader."
+        },
+        "solution": {
+          "command": "curl -i -H 'Authorization: Bearer practice-token-reader' http://127.0.0.1:8080/lab/admin",
+          "status": 403
+        },
+        "explanation": {
+          "en": "403 with insufficient_scope is correct; a 200 would be broken function level authorization.",
+          "pt-BR": "403 com insufficient_scope está correto; um 200 seria broken function level authorization.",
+          "es": "403 con insufficient_scope es correcto; un 200 sería broken function level authorization."
+        }
+      },
+      {
+        "id": "challenge-senior-03",
+        "lessons": [
+          "m06.retries-backoff"
+        ],
+        "title": {
+          "en": "Plan a retry",
+          "pt-BR": "Planejar um retry",
+          "es": "Planificar un reintento"
+        },
+        "task": {
+          "en": "Call the flaky resource once and write the retry rule your client should follow, based only on the response.",
+          "pt-BR": "Chame o recurso instável uma vez e escreva a regra de retry que seu cliente deve seguir, com base só na resposta.",
+          "es": "Llama una vez al recurso inestable y escribe la regla de reintento que debe seguir tu cliente, basándote solo en la respuesta."
+        },
+        "hint": {
+          "en": "Read the status and Retry-After; the method is GET.",
+          "pt-BR": "Leia o status e o Retry-After; o método é GET.",
+          "es": "Lee el estado y Retry-After; el método es GET."
+        },
+        "solution": {
+          "command": "curl -i http://127.0.0.1:8080/lab/flaky",
+          "status": 503
+        },
+        "explanation": {
+          "en": "503 with Retry-After: 1 on an idempotent GET: wait at least one second, add jitter, and cap the attempts.",
+          "pt-BR": "503 com Retry-After: 1 em um GET idempotente: espere pelo menos um segundo, acrescente jitter e limite as tentativas.",
+          "es": "503 con Retry-After: 1 en un GET idempotente: espera al menos un segundo, añade jitter y limita los intentos."
+        }
+      },
+      {
+        "id": "challenge-senior-04",
+        "lessons": [
+          "m06.observability"
+        ],
+        "title": {
+          "en": "Trace a request",
+          "pt-BR": "Rastrear uma requisição",
+          "es": "Rastrear una solicitud"
+        },
+        "task": {
+          "en": "Send a request with your own correlation id and confirm the server used it, so support can find your call in its logs.",
+          "pt-BR": "Envie uma requisição com seu próprio id de correlação e confirme que o servidor o usou, para que o suporte ache sua chamada nos logs.",
+          "es": "Envía una solicitud con tu propio id de correlación y confirma que el servidor lo usó, para que soporte encuentre tu llamada en sus logs."
+        },
+        "hint": {
+          "en": "Use the X-Request-ID header on /lab/trace.",
+          "pt-BR": "Use o cabeçalho X-Request-ID em /lab/trace.",
+          "es": "Usa la cabecera X-Request-ID en /lab/trace."
+        },
+        "solution": {
+          "command": "curl -i -H 'X-Request-ID: checkout-42' http://127.0.0.1:8080/lab/trace",
+          "status": 200
+        },
+        "explanation": {
+          "en": "The answer is 200 and echoes checkout-42 in the X-Request-ID header and as requestId in the body.",
+          "pt-BR": "A resposta é 200 e devolve checkout-42 no cabeçalho X-Request-ID e como requestId no corpo.",
+          "es": "La respuesta es 200 y devuelve checkout-42 en la cabecera X-Request-ID y como requestId en el cuerpo."
+        }
+      }
+    ]
+  }
+}
