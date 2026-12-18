@@ -43,7 +43,7 @@ Ambas revalidaciones devuelven 304 sin cuerpo. La configuración devuelve `{"low
 
 ```text
 HTTP/1.1 428 Precondition Required
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 126
@@ -56,7 +56,7 @@ La escritura condicional devuelve `{"lowStockThreshold":8}` con el nuevo ETag "s
 
 ```text
 HTTP/1.1 412 Precondition Failed
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 130

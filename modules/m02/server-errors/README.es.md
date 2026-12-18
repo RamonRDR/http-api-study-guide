@@ -33,7 +33,7 @@ Cada solicitud devuelve su línea de estado, como HTTP/1.1 502 Bad Gateway, con 
 
 ```text
 HTTP/1.1 503 Service Unavailable
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 112

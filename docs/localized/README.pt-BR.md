@@ -6,7 +6,7 @@
 
 Um guia gratuito, independente e trilíngue de HTTP e APIs do Ramon Rodriguez Learning Hub: mensagens e métodos HTTP, status codes e erros, JSON, REST e design de APIs, autenticação e autorização, cache e confiabilidade, e contratos de API com OpenAPI, independente de framework. A prática usa o curl contra uma API de prática local, na sua própria máquina, com dados fictícios.
 
-Status: em desenvolvimento. Ainda sem release; os módulos M00 a M06 estão publicados, os demais módulos estão planejados.
+Status: em desenvolvimento. Ainda sem release; os módulos M00 a M07 estão publicados, os demais módulos estão planejados.
 
 ## Comece aqui: M00 · Primeiros passos e fundamentos da web
 
@@ -85,6 +85,17 @@ Status: em desenvolvimento. Ainda sem release; os módulos M00 a M06 estão publ
 6. [Retries e backoff exponencial](../../modules/m06/retries-backoff/README.pt-BR.md)
 7. [Webhooks e callbacks](../../modules/m06/webhooks/README.pt-BR.md)
 8. [Request IDs, logs e observabilidade](../../modules/m06/observability/README.pt-BR.md)
+
+## Mais tarde: M07 · Clientes e contratos de API
+
+1. [curl a fundo](../../modules/m07/curl-in-depth/README.pt-BR.md)
+2. [Clientes HTTP do PowerShell](../../modules/m07/powershell-clients/README.pt-BR.md)
+3. [urllib do Python como cliente HTTP](../../modules/m07/python-urllib/README.pt-BR.md)
+4. [Inspecionando tráfego no DevTools do navegador](../../modules/m07/browser-devtools/README.pt-BR.md)
+5. [Lendo um documento OpenAPI](../../modules/m07/openapi-reading/README.pt-BR.md)
+6. [Escrevendo um contrato OpenAPI](../../modules/m07/openapi-writing/README.pt-BR.md)
+7. [Testes de contrato e mocks](../../modules/m07/contract-testing/README.pt-BR.md)
+8. [GraphQL, gRPC e WebSockets comparados](../../modules/m07/other-api-styles/README.pt-BR.md)
 
 - [Roadmap](../roadmap.pt-BR.md)
 - [Especificação](../specs/project-foundation/specification.pt-BR.md)

@@ -47,7 +47,7 @@ The catalog comes with freshness and validators:
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 67
@@ -62,7 +62,7 @@ The product has the same kind of body but Cache-Control: no-store, so no cache m
 
 ```text
 HTTP/1.1 304 Not Modified
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Cache-Control: public, max-age=300
 ETag: "catalog-v1"

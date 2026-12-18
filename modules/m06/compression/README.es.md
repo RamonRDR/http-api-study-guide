@@ -40,7 +40,7 @@ La primera y la tercera respuesta son idénticas y sin comprimir, con Content-Le
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 415
@@ -52,7 +52,7 @@ Con --compressed el servidor envía gzip en fragmentos; curl imprime las cabecer
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Encoding: gzip

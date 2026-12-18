@@ -43,7 +43,7 @@ O formulário devolve 415, a vírgula final 400, o preço escrito como string 42
 
 ```text
 HTTP/1.1 201 Created
-Server: InventoryPracticeAPI/0.7.0
+Server: InventoryPracticeAPI/0.8.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 98

@@ -11,7 +11,7 @@
 - 06 · REST & API Design: in progress ([spec](specs/rest-api-design/README.md))
 - 07 · Authentication, Authorization & Security: in progress ([spec](specs/auth-security/README.md))
 - 08 · Caching, Performance & Reliability: in progress ([spec](specs/caching-reliability/README.md))
-- 09 · API Clients & Contracts: planned
+- 09 · API Clients & Contracts: in progress ([spec](specs/clients-contracts/README.md))
 - 10 · Practical Projects: planned
 - 11 · HTTP & API Reference: planned
 - 12 · Quizzes & Challenges: planned
