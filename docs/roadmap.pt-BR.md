@@ -4,7 +4,7 @@
 
 - 00 · Discovery & Planning: aprovada
 - 01 · Project Foundation & Governance: em andamento
-- 02 · Getting Started & Web Fundamentals: planejada
+- 02 · Getting Started & Web Fundamentals: em andamento ([spec](specs/getting-started/README.pt-BR.md))
 - 03 · HTTP Messages & Methods: planejada
 - 04 · Status Codes & Errors: planejada
 - 05 · JSON & Data Formats: planejada

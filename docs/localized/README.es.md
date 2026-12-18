@@ -6,7 +6,18 @@
 
 Una guía gratuita, independiente y trilingüe de HTTP y APIs del Ramon Rodriguez Learning Hub: mensajes y métodos HTTP, status codes y errores, JSON, REST y diseño de APIs, autenticación y autorización, caché y confiabilidad, y contratos de API con OpenAPI, independiente de cualquier framework. La práctica usa curl contra una API de práctica local, en tu propia máquina, con datos ficticios.
 
-Estado: en desarrollo (Sprint 01, fundación). Aún sin release; las lecciones están planificadas, no publicadas.
+Estado: en desarrollo. Aún sin release; el módulo M00 está publicado, los demás módulos están planificados.
+
+## Empieza aquí: M00 · Primeros pasos y fundamentos de la web
+
+1. [Qué son HTTP y las APIs](../../modules/m00/what-is-http-and-an-api/README.es.md)
+2. [Clientes, servidores y el ciclo solicitud–respuesta](../../modules/m00/clients-and-servers/README.es.md)
+3. [Anatomía de una URL](../../modules/m00/url-anatomy/README.es.md)
+4. [DNS, TCP y TLS en visión general](../../modules/m00/dns-tcp-tls-overview/README.es.md)
+5. [Instalar y comprobar curl](../../modules/m00/installing-curl/README.es.md)
+6. [Ejecutar la Inventory Practice API](../../modules/m00/practice-api-setup/README.es.md)
+7. [Tus primeras solicitudes con curl](../../modules/m00/first-requests/README.es.md)
+8. [Leer un intercambio HTTP crudo](../../modules/m00/reading-an-exchange/README.es.md)
 
 - [Roadmap](../roadmap.es.md)
 - [Especificación](../specs/project-foundation/specification.es.md)
