@@ -3,15 +3,17 @@
 Only the cases in tests/fixtures/practice-api/contract-cases.json are run.
 The server is started in-process on 127.0.0.1 with an ephemeral port.
 """
+import gzip
 import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from scripts.http_smoke import TIMEOUT, curl_name, curl_version, media_type
@@ -19,7 +21,7 @@ from scripts.http_smoke import TIMEOUT, curl_name, curl_version, media_type
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "practice-api" / "inventory_api.py"
 CASES = ROOT / "tests" / "fixtures" / "practice-api" / "contract-cases.json"
-CONTRACT_VERSION = "0.6.0"
+CONTRACT_VERSION = "0.7.0"
 
 
 def load_api():
@@ -86,8 +88,15 @@ def multipart_body(parts):
     return "".join(out).encode("utf-8")
 
 
+# What urllib sends for curl --compressed; curl sends its own list, which always includes gzip.
+COMPRESSED = "deflate, gzip"
+CURL_TIMED_OUT = 28
+
+
 def request_headers(case):
     headers = dict(case.get("requestHeaders", {}))
+    if case.get("compressed"):
+        headers["Accept-Encoding"] = COMPRESSED
     if case.get("form") is not None:
         headers["Content-Type"] = "multipart/form-data; boundary=" + BOUNDARY
     return headers
@@ -100,19 +109,33 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def decoded(case, headers, body):
+    """Decompress like curl --compressed does; other bodies are returned as sent."""
+    if case.get("compressed") and headers.get("content-encoding") == "gzip" and body:
+        return gzip.decompress(body)
+    return body
+
+
 def urllib_call(url, case):
+    """Return (status, headers, body); status 0 means the request timed out (curl exit 28)."""
     handlers = [ProxyHandler({})] + ([] if case.get("follow") else [NoRedirect()])
     opener = build_opener(*handlers)
     request = Request(url + case["path"], data=request_body(case), method=case["method"],
                       headers=request_headers(case))
     try:
-        with opener.open(request, timeout=TIMEOUT) as response:
+        with opener.open(request, timeout=case.get("maxTime", TIMEOUT)) as response:
             headers = {k.lower(): v for k, v in response.headers.items()}
-            return response.status, headers, response.read()
+            return response.status, headers, decoded(case, headers, response.read())
     except HTTPError as error:
         with error:
             headers = {k.lower(): v for k, v in error.headers.items()}
-            return error.code, headers, error.read()
+            return error.code, headers, decoded(case, headers, error.read())
+    except (TimeoutError, socket.timeout):
+        return 0, {}, b""
+    except URLError as error:
+        if isinstance(error.reason, (TimeoutError, socket.timeout)):
+            return 0, {}, b""
+        raise
 
 
 def parse_header_dump(text):
@@ -131,7 +154,7 @@ def curl_call(executable, url, case):
         body_file = Path(tmp) / "body"
         header_file = Path(tmp) / "headers"
         command = [executable, "--silent", "--show-error", "--noproxy", "*",
-                   "--max-time", str(TIMEOUT), "--output", str(body_file),
+                   "--max-time", str(case.get("maxTime", TIMEOUT)), "--output", str(body_file),
                    "--dump-header", str(header_file), "--write-out", "%{http_code}"]
         if case["method"] == "HEAD":
             command += ["--head"]
@@ -141,6 +164,8 @@ def curl_call(executable, url, case):
             command += ["--request", case["method"]]
         if case.get("follow"):
             command += ["--location"]
+        if case.get("compressed"):
+            command += ["--compressed"]
         for name, value in case.get("requestHeaders", {}).items():
             command += ["--header", name + ": " + value]
         if case.get("requestBody") is not None:
@@ -157,7 +182,10 @@ def curl_call(executable, url, case):
             else:
                 command += ["--form-string", part["name"] + "=" + part["value"]]
         result = subprocess.run(command + [url + case["path"]], capture_output=True, text=True,
-                                timeout=TIMEOUT + 5, check=True)
+                                timeout=TIMEOUT + 5)
+        if result.returncode == CURL_TIMED_OUT and case.get("maxTime"):
+            return 0, {}, b""
+        result.check_returncode()
         headers = parse_header_dump(header_file.read_text(encoding="latin-1"))
         body = b"" if case["method"] == "HEAD" else (body_file.read_bytes() if body_file.exists() else b"")
     return int(result.stdout), headers, body

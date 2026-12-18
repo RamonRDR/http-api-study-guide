@@ -6,7 +6,7 @@
 
 Una guía gratuita, independiente y trilingüe de HTTP y APIs del Ramon Rodriguez Learning Hub: mensajes y métodos HTTP, status codes y errores, JSON, REST y diseño de APIs, autenticación y autorización, caché y confiabilidad, y contratos de API con OpenAPI, independiente de cualquier framework. La práctica usa curl contra una API de práctica local, en tu propia máquina, con datos ficticios.
 
-Estado: en desarrollo. Aún sin release; los módulos M00 a M05 están publicados, los demás módulos están planificados.
+Estado: en desarrollo. Aún sin release; los módulos M00 a M06 están publicados, los demás módulos están planificados.
 
 ## Empieza aquí: M00 · Primeros pasos y fundamentos de la web
 
@@ -74,6 +74,17 @@ Estado: en desarrollo. Aún sin release; los módulos M00 a M05 están publicado
 7. [Cross-Origin Resource Sharing (CORS)](../../modules/m05/cors/README.es.md)
 8. [Riesgos comunes de seguridad en APIs](../../modules/m05/api-security-risks/README.es.md)
 9. [Rate limiting y protección contra abusos](../../modules/m05/rate-limiting/README.es.md)
+
+## Más tarde: M06 · Caché, rendimiento y confiabilidad
+
+1. [Fundamentos de caché HTTP](../../modules/m06/http-caching/README.es.md)
+2. [Directivas Cache-Control](../../modules/m06/cache-control/README.es.md)
+3. [ETags y solicitudes condicionales](../../modules/m06/conditional-requests/README.es.md)
+4. [Compresión y tamaño del payload](../../modules/m06/compression/README.es.md)
+5. [Timeouts](../../modules/m06/timeouts/README.es.md)
+6. [Reintentos y backoff exponencial](../../modules/m06/retries-backoff/README.es.md)
+7. [Webhooks y callbacks](../../modules/m06/webhooks/README.es.md)
+8. [Request IDs, logs y observabilidad](../../modules/m06/observability/README.es.md)
 
 - [Roadmap](../roadmap.es.md)
 - [Especificación](../specs/project-foundation/specification.es.md)

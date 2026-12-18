@@ -10,7 +10,7 @@
 - 05 · JSON & Data Formats: em andamento ([spec](specs/json-data-formats/README.pt-BR.md))
 - 06 · REST & API Design: em andamento ([spec](specs/rest-api-design/README.pt-BR.md))
 - 07 · Authentication, Authorization & Security: em andamento ([spec](specs/auth-security/README.pt-BR.md))
-- 08 · Caching, Performance & Reliability: planejada
+- 08 · Caching, Performance & Reliability: em andamento ([spec](specs/caching-reliability/README.pt-BR.md))
 - 09 · API Clients & Contracts: planejada
 - 10 · Practical Projects: planejada
 - 11 · HTTP & API Reference: planejada

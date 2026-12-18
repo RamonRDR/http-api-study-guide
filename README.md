@@ -6,7 +6,7 @@
 
 A free, independent and trilingual guide to HTTP and APIs from Ramon Rodriguez Learning Hub: HTTP messages and methods, status codes and errors, JSON, REST and API design, authentication and authorization, caching and reliability, and API contracts with OpenAPI, independent of any framework. Practice uses curl against a local practice API on your own machine, with fictional data.
 
-Status: in development. No release yet; modules M00 to M05 are published, the other modules are planned.
+Status: in development. No release yet; modules M00 to M06 are published, the other modules are planned.
 
 ## Start here: M00 · Getting Started & Web Fundamentals
 
@@ -74,6 +74,17 @@ Status: in development. No release yet; modules M00 to M05 are published, the ot
 7. [Cross-Origin Resource Sharing (CORS)](modules/m05/cors/README.md)
 8. [Common API Security Risks](modules/m05/api-security-risks/README.md)
 9. [Rate Limiting and Abuse Protection](modules/m05/rate-limiting/README.md)
+
+## Later: M06 · Caching, Performance & Reliability
+
+1. [HTTP Caching Basics](modules/m06/http-caching/README.md)
+2. [Cache-Control Directives](modules/m06/cache-control/README.md)
+3. [ETags and Conditional Requests](modules/m06/conditional-requests/README.md)
+4. [Compression and Payload Size](modules/m06/compression/README.md)
+5. [Timeouts](modules/m06/timeouts/README.md)
+6. [Retries and Exponential Backoff](modules/m06/retries-backoff/README.md)
+7. [Webhooks and Callbacks](modules/m06/webhooks/README.md)
+8. [Request IDs, Logging and Observability](modules/m06/observability/README.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Specification](docs/specs/project-foundation/specification.md)

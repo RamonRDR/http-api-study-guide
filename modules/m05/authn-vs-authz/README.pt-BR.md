@@ -40,7 +40,7 @@ Sem credenciais, o servidor desafia o cliente:
 
 ```text
 HTTP/1.1 401 Unauthorized
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 108
@@ -54,7 +54,7 @@ O token de leitura é autenticado e devolve `{"scheme":"Bearer","scopes":["read"
 
 ```text
 HTTP/1.1 403 Forbidden
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 113

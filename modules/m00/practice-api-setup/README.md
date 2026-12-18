@@ -45,10 +45,10 @@ curl http://127.0.0.1:8080/health
 The first terminal prints the line below and keeps running:
 
 ```text
-Inventory Practice API 0.6.0 listening on http://127.0.0.1:8080 (Ctrl+C to stop)
+Inventory Practice API 0.7.0 listening on http://127.0.0.1:8080 (Ctrl+C to stop)
 ```
 
-The health check prints `{"apiVersion":"0.6.0","status":"ok"}` and the first terminal logs a line with GET /health and the status 200. After Ctrl+C, the server prints Stopped. and the same curl command fails to connect.
+The health check prints `{"apiVersion":"0.7.0","status":"ok"}` and the first terminal logs a line with GET /health and the status 200. After Ctrl+C, the server prints Stopped. and the same curl command fails to connect.
 
 ## Common errors
 

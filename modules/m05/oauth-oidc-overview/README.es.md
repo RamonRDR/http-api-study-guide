@@ -42,7 +42,7 @@ El token de lectura recibe 403 y el desafío indica el alcance que le falta:
 
 ```text
 HTTP/1.1 403 Forbidden
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/problem+json
 Content-Length: 113

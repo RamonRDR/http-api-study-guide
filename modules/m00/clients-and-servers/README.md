@@ -31,12 +31,12 @@ Content-Type: application/json
 Content-Length: 36
 Cache-Control: no-store
 
-{"apiVersion":"0.6.0","status":"ok"}
+{"apiVersion":"0.7.0","status":"ok"}
 ```
 
 ## Expected results
 
-The client sent one request (GET /health) and received one response with status 200 and the body `{"apiVersion":"0.6.0","status":"ok"}`. If the Practice API were stopped, curl would report that it failed to connect, and there would be no status line at all.
+The client sent one request (GET /health) and received one response with status 200 and the body `{"apiVersion":"0.7.0","status":"ok"}`. If the Practice API were stopped, curl would report that it failed to connect, and there would be no status line at all.
 
 ## Common errors
 

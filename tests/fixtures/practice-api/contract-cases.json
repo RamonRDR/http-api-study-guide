@@ -1,5 +1,5 @@
 {
-  "contractVersion": "0.6.0",
+  "contractVersion": "0.7.0",
   "cases": [
     {
       "name": "health",
@@ -9,7 +9,7 @@
       "mediaType": "application/json",
       "body": {
         "status": "ok",
-        "apiVersion": "0.6.0"
+        "apiVersion": "0.7.0"
       }
     },
     {
@@ -777,7 +777,7 @@
       "mediaType": "application/json",
       "body": {
         "status": "ok",
-        "apiVersion": "0.6.0"
+        "apiVersion": "0.7.0"
       }
     },
     {
@@ -1910,6 +1910,1062 @@
         "title": "Too Many Requests",
         "status": 429,
         "detail": "Too many requests to this resource; wait before retrying."
+      }
+    },
+    {
+      "name": "cache-catalog",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "body": {
+        "catalog": "winter-2026",
+        "categories": [
+          "cables",
+          "storage",
+          "tools"
+        ]
+      }
+    },
+    {
+      "name": "cache-catalog-head",
+      "method": "HEAD",
+      "path": "/lab/cache/catalog",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "body": null
+    },
+    {
+      "name": "cache-catalog-if-none-match",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-None-Match": "\"catalog-v1\""
+      },
+      "status": 304,
+      "mediaType": null,
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "Content-Length": null,
+        "Content-Type": null
+      },
+      "body": null
+    },
+    {
+      "name": "cache-catalog-if-none-match-weak",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-None-Match": "W/\"catalog-v1\""
+      },
+      "status": 304,
+      "mediaType": null,
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "Content-Length": null,
+        "Content-Type": null
+      },
+      "body": null
+    },
+    {
+      "name": "cache-catalog-if-none-match-list",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-None-Match": "\"catalog-v0\", \"catalog-v1\""
+      },
+      "status": 304,
+      "mediaType": null,
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "Content-Length": null,
+        "Content-Type": null
+      },
+      "body": null
+    },
+    {
+      "name": "cache-catalog-if-none-match-star",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-None-Match": "*"
+      },
+      "status": 304,
+      "mediaType": null,
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "Content-Length": null,
+        "Content-Type": null
+      },
+      "body": null
+    },
+    {
+      "name": "cache-catalog-if-none-match-other",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-None-Match": "\"catalog-v0\""
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "body": {
+        "catalog": "winter-2026",
+        "categories": [
+          "cables",
+          "storage",
+          "tools"
+        ]
+      }
+    },
+    {
+      "name": "cache-catalog-if-none-match-unquoted",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-None-Match": "catalog-v1"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "body": {
+        "catalog": "winter-2026",
+        "categories": [
+          "cables",
+          "storage",
+          "tools"
+        ]
+      }
+    },
+    {
+      "name": "cache-catalog-if-modified-since",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-Modified-Since": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "status": 304,
+      "mediaType": null,
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "Content-Length": null,
+        "Content-Type": null
+      },
+      "body": null
+    },
+    {
+      "name": "cache-catalog-modified-since-older",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-Modified-Since": "Mon, 30 Nov 2026 09:00:00 GMT"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "body": {
+        "catalog": "winter-2026",
+        "categories": [
+          "cables",
+          "storage",
+          "tools"
+        ]
+      }
+    },
+    {
+      "name": "cache-catalog-modified-since-invalid",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-Modified-Since": "yesterday"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "body": {
+        "catalog": "winter-2026",
+        "categories": [
+          "cables",
+          "storage",
+          "tools"
+        ]
+      }
+    },
+    {
+      "name": "cache-catalog-etag-wins",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "If-None-Match": "\"catalog-v0\"",
+        "If-Modified-Since": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "ETag": "\"catalog-v1\"",
+        "Last-Modified": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "body": {
+        "catalog": "winter-2026",
+        "categories": [
+          "cables",
+          "storage",
+          "tools"
+        ]
+      }
+    },
+    {
+      "name": "cache-catalog-not-acceptable",
+      "method": "GET",
+      "path": "/lab/cache/catalog",
+      "requestHeaders": {
+        "Accept": "text/html"
+      },
+      "status": 406,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Not Acceptable",
+        "status": 406,
+        "detail": "This resource is only available as application/json."
+      }
+    },
+    {
+      "name": "cache-profile",
+      "method": "GET",
+      "path": "/lab/cache/profile",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "private, no-cache",
+        "ETag": "\"profile-v1\""
+      },
+      "body": {
+        "user": "learner",
+        "theme": "dark",
+        "language": "en"
+      }
+    },
+    {
+      "name": "cache-profile-no-last-modified",
+      "method": "GET",
+      "path": "/lab/cache/profile",
+      "requestHeaders": {
+        "If-Modified-Since": "Tue, 01 Dec 2026 09:00:00 GMT"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "private, no-cache",
+        "ETag": "\"profile-v1\"",
+        "Last-Modified": null
+      },
+      "body": {
+        "user": "learner",
+        "theme": "dark",
+        "language": "en"
+      }
+    },
+    {
+      "name": "settings-get",
+      "method": "GET",
+      "path": "/lab/settings",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-cache",
+        "ETag": "\"settings-v1\""
+      },
+      "body": {
+        "lowStockThreshold": 5
+      }
+    },
+    {
+      "name": "settings-put-without-if-match",
+      "method": "PUT",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"lowStockThreshold\":7}",
+      "status": 428,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Precondition Required",
+        "status": 428,
+        "detail": "Send If-Match with the ETag from your last GET."
+      }
+    },
+    {
+      "name": "settings-put-weak-if-match",
+      "method": "PUT",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "If-Match": "W/\"settings-v1\""
+      },
+      "requestBody": "{\"lowStockThreshold\":7}",
+      "status": 412,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "ETag": "\"settings-v1\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Precondition Failed",
+        "status": 412,
+        "detail": "The settings changed since that ETag; GET them again."
+      }
+    },
+    {
+      "name": "settings-put-out-of-range",
+      "method": "PUT",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "If-Match": "\"settings-v1\""
+      },
+      "requestBody": "{\"lowStockThreshold\":5000}",
+      "status": 422,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unprocessable Content",
+        "status": 422,
+        "detail": "Send exactly {\"lowStockThreshold\": an integer from 0 to 1000}."
+      }
+    },
+    {
+      "name": "settings-put-extra-field",
+      "method": "PUT",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "If-Match": "\"settings-v1\""
+      },
+      "requestBody": "{\"lowStockThreshold\":7,\"currency\":\"EUR\"}",
+      "status": 422,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unprocessable Content",
+        "status": 422,
+        "detail": "Send exactly {\"lowStockThreshold\": an integer from 0 to 1000}."
+      }
+    },
+    {
+      "name": "settings-put-text",
+      "method": "PUT",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "Content-Type": "text/plain",
+        "If-Match": "\"settings-v1\""
+      },
+      "requestBody": "7",
+      "status": 415,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unsupported Media Type",
+        "status": 415,
+        "detail": "Send the body as application/json."
+      }
+    },
+    {
+      "name": "settings-put",
+      "method": "PUT",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "If-Match": "\"settings-v1\""
+      },
+      "requestBody": "{\"lowStockThreshold\":7.0}",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-cache",
+        "ETag": "\"settings-v2\""
+      },
+      "body": {
+        "lowStockThreshold": 7
+      }
+    },
+    {
+      "name": "settings-put-stale",
+      "method": "PUT",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "If-Match": "\"settings-v1\""
+      },
+      "requestBody": "{\"lowStockThreshold\":9}",
+      "status": 412,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "ETag": "\"settings-v2\""
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Precondition Failed",
+        "status": 412,
+        "detail": "The settings changed since that ETag; GET them again."
+      }
+    },
+    {
+      "name": "settings-put-any",
+      "method": "PUT",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "If-Match": "*"
+      },
+      "requestBody": "{\"lowStockThreshold\":6}",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-cache",
+        "ETag": "\"settings-v3\""
+      },
+      "body": {
+        "lowStockThreshold": 6
+      }
+    },
+    {
+      "name": "settings-get-not-modified",
+      "method": "GET",
+      "path": "/lab/settings",
+      "requestHeaders": {
+        "If-None-Match": "\"settings-v3\""
+      },
+      "status": 304,
+      "mediaType": null,
+      "headers": {
+        "Cache-Control": "no-cache",
+        "ETag": "\"settings-v3\"",
+        "Content-Length": null
+      },
+      "body": null
+    },
+    {
+      "name": "settings-delete",
+      "method": "DELETE",
+      "path": "/lab/settings",
+      "status": 405,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Allow": "GET, HEAD, PUT, OPTIONS"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Method Not Allowed",
+        "status": 405,
+        "detail": "This resource does not support DELETE."
+      }
+    },
+    {
+      "name": "report-identity",
+      "method": "GET",
+      "path": "/lab/report",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Vary": "Accept-Encoding",
+        "Content-Encoding": null
+      },
+      "body": {
+        "report": "stock",
+        "products": [
+          {
+            "id": 1,
+            "sku": "CBL-001",
+            "name": "USB-C cable 1 m",
+            "quantity": 120
+          },
+          {
+            "id": 2,
+            "sku": "CBL-002",
+            "name": "HDMI cable 2 m",
+            "quantity": 45
+          },
+          {
+            "id": 3,
+            "sku": "STO-001",
+            "name": "Storage box small",
+            "quantity": 300
+          },
+          {
+            "id": 4,
+            "sku": "STO-002",
+            "name": "Storage box large",
+            "quantity": 0
+          },
+          {
+            "id": 5,
+            "sku": "TOL-001",
+            "name": "Screwdriver set",
+            "quantity": 18
+          },
+          {
+            "id": 6,
+            "sku": "TOL-002",
+            "name": "Cable tester",
+            "quantity": 7
+          },
+          {
+            "id": 8,
+            "sku": "TOL-009",
+            "name": "Wire stripper",
+            "quantity": 12
+          },
+          {
+            "id": 9,
+            "sku": "TOL-007",
+            "name": "Wire cutter",
+            "quantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "report-gzip",
+      "method": "GET",
+      "path": "/lab/report",
+      "compressed": true,
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Vary": "Accept-Encoding",
+        "Content-Encoding": "gzip",
+        "Transfer-Encoding": "chunked",
+        "Content-Length": null
+      },
+      "body": {
+        "report": "stock",
+        "products": [
+          {
+            "id": 1,
+            "sku": "CBL-001",
+            "name": "USB-C cable 1 m",
+            "quantity": 120
+          },
+          {
+            "id": 2,
+            "sku": "CBL-002",
+            "name": "HDMI cable 2 m",
+            "quantity": 45
+          },
+          {
+            "id": 3,
+            "sku": "STO-001",
+            "name": "Storage box small",
+            "quantity": 300
+          },
+          {
+            "id": 4,
+            "sku": "STO-002",
+            "name": "Storage box large",
+            "quantity": 0
+          },
+          {
+            "id": 5,
+            "sku": "TOL-001",
+            "name": "Screwdriver set",
+            "quantity": 18
+          },
+          {
+            "id": 6,
+            "sku": "TOL-002",
+            "name": "Cable tester",
+            "quantity": 7
+          },
+          {
+            "id": 8,
+            "sku": "TOL-009",
+            "name": "Wire stripper",
+            "quantity": 12
+          },
+          {
+            "id": 9,
+            "sku": "TOL-007",
+            "name": "Wire cutter",
+            "quantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "report-gzip-refused",
+      "method": "GET",
+      "path": "/lab/report",
+      "requestHeaders": {
+        "Accept-Encoding": "gzip;q=0, *"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Vary": "Accept-Encoding",
+        "Content-Encoding": null
+      },
+      "body": {
+        "report": "stock",
+        "products": [
+          {
+            "id": 1,
+            "sku": "CBL-001",
+            "name": "USB-C cable 1 m",
+            "quantity": 120
+          },
+          {
+            "id": 2,
+            "sku": "CBL-002",
+            "name": "HDMI cable 2 m",
+            "quantity": 45
+          },
+          {
+            "id": 3,
+            "sku": "STO-001",
+            "name": "Storage box small",
+            "quantity": 300
+          },
+          {
+            "id": 4,
+            "sku": "STO-002",
+            "name": "Storage box large",
+            "quantity": 0
+          },
+          {
+            "id": 5,
+            "sku": "TOL-001",
+            "name": "Screwdriver set",
+            "quantity": 18
+          },
+          {
+            "id": 6,
+            "sku": "TOL-002",
+            "name": "Cable tester",
+            "quantity": 7
+          },
+          {
+            "id": 8,
+            "sku": "TOL-009",
+            "name": "Wire stripper",
+            "quantity": 12
+          },
+          {
+            "id": 9,
+            "sku": "TOL-007",
+            "name": "Wire cutter",
+            "quantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "report-head-any-encoding",
+      "method": "HEAD",
+      "path": "/lab/report",
+      "requestHeaders": {
+        "Accept-Encoding": "*"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Vary": "Accept-Encoding",
+        "Content-Encoding": "gzip",
+        "Transfer-Encoding": "chunked"
+      },
+      "body": null
+    },
+    {
+      "name": "slow-default",
+      "method": "GET",
+      "path": "/lab/slow",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "delayMs": 0
+      }
+    },
+    {
+      "name": "slow-unknown-parameter",
+      "method": "GET",
+      "path": "/lab/slow?delay=100",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Use only the delayMs parameter, at most once."
+      }
+    },
+    {
+      "name": "slow-timeout",
+      "method": "GET",
+      "path": "/lab/slow?delayMs=2000",
+      "maxTime": 1,
+      "status": 0,
+      "mediaType": null,
+      "headers": {},
+      "body": null
+    },
+    {
+      "name": "flaky-first",
+      "method": "GET",
+      "path": "/lab/flaky",
+      "status": 503,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Retry-After": "1"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Service Unavailable",
+        "status": 503,
+        "detail": "The practice service is temporarily unavailable; retry later."
+      }
+    },
+    {
+      "name": "flaky-second",
+      "method": "HEAD",
+      "path": "/lab/flaky",
+      "status": 503,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Retry-After": "1"
+      },
+      "body": null
+    },
+    {
+      "name": "flaky-recovered",
+      "method": "GET",
+      "path": "/lab/flaky",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "attempt": 3,
+        "message": "Recovered after 2 failed attempts."
+      }
+    },
+    {
+      "name": "webhook",
+      "method": "POST",
+      "path": "/lab/webhooks",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Webhook-Id": "evt_9001",
+        "Webhook-Timestamp": "1798200000",
+        "Webhook-Signature": "sha256=63131b583cf6077cabb357ade6fe39e91014c0c790adbf34589d401f29a27fad"
+      },
+      "requestBody": "{\"type\":\"stock.low\",\"productId\":3,\"quantity\":4}",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "id": "evt_9001",
+        "type": "stock.low",
+        "duplicate": false
+      }
+    },
+    {
+      "name": "webhook-duplicate",
+      "method": "POST",
+      "path": "/lab/webhooks",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Webhook-Id": "evt_9001",
+        "Webhook-Timestamp": "1798200000",
+        "Webhook-Signature": "sha256=63131b583cf6077cabb357ade6fe39e91014c0c790adbf34589d401f29a27fad"
+      },
+      "requestBody": "{\"type\":\"stock.low\",\"productId\":3,\"quantity\":4}",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "id": "evt_9001",
+        "type": "stock.low",
+        "duplicate": true
+      }
+    },
+    {
+      "name": "webhook-tampered-timestamp",
+      "method": "POST",
+      "path": "/lab/webhooks",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Webhook-Id": "evt_9002",
+        "Webhook-Timestamp": "1798200001",
+        "Webhook-Signature": "sha256=4dfc4d2a32fec20aa6d6c5a3e2bebdfd440448b6524ff1691c64b4204a5da1ae"
+      },
+      "requestBody": "{\"type\":\"stock.low\",\"productId\":3,\"quantity\":4}",
+      "status": 403,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Forbidden",
+        "status": 403,
+        "detail": "Webhook signature does not match."
+      }
+    },
+    {
+      "name": "webhook-uppercase-signature",
+      "method": "POST",
+      "path": "/lab/webhooks",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Webhook-Id": "evt_9003",
+        "Webhook-Timestamp": "1798200000",
+        "Webhook-Signature": "SHA256=8A330F5B07763FBC53CCF4552BC0D77CCE9FB1C024718FB3AE58A4C82CBF9621"
+      },
+      "requestBody": "{\"type\":\"stock.low\",\"productId\":3,\"quantity\":4}",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Send Webhook-Id, Webhook-Timestamp and a Webhook-Signature of sha256= and 64 hex digits."
+      }
+    },
+    {
+      "name": "webhook-not-an-event",
+      "method": "POST",
+      "path": "/lab/webhooks",
+      "requestHeaders": {
+        "Content-Type": "application/json",
+        "Webhook-Id": "evt_9004",
+        "Webhook-Timestamp": "1798200000",
+        "Webhook-Signature": "sha256=4fda2a0624338acbedde041b249bbf259c74aac7aa283076aab5a80698d5dc17"
+      },
+      "requestBody": "[1]",
+      "status": 422,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unprocessable Content",
+        "status": 422,
+        "detail": "A webhook event is a JSON object with a type string."
+      }
+    },
+    {
+      "name": "webhook-text",
+      "method": "POST",
+      "path": "/lab/webhooks",
+      "requestHeaders": {
+        "Content-Type": "text/plain",
+        "Webhook-Id": "evt_9005",
+        "Webhook-Timestamp": "1798200000",
+        "Webhook-Signature": "sha256=99324a998f9b1f9126f73753738343ba0f8b1fd6e14841a9983970c8c7cf042a"
+      },
+      "requestBody": "{\"type\":\"stock.low\",\"productId\":3,\"quantity\":4}",
+      "status": 415,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Unsupported Media Type",
+        "status": 415,
+        "detail": "Send the body as application/json."
+      }
+    },
+    {
+      "name": "webhook-get",
+      "method": "GET",
+      "path": "/lab/webhooks",
+      "status": 405,
+      "mediaType": "application/problem+json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Allow": "POST, OPTIONS"
+      },
+      "body": {
+        "type": "about:blank",
+        "title": "Method Not Allowed",
+        "status": 405,
+        "detail": "This resource does not support GET."
+      }
+    },
+    {
+      "name": "trace-client-id",
+      "method": "GET",
+      "path": "/lab/trace",
+      "requestHeaders": {
+        "X-Request-ID": "checkout-42"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "X-Request-ID": "checkout-42"
+      },
+      "body": {
+        "requestId": "checkout-42",
+        "log": {
+          "method": "GET",
+          "path": "/lab/trace",
+          "query": {},
+          "status": 200,
+          "authorization": null
+        }
+      }
+    },
+    {
+      "name": "trace-generated-id",
+      "method": "GET",
+      "path": "/lab/trace",
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "X-Request-ID": "req-000001"
+      },
+      "body": {
+        "requestId": "req-000001",
+        "log": {
+          "method": "GET",
+          "path": "/lab/trace",
+          "query": {},
+          "status": 200,
+          "authorization": null
+        }
+      }
+    },
+    {
+      "name": "trace-redacted",
+      "method": "GET",
+      "path": "/lab/trace?token=abc&view=summary&password=x",
+      "requestHeaders": {
+        "Authorization": "Basic bGVhcm5lcjpwcmFjdGljZS1vbmx5"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "X-Request-ID": "req-000002"
+      },
+      "body": {
+        "requestId": "req-000002",
+        "log": {
+          "method": "GET",
+          "path": "/lab/trace",
+          "query": {
+            "token": "[redacted]",
+            "view": "summary",
+            "password": "[redacted]"
+          },
+          "status": 200,
+          "authorization": "Basic [redacted]"
+        }
+      }
+    },
+    {
+      "name": "trace-invalid-id",
+      "method": "GET",
+      "path": "/lab/trace",
+      "requestHeaders": {
+        "X-Request-ID": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "status": 200,
+      "mediaType": "application/json",
+      "headers": {
+        "Cache-Control": "no-store",
+        "X-Request-ID": "req-000003"
+      },
+      "body": {
+        "requestId": "req-000003",
+        "log": {
+          "method": "GET",
+          "path": "/lab/trace",
+          "query": {},
+          "status": 200,
+          "authorization": null
+        }
       }
     }
   ]
