@@ -165,7 +165,11 @@ class PracticeApiTests(unittest.TestCase):
                  "APPLICATION/JSON": True, "text/html, */*;q=0.1": True, "text/html": False,
                  "text/*": False, "application/json;q=0, */*": False, "*/*;q=0": False,
                  "application/json;q=abc": False, "application/json;q=2": False,
-                 "application/*;q=0, application/json": True, " , application/json": True}
+                 "application/*;q=0, application/json": True, " , application/json": True,
+                 "application/json;version=2;q=0, application/json": True,
+                 "application/json;version=2": False, "application/json;charset=UTF-8": True,
+                 'application/json;charset="utf-8";q=0': False, "application/json;charset=latin-1": False,
+                 "application/json;q=0.5;ext=1": True}
         for header, expected in cases.items():
             with self.subTest(header=header):
                 self.assertIs(api.accepts(header, "application/json"), expected)
@@ -246,7 +250,7 @@ class PracticeApiTests(unittest.TestCase):
         status, _, created = self.post(body)
         self.assertEqual((status, created["priceCents"], created["quantity"]), (201, 1890, 12))
         self.assertIs(type(self.server.data["products"][-1]["priceCents"]), int)
-        for value in ("18.9", "1e9", "true"):
+        for value in ("18.9", "1e9", "true", "1e-400", "0.99999999999999999", "7.0000000000000001"):
             with self.subTest(value=value):
                 status, _, payload = self.post('{"quantity": %s}' % value, "application/merge-patch+json",
                                                method="PATCH", path="/products/1")
