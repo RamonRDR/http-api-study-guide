@@ -1,3 +1,4 @@
+import base64
 import http.client
 import json
 import socket
@@ -329,6 +330,13 @@ class PracticeApiTests(unittest.TestCase):
                 status, _, payload = self.get_json("/products?" + query)
                 self.assertEqual(status, 400)
                 self.assertIn(name, payload["detail"])
+
+    def test_deeply_nested_cursor_is_rejected(self):
+        nested = ("[" * 10000 + "0" + "]" * 10000).encode("ascii")
+        token = base64.urlsafe_b64encode(nested).decode("ascii").rstrip("=")
+        status, _, payload = self.get_json("/products?limit=2&cursor=" + token)
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["detail"], "Parameter cursor is not valid for this query.")
 
     def test_leading_zeros_in_list_parameters(self):
         status, _, payload = self.get_json("/products?limit=" + "0" * 5000 + "2")

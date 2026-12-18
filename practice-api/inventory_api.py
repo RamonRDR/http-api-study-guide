@@ -187,7 +187,7 @@ def decode_cursor(token, fingerprint, kind):
                                             and type(key[0]) is kind and type(key[1]) is int):
             raise ValueError("cursor for another query")
         return key
-    except (ValueError, KeyError, TypeError, UnicodeError, AttributeError):
+    except (ValueError, KeyError, TypeError, UnicodeError, AttributeError, RecursionError):
         raise ApiError(400, "Parameter cursor is not valid for this query.") from None
 
 
