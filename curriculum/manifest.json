@@ -2343,7 +2343,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "projects/inventory-api-explorer/README.md",
             "pt-BR": "projects/inventory-api-explorer/README.pt-BR.md",
@@ -2377,7 +2377,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "projects/http-message-inspector/README.md",
             "pt-BR": "projects/http-message-inspector/README.pt-BR.md",
@@ -2410,7 +2410,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "projects/status-error-triage/README.md",
             "pt-BR": "projects/status-error-triage/README.pt-BR.md",
@@ -2443,7 +2443,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "projects/inventory-api-contract/README.md",
             "pt-BR": "projects/inventory-api-contract/README.pt-BR.md",
@@ -2477,7 +2477,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "projects/paginated-sync-client/README.md",
             "pt-BR": "projects/paginated-sync-client/README.pt-BR.md",
@@ -2510,7 +2510,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "projects/secure-access-workflow/README.md",
             "pt-BR": "projects/secure-access-workflow/README.pt-BR.md",
@@ -2545,7 +2545,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "senior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "projects/resilient-integration/README.md",
             "pt-BR": "projects/resilient-integration/README.pt-BR.md",
@@ -2579,7 +2579,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "senior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "projects/api-review-versioning/README.md",
             "pt-BR": "projects/api-review-versioning/README.pt-BR.md",

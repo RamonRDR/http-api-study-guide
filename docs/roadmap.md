@@ -12,7 +12,7 @@
 - 07 · Authentication, Authorization & Security: in progress ([spec](specs/auth-security/README.md))
 - 08 · Caching, Performance & Reliability: in progress ([spec](specs/caching-reliability/README.md))
 - 09 · API Clients & Contracts: in progress ([spec](specs/clients-contracts/README.md))
-- 10 · Practical Projects: planned
+- 10 · Practical Projects: in progress ([spec](specs/practical-projects/README.md))
 - 11 · HTTP & API Reference: planned
 - 12 · Quizzes & Challenges: planned
 - 13 · Technical Interviews: planned
