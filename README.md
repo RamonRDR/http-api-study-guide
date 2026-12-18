@@ -6,7 +6,7 @@
 
 A free, independent and trilingual guide to HTTP and APIs from Ramon Rodriguez Learning Hub: HTTP messages and methods, status codes and errors, JSON, REST and API design, authentication and authorization, caching and reliability, and API contracts with OpenAPI, independent of any framework. Practice uses curl against a local practice API on your own machine, with fictional data.
 
-Status: in development. No release yet; modules M00 to M07 are published, the other modules are planned.
+Status: in development. No release yet; modules M00 to M08 are published, the other modules are planned.
 
 ## Start here: M00 · Getting Started & Web Fundamentals
 
@@ -96,6 +96,17 @@ Status: in development. No release yet; modules M00 to M07 are published, the ot
 6. [Writing an OpenAPI Contract](modules/m07/openapi-writing/README.md)
 7. [Contract Testing and Mocks](modules/m07/contract-testing/README.md)
 8. [GraphQL, gRPC and WebSockets Compared](modules/m07/other-api-styles/README.md)
+
+## Later: M08 · Practical Projects
+
+1. [Inventory API Explorer](projects/inventory-api-explorer/README.md)
+2. [HTTP Message Inspector](projects/http-message-inspector/README.md)
+3. [Status & Error Triage](projects/status-error-triage/README.md)
+4. [Inventory API Contract (OpenAPI)](projects/inventory-api-contract/README.md)
+5. [Paginated Sync Client](projects/paginated-sync-client/README.md)
+6. [Secure Access Workflow](projects/secure-access-workflow/README.md)
+7. [Resilient Integration](projects/resilient-integration/README.md)
+8. [API Review & Versioning Plan](projects/api-review-versioning/README.md)
 
 - [Roadmap](docs/roadmap.md)
 - [Specification](docs/specs/project-foundation/specification.md)
