@@ -1,7 +1,6 @@
 name: Repository Quality
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -38,7 +37,11 @@ jobs:
           python --version
       - name: Foundation, locale links and heuristic secret checks
         run: python scripts/validate.py
-      - name: Bootstrap and HTTP smoke unit tests
+      - name: Curriculum contract
+        run: python -m scripts.validate_curriculum
+      - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Fixed loopback HTTP smoke (urllib and curl)
         run: python scripts/http_smoke.py
+      - name: Practice API contract cases (urllib and curl)
+        run: python -m scripts.practice_api_smoke
