@@ -14,7 +14,7 @@ DATA = json.loads((ROOT / "practice-api" / "data" / "inventory.json").read_text(
 PRODUCTS = {p["id"]: p for p in DATA["products"]}
 JSON = "application/json"
 PROBLEM = "application/problem+json"
-SERVER = {"Server": "InventoryPracticeAPI/0.6.0", "Cache-Control": "no-store"}
+SERVER = {"Server": "InventoryPracticeAPI/0.7.0", "Cache-Control": "no-store"}
 BASE = "http://127.0.0.1:8080"
 FILES = {}
 
@@ -133,7 +133,7 @@ LESSONS = (
         (get("/lab/jwt", bearer(JWT_VALID)), response(200, {"claims": CLAIMS})),
     )),
     ("m05.https-tls", (
-        (get("/health"), response(200, {"status": "ok", "apiVersion": "0.6.0"})),
+        (get("/health"), response(200, {"status": "ok", "apiVersion": "0.7.0"})),
     )),
     ("m05.cors", (
         (get("/lab/cors", "Origin: " + ORIGIN),

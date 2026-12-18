@@ -19,8 +19,9 @@ from scripts.http_smoke import TIMEOUT, curl_name, curl_version
 from scripts.practice_api_smoke import check, curl_call, load_api, urllib_call
 
 LESSON_BASE = "http://127.0.0.1:8080"
-FLAGS = {"-i", "-v", "-s", "-I", "-G", "-L"}
-VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode", "-F", "-u"}
+FLAGS = {"-i", "-v", "-s", "-I", "-G", "-L", "--compressed"}
+VALUE_OPTIONS = {"-X", "-H", "-d", "--data-binary", "--data-urlencode", "-F", "-u", "--max-time"}
+SECONDS = re.compile(r"[1-9][0-9]?")
 FORM_FILE = re.compile(r"([^=@<;]+)=@([A-Za-z0-9._-]+);type=([a-z]+/[a-z0-9.+-]+)")
 
 
@@ -36,7 +37,7 @@ def parse_curl(command, files=None):
     if not words or words[0] not in ("curl", "curl.exe"):
         raise ValueError("not a curl command: " + command)
     method, headers, data, query, get, head, url = None, {}, [], [], False, False, None
-    follow, form, encoding = False, [], None
+    follow, form, encoding, compressed, max_time = False, [], None, False, None
     index = 1
     while index < len(words):
         word = words[index]
@@ -44,6 +45,7 @@ def parse_curl(command, files=None):
             head = head or word == "-I"
             get = get or word == "-G"
             follow = follow or word == "-L"
+            compressed = compressed or word == "--compressed"
         elif word in VALUE_OPTIONS:
             index += 1
             if index == len(words):
@@ -51,6 +53,10 @@ def parse_curl(command, files=None):
             value = words[index]
             if word == "-X":
                 method = value
+            elif word == "--max-time":
+                if not SECONDS.fullmatch(value) or max_time is not None:
+                    raise ValueError("--max-time needs one whole number of seconds: " + value)
+                max_time = int(value)
             elif word == "-u":
                 # curl sends user:password as Basic credentials; without a colon it would prompt.
                 if ":" not in value or "Authorization" in headers:
@@ -123,6 +129,10 @@ def parse_curl(command, files=None):
         request["requestEncoding"] = encoding
     if follow:
         request["follow"] = True
+    if compressed:
+        request["compressed"] = True
+    if max_time is not None:
+        request["maxTime"] = max_time
     return request
 
 

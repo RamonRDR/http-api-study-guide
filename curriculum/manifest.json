@@ -1786,7 +1786,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m06/http-caching/README.md",
             "pt-BR": "modules/m06/http-caching/README.pt-BR.md",
@@ -1819,7 +1819,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m06/cache-control/README.md",
             "pt-BR": "modules/m06/cache-control/README.pt-BR.md",
@@ -1852,7 +1852,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m06/conditional-requests/README.md",
             "pt-BR": "modules/m06/conditional-requests/README.pt-BR.md",
@@ -1885,7 +1885,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m06/compression/README.md",
             "pt-BR": "modules/m06/compression/README.pt-BR.md",
@@ -1918,7 +1918,7 @@
           ],
           "difficulty": "intermediate",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m06/timeouts/README.md",
             "pt-BR": "modules/m06/timeouts/README.pt-BR.md",
@@ -1951,7 +1951,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "mid-level",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m06/retries-backoff/README.md",
             "pt-BR": "modules/m06/retries-backoff/README.pt-BR.md",
@@ -1984,7 +1984,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "senior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m06/webhooks/README.md",
             "pt-BR": "modules/m06/webhooks/README.pt-BR.md",
@@ -2017,7 +2017,7 @@
           ],
           "difficulty": "advanced",
           "recommendedSeniority": "senior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m06/observability/README.md",
             "pt-BR": "modules/m06/observability/README.pt-BR.md",

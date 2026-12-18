@@ -32,7 +32,7 @@ El GET devuelve el producto 1, OPTIONS responde 204 No Content con Allow: GET, H
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 304

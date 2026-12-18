@@ -12,6 +12,8 @@ import hashlib
 import hmac
 import email.parser
 import email.policy
+import email.utils
+import gzip
 import json
 import math
 import re
@@ -21,9 +23,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, parse_qsl, unquote_plus, urlencode, urlsplit
 
-API_VERSION = "0.6.0"
+API_VERSION = "0.7.0"
 HOST = "127.0.0.1"
 MAX_BODY = 1048576  # bytes; larger bodies are refused and the connection closed
 DATA_FILE = Path(__file__).resolve().parent / "data" / "inventory.json"
@@ -38,9 +40,10 @@ TITLES = {400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not F
           429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway",
           503: "Service Unavailable", 504: "Gateway Timeout"}
 # Fixed reason phrases: Python versions differ (3.12 says Unprocessable Entity).
+TITLES.update({412: "Precondition Failed", 428: "Precondition Required"})
 REASONS = {200: "OK", 201: "Created", 202: "Accepted", 204: "No Content",
-           301: "Moved Permanently", 302: "Found", 303: "See Other", 307: "Temporary Redirect",
-           308: "Permanent Redirect", **TITLES}
+           301: "Moved Permanently", 302: "Found", 303: "See Other", 304: "Not Modified",
+           307: "Temporary Redirect", 308: "Permanent Redirect", **TITLES}
 # Status codes the /lab/status/{code} resource simulates for the M02 lessons.
 LAB_CODES = (200, 201, 202, 204, 301, 302, 303, 307, 308, 400, 401, 403, 404, 409, 422,
              429, 500, 502, 503, 504)
@@ -76,6 +79,24 @@ CORS_MAX_AGE = "600"
 RATE_LIMIT, RATE_BLOCK = 3, 60  # requests allowed, then seconds blocked
 ALLOW_SECURE = ("GET", "HEAD", "OPTIONS")
 SECURE_PATHS = ("/lab/whoami", "/lab/admin", "/lab/jwt", "/lab/cors", "/lab/limited")
+# Caching and reliability practice resources (M06).
+READ_ONLY = ("GET", "HEAD", "OPTIONS")
+RELIABILITY = {"/lab/cache/catalog": READ_ONLY, "/lab/cache/profile": READ_ONLY,
+               "/lab/settings": ("GET", "HEAD", "PUT", "OPTIONS"), "/lab/report": READ_ONLY,
+               "/lab/slow": READ_ONLY, "/lab/flaky": READ_ONLY, "/lab/webhooks": ("POST", "OPTIONS"),
+               "/lab/trace": READ_ONLY}
+CACHED = {"/lab/cache/catalog": ("public, max-age=300", '"catalog-v1"'),
+          "/lab/cache/profile": ("private, no-cache", '"profile-v1"')}
+LAST_MODIFIED = "Tue, 01 Dec 2026 09:00:00 GMT"
+ENTITY_TAG = re.compile(r'(W/)?("[\x21\x23-\x7e]*")')
+MAX_DELAY_MS = 3000
+FLAKY_FAILURES = 2
+WEBHOOK_SECRET = b"practice-webhook-secret"  # public on purpose, like JWT_KEY
+WEBHOOK_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+WEBHOOK_TIMESTAMP = re.compile(r"[0-9]{1,12}")
+WEBHOOK_SIGNATURE = re.compile(r"sha256=[0-9a-f]{64}")
+REQUEST_ID = re.compile(r"[A-Za-z0-9._:-]{1,64}")
+SENSITIVE_PARAMS = ("token", "access_token", "apikey", "api_key", "password", "secret")
 
 
 class ApiError(Exception):
@@ -131,6 +152,79 @@ def verify_jwt(token, now):
     if type(exp) is not int or exp <= now:
         raise invalid("Token has expired.")
     return claims
+
+
+def entity_tags(header):
+    """Parse an If-Match or If-None-Match value: "*", a list of (weak, tag), or None if malformed."""
+    if header.strip() == "*":
+        return "*"
+    tags = []
+    for item in header.split(","):
+        match = ENTITY_TAG.fullmatch(item.strip())
+        if not match:
+            return None
+        tags.append((bool(match.group(1)), match.group(2)))
+    return tags
+
+
+def none_match(header, etag):
+    """If-None-Match uses weak comparison: W/"a" matches "a"."""
+    tags = entity_tags(header)
+    return tags == "*" or bool(tags) and any(tag == etag for _, tag in tags)
+
+
+def if_match(header, etag):
+    """If-Match uses strong comparison: a weak tag never matches."""
+    tags = entity_tags(header)
+    return tags == "*" or bool(tags) and any(not weak and tag == etag for weak, tag in tags)
+
+
+def not_modified_since(header, last_modified):
+    try:
+        since = email.utils.parsedate_to_datetime(header)
+    except (TypeError, ValueError, IndexError):
+        return False  # an invalid date is ignored, as RFC 9110 requires
+    if since is None or since.tzinfo is None:
+        return False
+    return since >= email.utils.parsedate_to_datetime(last_modified)
+
+
+def gzip_accepted(header):
+    """True if Accept-Encoding allows gzip (q > 0), directly or through *."""
+    weights = {}
+    for item in (header or "").split(","):
+        token, *params = item.split(";")
+        token = token.strip().lower()
+        if not token:
+            continue
+        weight = 1.0
+        for param in params:
+            name, _, value = param.partition("=")
+            if name.strip().lower() == "q":
+                value = value.strip()
+                weight = float(value) if re.fullmatch(r"0(\.[0-9]{0,3})?|1(\.0{0,3})?", value) else 0.0
+        weights[token] = weight
+    for name in ("gzip", "x-gzip"):
+        if name in weights:
+            return weights[name] > 0
+    return weights.get("*", 0) > 0
+
+
+def webhook_signature(webhook_id, timestamp, body, key=WEBHOOK_SECRET):
+    message = webhook_id.encode("ascii") + b"." + timestamp.encode("ascii") + b"." + body
+    return "sha256=" + hmac.new(key, message, hashlib.sha256).hexdigest()
+
+
+def redact_target(target):
+    """Replace the values of sensitive query parameters, keeping everything else as sent."""
+    path, sep, query = target.partition("?")
+    if not sep:
+        return target
+    items = []
+    for item in query.split("&"):
+        name = item.partition("=")[0]
+        items.append(name + "=[redacted]" if unquote_plus(name).lower() in SENSITIVE_PARAMS else item)
+    return path + "?" + "&".join(items)
 
 
 def load_data(path=DATA_FILE):
@@ -381,21 +475,30 @@ class InventoryHandler(BaseHTTPRequestHandler):
     def version_string(self):
         return self.server_version
 
-    def send(self, status, payload=None, media_type="application/json", headers=()):
+    def send(self, status, payload=None, media_type="application/json", headers=(), cache="no-store",
+             compress=False):
         body = b"" if payload is None else encode(payload)
         self.send_response(status, REASONS[status])
         if payload is not None:
             self.send_header("Content-Type", media_type)
-            self.send_header("Content-Length", str(len(body)))
-        elif status != 204:
+            if compress:
+                # Compressed on the fly: sent in chunks, so the size is not announced.
+                body = gzip.compress(body, mtime=0)
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Transfer-Encoding", "chunked")
+            else:
+                self.send_header("Content-Length", str(len(body)))
+        elif status not in (204, 304):
             self.send_header("Content-Length", "0")
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         for name, value in headers:
             self.send_header(name, value)
         if self.close_connection:
             self.send_header("Connection", "close")
         self.end_headers()
         if self.command != "HEAD" and body:
+            if compress:
+                body = b"%x\r\n%s\r\n0\r\n\r\n" % (len(body), body)
             self.wfile.write(body)
 
     def fail(self, status, detail, allow=None, headers=()):
@@ -510,6 +613,8 @@ class InventoryHandler(BaseHTTPRequestHandler):
             return self.echo(body, body_error)
         if target.path in SECURE_PATHS:
             return self.secure(target.path, body_error)
+        if target.path in RELIABILITY:
+            return self.reliability(target, body, body_error)
         if target.path == "/schemas/product":
             return self.schema(body_error)
         if target.path == "/health":
@@ -706,6 +811,135 @@ class InventoryHandler(BaseHTTPRequestHandler):
             return self.fail(error.status, error.detail, headers=error.headers)
         self.send(200, payload, headers=headers)
 
+    def reliability(self, target, body, body_error):
+        """Caching, conditional request, compression, timeout, retry, webhook and tracing practice."""
+        path, method, allow = target.path, self.command, RELIABILITY[target.path]
+        if method not in allow:
+            return self.fail(405, "This resource does not support " + method + ".", allow)
+        if body_error:
+            return self.fail(body_error.status, body_error.detail)
+        if method == "OPTIONS":
+            return self.send(204, None, headers=[("Allow", ", ".join(allow))])
+        try:
+            if method in ("GET", "HEAD") and not accepts(self.headers.get("Accept"), "application/json"):
+                raise ApiError(406, "This resource is only available as application/json.")
+            if path in CACHED:
+                return self.cached(path)
+            if path == "/lab/settings":
+                return self.settings(method, body)
+            if path == "/lab/webhooks":
+                return self.webhook(body)
+            if path == "/lab/report":
+                products = [{"id": p["id"], "sku": p["sku"], "name": p["name"], "quantity": p["quantity"]}
+                            for p in self.server.data["products"]]
+                return self.send(200, {"report": "stock", "products": products},
+                                 headers=[("Vary", "Accept-Encoding")],
+                                 compress=gzip_accepted(self.headers.get("Accept-Encoding")))
+            if path == "/lab/slow":
+                params = parse_qs(target.query, keep_blank_values=True)
+                if set(params) - {"delayMs"} or len(params.get("delayMs", ["0"])) != 1:
+                    raise ApiError(400, "Use only the delayMs parameter, at most once.")
+                delay = integer_param(params, "delayMs", 0, MAX_DELAY_MS) if params else 0
+                time.sleep(delay / 1000)
+                return self.send(200, {"delayMs": delay})
+            if path == "/lab/flaky":
+                with self.server.lock:
+                    self.server.flaky_calls += 1
+                    attempt = self.server.flaky_calls
+                if attempt <= FLAKY_FAILURES:
+                    raise ApiError(503, "The practice service is temporarily unavailable; retry later.",
+                                   [("Retry-After", "1")])
+                return self.send(200, {"attempt": attempt, "message": "Recovered after %d failed attempts."
+                                       % FLAKY_FAILURES})
+            return self.trace(target)
+        except ApiError as error:
+            return self.fail(error.status, error.detail, headers=error.headers)
+
+    def cached(self, path):
+        cache, etag = CACHED[path]
+        headers = [("ETag", etag)]
+        if path == "/lab/cache/catalog":
+            headers.append(("Last-Modified", LAST_MODIFIED))
+            payload = {"catalog": "winter-2026", "categories": [c["id"] for c in self.server.data["categories"]]}
+        else:
+            payload = {"user": "learner", "theme": "dark", "language": "en"}
+        match = self.headers.get("If-None-Match")
+        if match is not None:
+            fresh = none_match(match, etag)
+        else:
+            since = self.headers.get("If-Modified-Since")
+            fresh = since is not None and path == "/lab/cache/catalog" and not_modified_since(since, LAST_MODIFIED)
+        if fresh:
+            return self.send(304, None, headers=headers, cache=cache)
+        return self.send(200, payload, headers=headers, cache=cache)
+
+    def settings(self, method, body):
+        if method in ("GET", "HEAD"):
+            with self.server.lock:
+                current, etag = dict(self.server.settings), '"settings-v%d"' % self.server.settings_version
+            match = self.headers.get("If-None-Match")
+            if match is not None and none_match(match, etag):
+                return self.send(304, None, headers=[("ETag", etag)], cache="no-cache")
+            return self.send(200, current, headers=[("ETag", etag)], cache="no-cache")
+        if self.media_type() != "application/json":
+            raise ApiError(415, "Send the body as application/json.")
+        self.require_utf8()
+        document = parse_json_body(body)
+        match = self.headers.get("If-Match")
+        if match is None:
+            raise ApiError(428, "Send If-Match with the ETag from your last GET.")
+        value = document.get("lowStockThreshold") if isinstance(document, dict) else None
+        if isinstance(value, JsonNumber) and value.whole:
+            value = int(value)
+        valid = (isinstance(document, dict) and set(document) == {"lowStockThreshold"}
+                 and type(value) is int and 0 <= value <= 1000)
+        with self.server.lock:
+            # Compare and update under one lock: two writers with the same ETag cannot both win.
+            etag = '"settings-v%d"' % self.server.settings_version
+            if not if_match(match, etag):
+                raise ApiError(412, "The settings changed since that ETag; GET them again.", [("ETag", etag)])
+            if not valid:
+                raise ApiError(422, "Send exactly {\"lowStockThreshold\": an integer from 0 to 1000}.")
+            self.server.settings = {"lowStockThreshold": value}
+            self.server.settings_version += 1
+            current, etag = dict(self.server.settings), '"settings-v%d"' % self.server.settings_version
+        return self.send(200, current, headers=[("ETag", etag)], cache="no-cache")
+
+    def webhook(self, body):
+        if self.media_type() != "application/json":
+            raise ApiError(415, "Send the body as application/json.")
+        self.require_utf8()
+        webhook_id = self.headers.get("Webhook-Id") or ""
+        timestamp = self.headers.get("Webhook-Timestamp") or ""
+        signature = self.headers.get("Webhook-Signature") or ""
+        if not (WEBHOOK_ID.fullmatch(webhook_id) and WEBHOOK_TIMESTAMP.fullmatch(timestamp)
+                and WEBHOOK_SIGNATURE.fullmatch(signature)):
+            raise ApiError(400, "Send Webhook-Id, Webhook-Timestamp and a Webhook-Signature of sha256= and 64 hex digits.")
+        # Sign the exact bytes received, before parsing; a real receiver also rejects old timestamps.
+        if not hmac.compare_digest(signature, webhook_signature(webhook_id, timestamp, body)):
+            raise ApiError(403, "Webhook signature does not match.")
+        document = parse_json_body(body)
+        if not isinstance(document, dict) or not isinstance(document.get("type"), str):
+            raise ApiError(422, "A webhook event is a JSON object with a type string.")
+        with self.server.lock:
+            duplicate = webhook_id in self.server.webhooks
+            self.server.webhooks.add(webhook_id)
+        return self.send(200, {"id": webhook_id, "type": document["type"], "duplicate": duplicate})
+
+    def trace(self, target):
+        request_id = self.headers.get("X-Request-ID", "").strip()
+        if not REQUEST_ID.fullmatch(request_id):
+            with self.server.lock:
+                self.server.trace_ids += 1
+                request_id = "req-%06d" % self.server.trace_ids
+        query = {}
+        for name, value in parse_qsl(target.query, keep_blank_values=True):
+            query.setdefault(name, "[redacted]" if name.lower() in SENSITIVE_PARAMS else value)
+        scheme = (self.headers.get("Authorization") or "").strip().partition(" ")[0]
+        log = {"method": self.command, "path": target.path, "query": query, "status": 200,
+               "authorization": (scheme + " [redacted]") if scheme else None}
+        return self.send(200, {"requestId": request_id, "log": log}, headers=[("X-Request-ID", request_id)])
+
     def schema(self, body_error):
         if self.command not in ALLOW_SCHEMA:
             return self.fail(405, "This resource does not support " + self.command + ".", ALLOW_SCHEMA)
@@ -771,6 +1005,13 @@ class InventoryHandler(BaseHTTPRequestHandler):
 
     do_GET = do_HEAD = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = handle_method
 
+    def log_request(self, code="-", size="-"):
+        # The access log never keeps the values of sensitive query parameters.
+        parts = self.requestline.split(" ")
+        if len(parts) == 3:
+            parts[1] = redact_target(parts[1])
+        self.log_message('"%s" %s %s', " ".join(parts), getattr(code, "value", code), size)
+
     def log_message(self, format, *args):
         if self.server.verbose:
             sys.stderr.write("%s %s\n" % (self.log_date_time_string(), format % args))
@@ -788,7 +1029,15 @@ class InventoryServer(ThreadingHTTPServer):
         self.idempotency = {}
         self.clock = time.monotonic  # replaced in tests to move time forward
         self.used, self.blocked_until = 0, None
+        self.settings, self.settings_version = {"lowStockThreshold": 5}, 1
+        self.flaky_calls = self.trace_ids = 0
+        self.webhooks = set()
         self.verbose = verbose
+
+    def handle_error(self, request, client_address):
+        # A client that gave up (a timeout) closes the socket before the reply is written.
+        if not isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            super().handle_error(request, client_address)
 
     def server_bind(self):
         # HTTPServer.server_bind calls socket.getfqdn, which can wait for a

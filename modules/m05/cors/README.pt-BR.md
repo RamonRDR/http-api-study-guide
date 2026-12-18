@@ -43,7 +43,7 @@ A origem permitida recebe o cabeçalho de permissão:
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 37
@@ -58,7 +58,7 @@ A outra origem recebe o mesmo corpo, `{"message":"CORS practice resource."}`, ma
 
 ```text
 HTTP/1.1 204 No Content
-Server: InventoryPracticeAPI/0.6.0
+Server: InventoryPracticeAPI/0.7.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Cache-Control: no-store
 Allow: GET, HEAD, OPTIONS
