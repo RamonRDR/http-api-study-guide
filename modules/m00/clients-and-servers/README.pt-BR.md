@@ -31,12 +31,12 @@ Content-Type: application/json
 Content-Length: 36
 Cache-Control: no-store
 
-{"apiVersion":"0.2.0","status":"ok"}
+{"apiVersion":"0.3.0","status":"ok"}
 ```
 
 ## Resultados esperados
 
-O cliente enviou uma requisição (GET /health) e recebeu uma resposta com status 200 e o corpo `{"apiVersion":"0.2.0","status":"ok"}`. Se a Practice API estivesse parada, o curl informaria que não conseguiu conectar, e não haveria nenhuma linha de status.
+O cliente enviou uma requisição (GET /health) e recebeu uma resposta com status 200 e o corpo `{"apiVersion":"0.3.0","status":"ok"}`. Se a Practice API estivesse parada, o curl informaria que não conseguiu conectar, e não haveria nenhuma linha de status.
 
 ## Erros comuns
 

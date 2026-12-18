@@ -4,6 +4,7 @@
 
 ## Sin publicar
 
+- Candidato de la Sprint 04: siete lecciones del M02 en tres idiomas (21 archivos); Inventory Practice API 0.3.0 con el recurso de práctica /lab/status/{code} (20 códigos simulados, Location, Retry-After y WWW-Authenticate); casos de contrato 0.3.0 con manejo de redirecciones en ambos clientes; smoke del M02 por lección con urllib y curl.
 - Candidato de la Sprint 03: nueve lecciones del M01 en tres idiomas (27 archivos); Inventory Practice API 0.2.0 con POST, PUT, PATCH, DELETE, OPTIONS, parámetros de query, validación y problem details; casos de contrato 0.2.0; smoke del M01 por lección con urllib y curl.
 - Candidato de la Sprint 02: ocho lecciones del M00 en tres idiomas (24 archivos), estado de la guía in-progress, smoke fijo del M00 contra la Practice API con urllib y curl, pruebas de publicación y de estructura de lección.
 - Candidato de la Sprint 01D: manifest planificado del currículo (11 módulos, 93 entradas), schema, validador del currículo y fixtures negativas, contratos preliminares, esqueleto de la Inventory Practice API 0.1.0 con casos fijos de contrato, CI en todo pull request.

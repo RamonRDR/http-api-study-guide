@@ -40,7 +40,7 @@ El comando detallado imprime una transcripción como la de abajo. Tu línea Date
 > Accept: */*
 >
 < HTTP/1.1 200 OK
-< Server: InventoryPracticeAPI/0.2.0
+< Server: InventoryPracticeAPI/0.3.0
 < Date: Fri, 18 Dec 2026 12:00:00 GMT
 < Content-Type: application/json
 < Content-Length: 100
@@ -53,7 +53,7 @@ La solicitud HEAD imprime solo la línea de estado y las cabeceras, con Content-
 
 ```text
 HTTP/1.1 200 OK
-Server: InventoryPracticeAPI/0.2.0
+Server: InventoryPracticeAPI/0.3.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 36
