@@ -1437,6 +1437,45 @@
         "title": "Bad Request",
         "type": "about:blank"
       }
+    },
+    {
+      "name": "echo-number-overflow",
+      "method": "POST",
+      "path": "/lab/echo",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"n\":1e400}",
+      "status": 400,
+      "mediaType": "application/problem+json",
+      "body": {
+        "detail": "Request body is not valid JSON.",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    {
+      "name": "post-whole-number-float",
+      "method": "POST",
+      "path": "/products",
+      "requestHeaders": {
+        "Content-Type": "application/json"
+      },
+      "requestBody": "{\"sku\":\"TOL-007\",\"name\":\"Wire cutter\",\"category\":\"tools\",\"priceCents\":1.49e3,\"quantity\":10.0}",
+      "status": 201,
+      "mediaType": "application/json",
+      "body": {
+        "category": "tools",
+        "id": 9,
+        "name": "Wire cutter",
+        "priceCents": 1490,
+        "quantity": 10,
+        "sku": "TOL-007"
+      },
+      "headers": {
+        "Location": "/products/9"
+      }
     }
   ]
 }
