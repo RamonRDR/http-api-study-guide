@@ -321,12 +321,18 @@ class PracticeApiTests(unittest.TestCase):
     def test_list_parameter_validation(self):
         cases = {"limit=0": "limit", "limit=abc": "limit", "offset=-1": "offset",
                  "minPriceCents=1.5": "minPriceCents", "maxPriceCents=100000001": "maxPriceCents",
-                 "sort=--id": "sort", "sort=price": "sort", "limit=1&limit=2": "limit"}
+                 "sort=--id": "sort", "sort=price": "sort", "limit=1&limit=2": "limit",
+                 "limit=" + "9" * 4301: "limit", "offset=" + "1" * 5000: "offset",
+                 "minPriceCents=" + "9" * 4301: "minPriceCents"}
         for query, name in cases.items():
             with self.subTest(query=query):
                 status, _, payload = self.get_json("/products?" + query)
                 self.assertEqual(status, 400)
                 self.assertIn(name, payload["detail"])
+
+    def test_leading_zeros_in_list_parameters(self):
+        status, _, payload = self.get_json("/products?limit=" + "0" * 5000 + "2")
+        self.assertEqual((status, payload["limit"], payload["count"]), (200, 2, 2))
 
     def test_idempotency_remembers_only_successes(self):
         bad = {"sku": "bad", "name": "Pliers", "category": "tools", "priceCents": 1, "quantity": 1}

@@ -164,9 +164,12 @@ def product_schema(categories):
 
 def integer_param(params, name, low, high):
     value = params[name][0]
-    if not (value.isascii() and value.isdigit() and low <= int(value) <= high):
+    digits = value.lstrip("0") or "0"
+    # Length is checked before int(), which rejects very long digit strings.
+    if not (value.isascii() and value.isdigit() and len(digits) <= len(str(high))
+            and low <= int(digits) <= high):
         raise ApiError(400, "Parameter %s must be an integer from %d to %d." % (name, low, high))
-    return int(value)
+    return int(digits)
 
 
 def encode_cursor(fingerprint, key):
