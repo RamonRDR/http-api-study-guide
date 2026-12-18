@@ -34,7 +34,7 @@ La primera solicitud muestra la redirección en sí:
 
 ```text
 HTTP/1.1 301 Moved Permanently
-Server: InventoryPracticeAPI/0.4.0
+Server: InventoryPracticeAPI/0.5.0
 Date: Fri, 18 Dec 2026 12:00:00 GMT
 Content-Length: 0
 Cache-Control: no-store

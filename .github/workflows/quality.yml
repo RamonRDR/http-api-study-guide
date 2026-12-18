@@ -53,3 +53,5 @@ jobs:
         run: python -m scripts.m02_smoke
       - name: M03 examples against the Practice API (urllib and curl)
         run: python -m scripts.m03_smoke
+      - name: M04 examples against the Practice API (urllib and curl)
+        run: python -m scripts.m04_smoke

@@ -7,6 +7,8 @@ Run:  python practice-api/inventory_api.py --port 8080
 Stop: press Ctrl+C in the same terminal.
 """
 import argparse
+import base64
+import hashlib
 import email.parser
 import email.policy
 import json
@@ -17,9 +19,9 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
-API_VERSION = "0.4.0"
+API_VERSION = "0.5.0"
 HOST = "127.0.0.1"
 MAX_BODY = 1048576  # bytes; larger bodies are refused and the connection closed
 DATA_FILE = Path(__file__).resolve().parent / "data" / "inventory.json"
@@ -45,6 +47,11 @@ ALLOW_ECHO = ("POST", "OPTIONS")
 ECHO_TYPES = ("application/json", "application/x-www-form-urlencoded", "multipart/form-data")
 ALLOW_SCHEMA = ("GET", "HEAD", "OPTIONS")
 SCHEMA_TYPE = "application/schema+json"
+SORT_FIELDS = ("id", "sku", "name", "priceCents", "quantity")
+LIST_PARAMS = ("category", "q", "sort", "minPriceCents", "maxPriceCents", "limit", "offset", "cursor")
+FILTER_PARAMS = ("category", "q", "sort", "minPriceCents", "maxPriceCents")
+DEFAULT_LIMIT, MAX_LIMIT = 20, 100
+IDEMPOTENCY_KEY = re.compile(r"[!-~]{1,255}")
 ALLOW_HEALTH = ("GET", "HEAD", "OPTIONS")
 ALLOW_COLLECTION = ("GET", "HEAD", "POST", "OPTIONS")
 ALLOW_ITEM = ("GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS")
@@ -195,6 +202,35 @@ def product_schema(categories):
     }
 
 
+def integer_param(params, name, low, high):
+    value = params[name][0]
+    digits = value.lstrip("0") or "0"
+    # Length is checked before int(), which rejects very long digit strings.
+    if not (value.isascii() and value.isdigit() and len(digits) <= len(str(high))
+            and low <= int(digits) <= high):
+        raise ApiError(400, "Parameter %s must be an integer from %d to %d." % (name, low, high))
+    return int(digits)
+
+
+def encode_cursor(fingerprint, key):
+    raw = json.dumps({"f": fingerprint, "k": key}, separators=(",", ":"), sort_keys=True)
+    return base64.urlsafe_b64encode(raw.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def decode_cursor(token, fingerprint, kind):
+    """Return the (sort value, id) a cursor points after, or raise 400."""
+    try:
+        padded = token + "=" * (-len(token) % 4)
+        data = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8"))
+        key = data["k"]
+        if data["f"] != fingerprint or not (isinstance(key, list) and len(key) == 2
+                                            and type(key[0]) is kind and type(key[1]) is int):
+            raise ValueError("cursor for another query")
+        return key
+    except (ValueError, KeyError, TypeError, UnicodeError, AttributeError, RecursionError):
+        raise ApiError(400, "Parameter cursor is not valid for this query.") from None
+
+
 def parse_form(raw):
     try:
         text = raw.decode("ascii")
@@ -342,7 +378,7 @@ class InventoryHandler(BaseHTTPRequestHandler):
 
     def list_products(self, query):
         params = parse_qs(query, keep_blank_values=True)
-        for name in ("category", "q"):
+        for name in LIST_PARAMS:
             if len(params.get(name, [])) > 1:
                 raise ApiError(400, "Parameter " + name + " must appear at most once.")
         items = self.server.data["products"]
@@ -351,7 +387,49 @@ class InventoryHandler(BaseHTTPRequestHandler):
         if "q" in params:
             needle = params["q"][0].casefold()
             items = [p for p in items if needle in p["name"].casefold()]
-        return {"items": items, "count": len(items)}
+        for name, keep in (("minPriceCents", lambda p, v: p["priceCents"] >= v),
+                           ("maxPriceCents", lambda p, v: p["priceCents"] <= v)):
+            if name in params:
+                bound = integer_param(params, name, 0, MAX_NUMBER)
+                items = [p for p in items if keep(p, bound)]
+        sort = params.get("sort", ["id"])[0]
+        field, descending = sort.lstrip("-"), sort.startswith("-")
+        if field not in SORT_FIELDS or sort.count("-") > 1:
+            raise ApiError(400, "Parameter sort must be one of " + ", ".join(SORT_FIELDS)
+                           + ", optionally prefixed with - for descending order.")
+        # Ties are broken by id, so every order is total and cursors are stable.
+        items = sorted(items, key=lambda p: (p[field], p["id"]), reverse=descending)
+        if not any(name in params for name in ("limit", "offset", "cursor")):
+            return {"items": items, "count": len(items)}, []
+        if "offset" in params and "cursor" in params:
+            raise ApiError(400, "Use either offset or cursor, not both.")
+        limit = integer_param(params, "limit", 1, MAX_LIMIT) if "limit" in params else DEFAULT_LIMIT
+        kept = [(name, params[name][0]) for name in FILTER_PARAMS if name in params]
+        fingerprint = urlencode(kept)
+        total = len(items)
+        if "cursor" in params:
+            kind = str if field in ("sku", "name") else int
+            after = decode_cursor(params["cursor"][0], fingerprint, kind)
+            beyond = (lambda p: [p[field], p["id"]] < after) if descending else (
+                lambda p: [p[field], p["id"]] > after)
+            start = next((i for i, p in enumerate(items) if beyond(p)), len(items))
+        else:
+            start = integer_param(params, "offset", 0, MAX_NUMBER) if "offset" in params else 0
+        page = items[start:start + limit]
+        result = {"items": page, "count": len(page), "total": total, "limit": limit}
+        # offset in the query selects offset pagination; otherwise next links carry a cursor.
+        following = None
+        if start + len(page) < len(items):
+            if "offset" in params:
+                following = kept + [("limit", str(limit)), ("offset", str(start + limit))]
+            else:
+                token = encode_cursor(fingerprint, [page[-1][field], page[-1]["id"]])
+                following = kept + [("limit", str(limit)), ("cursor", token)]
+        if "offset" in params:
+            result["offset"] = start
+        result["next"] = None if following is None else "/products?" + urlencode(following)
+        headers = [] if following is None else [("Link", "<%s>; rel=\"next\"" % result["next"])]
+        return result, headers
 
     def handle_method(self):
         body, body_error = self.read_body()
@@ -387,6 +465,7 @@ class InventoryHandler(BaseHTTPRequestHandler):
                     raise ApiError(415, "Send the body as " + " or ".join(WRITE_TYPES[method]) + ".")
                 self.require_utf8()
                 document = parse_json_body(body)
+                self.body_digest = hashlib.sha256(body).hexdigest()
             with self.server.lock:
                 status, payload, headers = self.dispatch(target, match, method, document)
                 # Encode inside the lock: the payload may be shared state.
@@ -469,7 +548,18 @@ class InventoryHandler(BaseHTTPRequestHandler):
             return 200, {"status": "ok", "apiVersion": API_VERSION}, []
         if target.path == "/products":
             if method != "POST":
-                return 200, self.list_products(target.query), []
+                listing, headers = self.list_products(target.query)
+                return 200, listing, headers
+            key = self.headers.get("Idempotency-Key")
+            if key is not None:
+                if not IDEMPOTENCY_KEY.fullmatch(key):
+                    raise ApiError(400, "Idempotency-Key must be 1 to 255 visible ASCII characters.")
+                stored = self.server.idempotency.get(key)
+                if stored is not None:
+                    if stored[0] != self.body_digest:
+                        raise ApiError(422, "This Idempotency-Key was already used with a different request.")
+                    return 201, stored[1], [("Location", "/products/%d" % stored[1]["id"]),
+                                            ("Idempotent-Replayed", "true")]
             error = validate(document, categories, partial=False)
             if error:
                 raise ApiError(422, error)
@@ -478,6 +568,9 @@ class InventoryHandler(BaseHTTPRequestHandler):
             product = dict(document, id=data["nextId"])
             data["nextId"] += 1
             data["products"].append(product)
+            if key is not None:
+                # Only successful creations are remembered; failed requests can be fixed and resent.
+                self.server.idempotency[key] = (self.body_digest, json.loads(encode(product)))
             return 201, product, [("Location", "/products/%d" % product["id"])]
         product = self.find(int(match.group(1)))
         if product is None:
@@ -513,6 +606,7 @@ class InventoryServer(ThreadingHTTPServer):
         self.data = json.loads(json.dumps(load_data() if data is None else data))
         self.data["nextId"] = max((p["id"] for p in self.data["products"]), default=0) + 1
         self.lock = threading.Lock()
+        self.idempotency = {}
         self.verbose = verbose
 
     def server_bind(self):
