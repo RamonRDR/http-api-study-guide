@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.1.0",
   "guideId": "http-api-study-guide",
-  "status": "planned",
+  "status": "in-progress",
   "locales": [
     "en",
     "pt-BR",
@@ -83,7 +83,7 @@
           "prerequisites": [],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m00/what-is-http-and-an-api/README.md",
             "pt-BR": "modules/m00/what-is-http-and-an-api/README.pt-BR.md",
@@ -116,7 +116,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m00/clients-and-servers/README.md",
             "pt-BR": "modules/m00/clients-and-servers/README.pt-BR.md",
@@ -149,7 +149,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m00/url-anatomy/README.md",
             "pt-BR": "modules/m00/url-anatomy/README.pt-BR.md",
@@ -182,7 +182,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m00/dns-tcp-tls-overview/README.md",
             "pt-BR": "modules/m00/dns-tcp-tls-overview/README.pt-BR.md",
@@ -215,7 +215,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m00/installing-curl/README.md",
             "pt-BR": "modules/m00/installing-curl/README.pt-BR.md",
@@ -248,7 +248,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m00/practice-api-setup/README.md",
             "pt-BR": "modules/m00/practice-api-setup/README.pt-BR.md",
@@ -281,7 +281,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m00/first-requests/README.md",
             "pt-BR": "modules/m00/first-requests/README.pt-BR.md",
@@ -314,7 +314,7 @@
           ],
           "difficulty": "foundational",
           "recommendedSeniority": "junior",
-          "status": "planned",
+          "status": "published",
           "localizedPaths": {
             "en": "modules/m00/reading-an-exchange/README.md",
             "pt-BR": "modules/m00/reading-an-exchange/README.pt-BR.md",
