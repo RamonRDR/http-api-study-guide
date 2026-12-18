@@ -16,7 +16,7 @@ The client starts every exchange: it opens a connection, sends one request and w
 
 One request–response cycle has four steps: the client connects, the client sends the request, the server processes it, and the server returns the response. With HTTP/1.1 the connection can stay open and carry the next cycle, but each request still gets its own response.
 
-A server never sends a response that nobody asked for. If the server is not running, the client gets a connection error instead of an HTTP status code: no status code means the request never reached an HTTP server.
+A server never sends a response that nobody asked for. If the client gets no status line at all, no HTTP response arrived: the server may not be running (connection refused), the network may have failed, or the server may have received and even processed the request but not answered before the client gave up. A missing response therefore does not prove that the request was not processed, which matters before you repeat a request that changes data.
 
 ## Examples
 
@@ -52,7 +52,7 @@ Draw the four steps of the cycle above as boxes and arrows. Mark which steps hap
 
 ## Summary
 
-The client sends one request and the server returns one response; a missing status code means no HTTP server answered.
+The client sends one request and the server returns one response; without a status line no HTTP response arrived, which does not prove the request was never processed.
 
 ## Navigation
 

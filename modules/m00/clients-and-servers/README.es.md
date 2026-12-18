@@ -16,7 +16,7 @@ El cliente inicia todo intercambio: abre una conexión, envía una solicitud y e
 
 Un ciclo de solicitud y respuesta tiene cuatro pasos: el cliente se conecta, el cliente envía la solicitud, el servidor la procesa y el servidor devuelve la respuesta. Con HTTP/1.1 la conexión puede seguir abierta y llevar el siguiente ciclo, pero cada solicitud sigue recibiendo su propia respuesta.
 
-El servidor nunca envía una respuesta que nadie pidió. Si el servidor no está en marcha, el cliente recibe un error de conexión en lugar de un código de estado HTTP: sin código de estado, la solicitud nunca llegó a un servidor HTTP.
+El servidor nunca envía una respuesta que nadie pidió. Si el cliente no recibe ninguna línea de estado, no llegó ninguna respuesta HTTP: puede que el servidor no esté en marcha (conexión rechazada), que la red haya fallado o que el servidor haya recibido e incluso procesado la solicitud sin responder antes de que el cliente se rindiera. Por eso la falta de respuesta no prueba que la solicitud no se haya procesado, lo que importa antes de repetir una solicitud que modifica datos.
 
 ## Ejemplos
 
@@ -52,7 +52,7 @@ Dibuja los cuatro pasos del ciclo de arriba como cajas y flechas. Marca qué pas
 
 ## Resumen
 
-El cliente envía una solicitud y el servidor devuelve una respuesta; la ausencia de código de estado significa que ningún servidor HTTP respondió.
+El cliente envía una solicitud y el servidor devuelve una respuesta; sin línea de estado no llegó ninguna respuesta HTTP, lo que no prueba que la solicitud nunca se haya procesado.
 
 ## Navegación
 

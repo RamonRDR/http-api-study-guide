@@ -16,7 +16,7 @@ O cliente inicia toda troca: abre uma conexão, envia uma requisição e espera.
 
 Um ciclo de requisição e resposta tem quatro passos: o cliente conecta, o cliente envia a requisição, o servidor a processa e o servidor devolve a resposta. Com HTTP/1.1 a conexão pode continuar aberta e levar o próximo ciclo, mas cada requisição continua recebendo sua própria resposta.
 
-O servidor nunca envia uma resposta que ninguém pediu. Se o servidor não estiver rodando, o cliente recebe um erro de conexão em vez de um código de status HTTP: sem código de status, a requisição nunca chegou a um servidor HTTP.
+O servidor nunca envia uma resposta que ninguém pediu. Se o cliente não recebe nenhuma linha de status, nenhuma resposta HTTP chegou: o servidor pode não estar rodando (conexão recusada), a rede pode ter falhado, ou o servidor pode ter recebido e até processado a requisição sem responder antes de o cliente desistir. Por isso a falta de resposta não prova que a requisição não foi processada, o que importa antes de repetir uma requisição que altera dados.
 
 ## Exemplos
 
@@ -52,7 +52,7 @@ Desenhe os quatro passos do ciclo acima como caixas e setas. Marque quais passos
 
 ## Resumo
 
-O cliente envia uma requisição e o servidor devolve uma resposta; a ausência de código de status significa que nenhum servidor HTTP respondeu.
+O cliente envia uma requisição e o servidor devolve uma resposta; sem linha de status nenhuma resposta HTTP chegou, o que não prova que a requisição nunca foi processada.
 
 ## Navegação
 
