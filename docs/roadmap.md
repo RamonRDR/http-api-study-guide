@@ -16,7 +16,7 @@
 - 11 · HTTP & API Reference: in progress ([spec](specs/http-api-reference/README.md))
 - 12 · Quizzes & Challenges: in progress ([spec](specs/quizzes-challenges/README.md))
 - 13 · Technical Interviews: in progress ([spec](specs/technical-interviews/README.md))
-- 14 · Mock Interviews: planned
+- 14 · Mock Interviews: in progress ([spec](specs/mock-interviews/README.md))
 - 15 · Learning Hub Foundation: planned
 - 16 · Curriculum Final QA: planned
 - 17 · Visual Identity: planned

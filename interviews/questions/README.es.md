@@ -509,4 +509,4 @@ Lecciones: [Conceptos de OAuth 2.0 y OpenID Connect](../../modules/m05/oauth-oid
 
 ## Navegación
 
-[Guía](../../docs/localized/README.es.md) · [Anterior: Desafíos](../../challenges/README.es.md)
+[Guía](../../docs/localized/README.es.md) · [Anterior: Desafíos](../../challenges/README.es.md) · [Siguiente: Simulacro de entrevista Junior](../mocks/junior/README.es.md)

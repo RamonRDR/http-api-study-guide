@@ -41,18 +41,28 @@ class AssessmentTests(unittest.TestCase):
     def question(self, records, level="junior", n=1):
         return records["questions"][level][n]
 
+    def mock(self, records, level="junior"):
+        return records["mocks"][level][0]
+
     def test_records_match_manifest_and_pages(self):
         self.assertEqual(record_errors(self.records, self.manifest), [])
         self.assertEqual(assessment_errors(self.records, self.manifest, self.contents), [])
-        self.assertEqual(sorted(published_kinds(self.manifest)), ["challenges", "questions", "quizzes"])
-        self.assertEqual(len(self.contents), 15)
+        self.assertEqual(sorted(published_kinds(self.manifest)), ["challenges", "mocks", "questions", "quizzes"])
+        self.assertEqual(len(self.contents), 24)
         inventory = self.manifest["inventory"]
         for rank, level in enumerate(LEVELS):
             self.assertEqual(len(self.records["quizzes"][level]), inventory["quizzes"][rank])
             self.assertEqual(len(self.records["challenges"][level]), inventory["challenges"][rank])
             self.assertEqual(len(self.records["questions"][level]), inventory["technicalQuestions"][rank])
+            self.assertEqual(len(self.records["mocks"][level]), inventory["mocks"][rank])
+            self.assertEqual(sum(p["minutes"] for p in self.mock(self.records, level)["parts"]),
+                             inventory["mockMinutes"][rank])
         total = sum(len(items) for kind in self.records.values() for items in kind.values())
-        self.assertEqual(total, 72)
+        self.assertEqual(total, 75)
+        self.assertEqual(total, inventory["assessmentRecords"])
+        manifest = copy.deepcopy(self.manifest)
+        manifest["inventory"]["assessmentRecords"] = 74
+        self.assertTrue(self.changed(lambda r: None, manifest))
 
     def test_records_are_strict_json(self):
         text = (ROOT / RECORDS).read_text(encoding="utf-8")
@@ -64,6 +74,8 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(self.challenge(self.records, "senior", 3)["id"], "challenge-senior-04")
         self.assertEqual(self.question(self.records, "senior", 7)["id"], "question-senior-08")
         self.assertTrue(self.changed(lambda r: self.question(r).update(id="question-junior-01")))
+        self.assertEqual(self.mock(self.records, "senior")["id"], "mock-senior-01")
+        self.assertTrue(self.changed(lambda r: self.mock(r).update(id="mock-junior-02")))
         self.assertTrue(self.changed(lambda r: self.quiz(r).update(id="quiz-junior-99")))
         self.assertTrue(self.changed(lambda r: r["quizzes"]["junior"].reverse()))
 
@@ -124,6 +136,41 @@ class AssessmentTests(unittest.TestCase):
             check={"command": "curl -i https://example.com/", "status": 201})))
         self.assertEqual(self.changed(lambda r: self.question(r).pop("check")), [])
         self.assertNotIn("check", self.question(self.records, "junior", 0))
+
+    def test_mock_interview_rules(self):
+        part = lambda r, n=1, level="junior": self.mock(r, level)["parts"][n]
+        self.assertEqual(part(self.records)["questions"], ["question-junior-02", "question-junior-04", "question-junior-07"])
+        # Time: the parts must add up to the inventory length of the level.
+        self.assertTrue(self.changed(lambda r: part(r).update(minutes=11)))
+        for bad in (0, -5, "10", 2.5, True):
+            with self.subTest(minutes=bad):
+                self.assertTrue(self.changed(lambda r: part(r).update(minutes=bad)))
+        # Questions from the bank: existing, at or below the level, no repeats.
+        self.assertTrue(self.changed(lambda r: part(r).update(questions=["question-mid-01"])))
+        self.assertTrue(self.changed(lambda r: part(r).update(questions=["question-junior-99"])))
+        self.assertTrue(self.changed(lambda r: part(r).update(questions=["question-junior-02", "question-junior-02"])))
+        self.assertTrue(self.changed(lambda r: part(r).update(questions=[])))
+        self.assertEqual(self.changed(lambda r: part(r, 1, "senior").update(questions=["question-junior-01"])), [])
+        self.assertTrue(self.changed(lambda r: r.update(questions={"junior": [], "mid-level": [], "senior": []})))
+        # A checked status must appear in what the interviewer looks for.
+        self.assertEqual(part(self.records, 2)["check"]["status"], 201)
+        self.assertTrue(self.changed(lambda r: part(r, 2)["check"].update(status=204)))
+        self.assertTrue(self.changed(lambda r: part(r, 2)["expected"].update({"es": "Crea el producto."})))
+        self.assertTrue(self.changed(lambda r: part(r, 2).update(
+            check={"command": "curl -s https://example.com/products", "status": 201})))
+        # Shape: parts, titles, rubric and fields.
+        self.assertTrue(self.changed(lambda r: self.mock(r)["parts"].__delitem__(slice(1, None))))
+        self.assertTrue(self.changed(lambda r: part(r, 3)["title"].update(part(r, 2)["title"])))
+        self.assertTrue(self.changed(lambda r: part(r).pop("expected")))
+        self.assertTrue(self.changed(lambda r: part(r).update(note=self.mock(r)["debrief"])))
+        self.assertTrue(self.changed(lambda r: self.mock(r)["rubric"].pop()))
+        self.assertTrue(self.changed(lambda r: self.mock(r)["rubric"][1]["name"].update(self.mock(r)["rubric"][0]["name"])))
+        self.assertTrue(self.changed(lambda r: self.mock(r)["rubric"][0].pop("weak")))
+        self.assertTrue(self.changed(lambda r: self.mock(r)["rubric"][0]["strong"].update({"en": "Use <b>it</b>."})))
+        self.assertTrue(self.changed(lambda r: self.mock(r).pop("debrief")))
+        self.assertTrue(self.changed(lambda r: self.mock(r)["scenario"].update({"pt-BR": "Duas\nlinhas."})))
+        self.assertTrue(self.changed(lambda r: self.mock(r).update(lessons=["m06.webhooks"])))
+        self.assertTrue(self.changed(lambda r: self.mock(r).update(minutes=30)))
 
     def test_checked_commands(self):
         good = self.quiz(self.records, "junior", 1)["check"]
@@ -187,7 +234,7 @@ class AssessmentTests(unittest.TestCase):
 
     def test_pages_have_the_same_structure_and_working_links(self):
         for entry_id in ("m10.quiz-junior", "m10.quiz-mid", "m10.quiz-senior", "m10.challenges",
-                         "m10.technical-questions"):
+                         "m10.technical-questions", "m10.mock-junior", "m10.mock-mid", "m10.mock-senior"):
             entry = self.entries[entry_id]
             shapes = []
             for locale in LOCALES:
@@ -203,8 +250,16 @@ class AssessmentTests(unittest.TestCase):
         self.assertIn("[Previous: Senior Quiz](../quizzes/senior/README.md)", challenges)
         self.assertIn("[Next: Technical Interview Questions](../interviews/questions/README.md)", challenges)
         questions = self.contents[self.entries["m10.technical-questions"]["localizedPaths"]["en"]]
-        self.assertNotIn("Next:", questions)                        # the mock interviews are still planned
         self.assertIn("[Previous: Challenges](../../challenges/README.md)", questions)
+        self.assertIn("[Next: Junior Mock Interview](../mocks/junior/README.md)", questions)
+        senior = self.contents[self.entries["m10.mock-senior"]["localizedPaths"]["en"]]
+        self.assertNotIn("Next:", senior)                           # the last entry of the guide
+        self.assertIn("[Previous: Mid-level Mock Interview](../mid/README.md)", senior)
+        self.assertIn("Length: 60 minutes.", senior)
+        self.assertIn("- [Senior 3 · How do you design webhooks that are secure and reliable?](../../questions/README.md)",
+                      senior)
+        self.assertEqual(len(re.findall(r"^### \d+\. .+ · \d+ min$", senior, re.M)), 5)
+        self.assertEqual(len(re.findall(r"^Strong: ", senior, re.M)), 4)
         headings = re.findall(r"^### (.+)$", questions, re.M)
         self.assertEqual(len(headings), 24)
         self.assertEqual(len(re.findall(r"^- 3, strong", questions, re.M)), 1)
