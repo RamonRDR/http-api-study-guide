@@ -232,4 +232,4 @@ The answer is 200 and echoes checkout-42 in the X-Request-ID header and as reque
 
 ## Navigation
 
-[Guide](../README.md) · [Previous: Senior Quiz](../quizzes/senior/README.md)
+[Guide](../README.md) · [Previous: Senior Quiz](../quizzes/senior/README.md) · [Next: Technical Interview Questions](../interviews/questions/README.md)

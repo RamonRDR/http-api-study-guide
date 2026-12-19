@@ -15,7 +15,7 @@
 - 10 · Practical Projects: em andamento ([spec](specs/practical-projects/README.pt-BR.md))
 - 11 · HTTP & API Reference: em andamento ([spec](specs/http-api-reference/README.pt-BR.md))
 - 12 · Quizzes & Challenges: em andamento ([spec](specs/quizzes-challenges/README.pt-BR.md))
-- 13 · Technical Interviews: planejada
+- 13 · Technical Interviews: em andamento ([spec](specs/technical-interviews/README.pt-BR.md))
 - 14 · Mock Interviews: planejada
 - 15 · Learning Hub Foundation: planejada
 - 16 · Curriculum Final QA: planejada
