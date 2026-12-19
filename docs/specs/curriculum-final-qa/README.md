@@ -6,7 +6,7 @@ Scope: a final quality pass over the published guide before the visual identity,
 
 ## Method
 
-Mechanical checks cover every tracked Markdown document: 406 documents in 135 language trios plus the English pull request template, including the 93 curriculum entries. In each trio the line count, the heading levels and the code blocks (fenced at any indentation, or indented by four spaces) must match; blocks marked `text` hold prose or output and may be translated, every other block (bash, powershell, http, json, python) must be byte-identical, and in curriculum pages the inline code spans must be the same in all three languages. All 1,365 URLs, whatever the case of their scheme, must be loopback, a reserved example name, the placeholder host of a syntax illustration or an allowed documentation host over https (json-schema.org), and no page may keep `TODO`, `TBD`, `FIXME`, `XXX` or `lorem ipsum`. The existing gates still run unchanged: the bootstrap and curriculum validators, the reference and assessment generators, the Practice API contract cases, the Learning Hub reference lock and every module's commands with urllib and curl on fresh servers.
+Mechanical checks cover every tracked Markdown document: 406 documents in 135 language trios plus the English pull request template, including the 93 curriculum entries. In each trio the line count, the heading levels and the code blocks (fenced at any indentation, or indented by four spaces) must match; blocks marked `text` hold prose or output and may be translated, every other block (bash, powershell, http, json, python) must be byte-identical, and in curriculum pages the inline code spans must be the same in all three languages. All 1,368 URLs, whatever the case of their scheme, must be loopback, a reserved example name, the placeholder host of a syntax illustration or an allowed documentation host over https (json-schema.org), and no page may keep `TODO`, `TBD`, `FIXME`, `XXX` or `lorem ipsum`. The existing gates still run unchanged: the bootstrap and curriculum validators, the reference and assessment generators, the Practice API contract cases, the Learning Hub reference lock and every module's commands with urllib and curl on fresh servers.
 
 Human review, risk first: the Concepts sections of the 65 English lessons, the 100 reference entries (intent and effect), the 36 quiz questions with their answers and every RFC citation were read for technical correctness. Portuguese and Spanish were compared through the mechanical parity checks and by reading the passages that changed. Commands and statuses were not re-judged by hand, because the module smoke runs every one of them.
 
@@ -21,7 +21,7 @@ No blocker or major finding. The eight RFCs cited (3339, 6750, 7396, 7519, 8259,
 
 ## Limitations
 
-The review is risk-based: it read the parts that make technical claims, not every sentence of the 279 curriculum files in all three languages. Translation quality beyond structure and code relies on the earlier per-sprint reviews. External documentation links are checked by policy, not for availability.
+The review is risk-based: it read the parts that make technical claims, not every sentence of the 279 curriculum files in all three languages. Translation quality beyond structure and code relies on the earlier per-sprint reviews. External documentation links are checked by policy, not for availability. A host written without a scheme is not a URL for this check; the module smokes refuse any curl command that does not target http://127.0.0.1:8080.
 
 ## Acceptance criteria
 

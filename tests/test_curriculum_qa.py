@@ -51,6 +51,15 @@ class CurriculumQaTests(unittest.TestCase):
         changed = indented.replace("-i http://127.0.0.1:8080/products", "-I http://127.0.0.1:8080/products")
         self.assertEqual(trio(indented, es=changed), ["modules/m00/sample/README.md: indented code differs between languages (block 3)"])
         self.assertEqual(trio(indented), [])
+        for prefix in ("     ", "        ", "\t", "  \t", "\t  "):
+            with self.subTest(prefix=repr(prefix)):
+                deep = BASE + "\n%scurl -i http://127.0.0.1:8080/products\n" % prefix
+                errors = trio(deep, pt=deep.replace("-i http://127.0.0.1:8080/products", "-I http://127.0.0.1:8080/products"))
+                self.assertEqual(errors, ["modules/m00/sample/README.md: indented code differs between languages (block 3)"])
+        # A tilde fence may carry backticks in its info string and is still compared.
+        tilde = BASE + "\n~~~bash `x`\ncurl -i http://127.0.0.1:8080/products\n~~~\n"
+        errors = trio(tilde, es=tilde.replace("-i http://127.0.0.1:8080/products", "-I http://127.0.0.1:8080/products"))
+        self.assertEqual(errors, ["modules/m00/sample/README.md: code block 3 (bash `x`) differs between languages"])
 
     def test_url_schemes_are_case_insensitive(self):
         for url in ("HTTPS://api.github.com/user", "Http://www.google.com/", "hTTp://API.EXAMPLE.COM/"):

@@ -33,8 +33,10 @@ ROOT_DOCS = ("AGENTS", "AUTHORS", "CHANGELOG", "CODE_OF_CONDUCT", "CONTRIBUTING"
 CURRICULUM = ("modules/", "projects/", "reference/", "quizzes/", "challenges/", "interviews/")
 TRANSLATABLE_BLOCK = "text"
 # Any indentation opens a fence: 0-3 spaces is CommonMark, more happens inside list items.
-FENCE = re.compile(r"[ \t]*(`{3,}|~{3,})([^`]*)")
-INDENTED = re.compile(r"( {4}|\t)\S")
+# A backtick fence's info string may not contain a backtick; a tilde fence's may.
+FENCE = re.compile(r"[ \t]*(?:(`{3,})([^`]*)|(~{3,})(.*))")
+# Four or more columns of indentation (a tab counts as reaching column four).
+INDENTED = re.compile(r"(?: {4}| {0,3}\t)[ \t]*\S")
 HEADING = re.compile(r"(#{1,6}) ")
 INLINE = re.compile(r"`([^`\n]+)`")
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s)>`\"']+", re.IGNORECASE)  # schemes are case-insensitive
@@ -82,7 +84,7 @@ def blocks(text):
     for line in text.split("\n"):
         match = FENCE.fullmatch(line.rstrip())
         if fence is None and match:
-            fence, info, body = match[1], match[2].strip(), []
+            fence, info, body = match[1] or match[3], (match[2] if match[1] else match[4]).strip(), []
         elif fence is not None and line.strip() and set(line.strip()) == {fence[0]} and len(line.strip()) >= len(fence):
             found.append((info, "\n".join(body)))
             fence = None
