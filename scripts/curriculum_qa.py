@@ -38,8 +38,13 @@ FENCE = re.compile(r"[ \t]*(?:(`{3,})([^`]*)|(~{3,})(.*))")
 # Blockquote markers and list markers that may stand before a fence on the same line.
 CONTAINER = re.compile(r"(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t])))*")
 QUOTE = re.compile(r"(?:[ \t]*>[ \t]?)*")
-# HTML code elements would hide commands from the fence comparison; Markdown fences are required.
-HTML_CODE = re.compile(r"<(pre|code|kbd|samp)\b", re.IGNORECASE)
+# The supported Markdown subset. Anything outside it is refused, because the parity
+# comparison could not see it: raw HTML (it could hide code), headings that do not start
+# at column 0 (indented, quoted or listed), Setext underlines and thematic breaks, and
+# inline code that is not a single-backtick span closed on the same line.
+RAW_HTML = re.compile(r"<[A-Za-z!/?]")
+LATE_HEADING = re.compile(r"#{1,6}(?:[ \t]|$)")
+UNDERLINE = re.compile(r"[ \t]*(?:=+|-+|(?:[*_][ \t]*){3,})[ \t]*")
 # Four or more columns of indentation (a tab counts as reaching column four).
 INDENTED = re.compile(r"(?: {4}| {0,3}\t)[ \t]*\S")
 HEADING = re.compile(r"(#{1,6}) ")
@@ -85,8 +90,14 @@ def blocks(text):
     Prose lines indented by four spaces or a tab are indented code in Markdown,
     so each run of them is returned as a block with the info string "indented".
     """
+    prose, found = scan(text)
+    return [line for _, line in prose], found
+
+
+def scan(text):
+    """Like blocks(), with each prose line paired with its 1-based line number."""
     prose, found, fence = [], [], None
-    for line in text.split("\n"):
+    for number, line in enumerate(text.split("\n"), 1):
         content = line[CONTAINER.match(line).end():]
         match = FENCE.fullmatch(content.rstrip())
         if fence is None and match:
@@ -97,16 +108,16 @@ def blocks(text):
         elif fence is not None:
             body.append(line)
         elif INDENTED.match(line[QUOTE.match(line).end():]):
-            if prose and prose[-1] is INDENTED:
+            if prose and prose[-1][1] is INDENTED:
                 found[-1] = ("indented", found[-1][1] + "\n" + line)
             else:
                 found.append(("indented", line))
-            prose.append(INDENTED)  # marks the run; removed below
+            prose.append((number, INDENTED))  # marks the run; removed below
         else:
-            prose.append(line)
+            prose.append((number, line))
     if fence is not None:
         found.append((info, None))
-    return [line for line in prose if line is not INDENTED], found
+    return [(n, line) for n, line in prose if line is not INDENTED], found
 
 
 def parity_errors(group, texts):
@@ -166,10 +177,24 @@ def url_errors(path, text):
     return errors
 
 
-def html_code_errors(path, text):
-    """HTML code elements outside inline code are refused: their content would escape the fence comparison."""
-    return ["%s:%d: HTML code element, use a Markdown code block" % (path, number)
-            for number, line in enumerate(text.split("\n"), 1) if HTML_CODE.search(INLINE.sub("", line))]
+def subset_errors(path, text):
+    """Report prose that falls outside the supported Markdown subset."""
+    errors = []
+    for number, line in scan(text)[0]:
+        content = line[CONTAINER.match(line).end():].lstrip(" \t")
+        quoted = line[QUOTE.match(line).end():]
+        if "``" in line or line.count("`") % 2:
+            problem = "inline code must be one single-backtick span closed on the same line"
+        elif RAW_HTML.search(INLINE.sub("", line)):
+            problem = "raw HTML; use Markdown"
+        elif LATE_HEADING.match(content) and not line.startswith("#"):
+            problem = "heading must start at column 0"
+        elif quoted.strip() and UNDERLINE.fullmatch(quoted):
+            problem = "Setext heading or thematic break; use an ATX heading"
+        else:
+            continue
+        errors.append("%s:%d: unsupported Markdown: %s" % (path, number, problem))
+    return errors
 
 
 def check(root=ROOT, read=None):
@@ -181,7 +206,7 @@ def check(root=ROOT, read=None):
     for path in paths:
         texts[path] = read(path)
         errors += url_errors(path, texts[path])
-        errors += html_code_errors(path, texts[path])
+        errors += subset_errors(path, texts[path])
         for number, line in enumerate(texts[path].split("\n"), 1):
             if PLACEHOLDER.search(INLINE.sub("", line)):  # a marker quoted as `code` is a mention
                 errors.append("%s:%d: unfinished text marker" % (path, number))

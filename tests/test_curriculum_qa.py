@@ -72,16 +72,26 @@ class CurriculumQaTests(unittest.TestCase):
         errors = trio(quoted, es=quoted.replace("-i http://127.0.0.1:8080/products", "-I http://127.0.0.1:8080/products"))
         self.assertEqual(errors, ["modules/m00/sample/README.md: indented code differs between languages (block 3)"])
 
-    def test_html_code_elements_are_refused(self):
-        for tag in ("<pre>curl -i</pre>", "<code>curl</code>", "<PRE class='x'>", "<samp>out</samp>", "<kbd>F12</kbd>"):
-            with self.subTest(tag=tag):
-                self.assertEqual(len(qa.html_code_errors("a.md", "text " + tag)), 1)
-        self.assertEqual(qa.html_code_errors("a.md", "a <b>bold</b> word and `<pre>` quoted"), [])
+    def test_markdown_outside_the_subset_is_refused(self):
+        refused = {"<pre>curl -i</pre>": "raw HTML", "<code>curl</code>": "raw HTML", "a <b>bold</b> word": "raw HTML",
+                   "<!-- hidden -->": "raw HTML", "<PRE class='x'>": "raw HTML",
+                   "  # Added heading": "column 0", "   ## Added": "column 0", "> ## Quoted": "column 0", "- # Listed": "column 0",
+                   "======": "Setext", "------": "Setext", "-": "Setext", "> ===": "Setext", "***": "Setext", "_ _ _": "Setext",
+                   "a two-line `curl -i": "inline code", "``curl -i``": "inline code", "a `` ` `` span": "inline code"}
+        for line, reason in refused.items():
+            with self.subTest(line=line):
+                errors = qa.subset_errors("a.md", "# Title\n\nText.\n" + line + "\n")
+                self.assertEqual(len(errors), 1, errors)
+                self.assertTrue(errors[0].startswith("a.md:4: unsupported Markdown"), errors[0])
+                self.assertIn(reason, errors[0])
+        allowed = ("# Title", "## Section", "- item with `code` and #hashtag", "| a | b |", "| --- | --- |",
+                   "Quoted `<pre>` is a mention.", "1. step", "> plain quote", "Text with a - dash")
+        self.assertEqual(qa.subset_errors("a.md", "\n".join(allowed) + "\n```bash\n<pre>\n## x\n===\n```\n"), [])
         # check() applies it to every tracked document.
         target = "modules/m00/first-requests/README.md"
         real = lambda path: (qa.ROOT / path).read_text(encoding="utf-8")
         errors, _ = qa.check(read=lambda path: real(path) + ("<pre>curl</pre>\n" if path == target else ""))
-        self.assertIn(target + ":%d: HTML code element, use a Markdown code block" % (real(target).count("\n") + 1), errors)
+        self.assertIn(target + ":%d: unsupported Markdown: raw HTML; use Markdown" % (real(target).count("\n") + 1), errors)
 
     def test_url_schemes_are_case_insensitive(self):
         for url in ("HTTPS://api.github.com/user", "Http://www.google.com/", "hTTp://API.EXAMPLE.COM/"):
