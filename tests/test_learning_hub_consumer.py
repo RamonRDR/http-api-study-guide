@@ -211,6 +211,30 @@ class LearningHubConsumerTests(unittest.TestCase):
         self.assertIn("limit", self.rejected(lock, limits=dict(LIMITS, bytes=1024)))
         self.assertIn("time limit", self.rejected(lock, limits=dict(LIMITS, total=0)))
 
+    def test_tree_listing_is_bounded_while_streaming(self):
+        # Six objects expand to 16**4 = 65,536 listed files through shared subtrees.
+        node = self.repo.tree({format(i, "x"): b"x" for i in range(16)})
+        for _ in range(3):
+            lines = "".join("040000 tree %s\t%x\n" % (node, i) for i in range(16))
+            node = git(self.repo.folder, "mktree", data=lines.encode())
+        revision = git(self.repo.folder, "commit-tree", node, "-m", "fixture")
+        lock = dict(copy.deepcopy(LOCK), revision=revision, tree=node)
+        made = []
+
+        class Counting(hub.Git):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                made.append(self)
+        from unittest.mock import patch
+        with patch.object(hub, "Git", Counting):
+            self.assertIn("file or size limit", self.rejected(lock))
+        # Git is stopped after about 1,025 records (~70 KiB), far from the 4.5 MB full listing.
+        self.assertLessEqual(made[0].streamed, 4 * hub.CHUNK)
+        # One record longer than the bound is refused without buffering it.
+        long_name = "a" * (hub.RECORD_MAX + 10)
+        lock = self.repo.lock(dict(minimal(), **{long_name: b"x"}))
+        self.assertIn("tree entry too long", self.rejected(lock))
+
     def test_semantic_checks_run_on_staged_bytes(self):
         # Structure passes, so the trusted validators decide; data is never executed.
         self.assertIn("manifest guide or version", self.rejected(self.repo.lock(minimal())))

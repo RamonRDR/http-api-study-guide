@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -42,6 +43,8 @@ OPENAPI = "practice-api/openapi.json"
 GUIDE_ID = "http-api-study-guide"
 LIMITS = {"files": 1024, "bytes": 16 * 1024 * 1024, "blob": 2 * 1024 * 1024, "seconds": 60, "total": 180}
 FULL_ID = re.compile(r"[0-9a-f]{40}")
+RECORD_MAX = 4096        # bytes of one ls-tree record: mode, type, ID, size, path
+CHUNK = 65536            # bytes read from Git at a time
 SAFE_PATH = re.compile(r"[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*")
 
 
@@ -98,6 +101,54 @@ class Git:
             raise Rejected("git %s failed: %s" % (args[0], done.stderr.decode("utf-8", "replace").strip()))
         return done.stdout
 
+    def stream(self, *args, records, separator=b"\0"):
+        """Yield the records of a Git command's output, stopping Git once more than `records` arrive.
+
+        Memory stays bounded: output is read in chunks, one record may not exceed
+        RECORD_MAX bytes, and the process is killed as soon as a limit is passed.
+        """
+        left = self.deadline - time.monotonic()
+        if left <= 0:
+            raise Rejected("time limit reached")
+        command = [self.binary, "--no-replace-objects", "-c", "protocol.allow=never", "-c", "core.fsmonitor=false",
+                   "-C", self.repository] + list(args)
+        self.streamed = 0
+        with tempfile.TemporaryFile() as errors:
+            process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=errors,
+                                       shell=False, env=self.env)
+            timer = threading.Timer(min(self.limits["seconds"], left), process.kill)
+            timer.start()
+            try:
+                pending, count = b"", 0
+                while True:
+                    chunk = process.stdout.read1(CHUNK)
+                    if not chunk:
+                        break
+                    self.streamed += len(chunk)
+                    parts = (pending + chunk).split(separator)
+                    pending = parts.pop()
+                    if len(pending) > RECORD_MAX or any(len(part) > RECORD_MAX for part in parts):
+                        raise Rejected("tree entry too long")
+                    for part in parts:
+                        count += 1
+                        if count > records:
+                            raise Rejected("snapshot exceeds the file or size limit")
+                        yield part
+                process.wait()
+                if not timer.is_alive():
+                    raise Rejected("git %s timed out" % args[0])
+                if process.returncode:
+                    errors.seek(0)
+                    raise Rejected("git %s failed: %s" % (args[0], errors.read(400).decode("utf-8", "replace").strip()))
+                if pending:
+                    raise Rejected("git %s output is truncated" % args[0])
+            finally:
+                timer.cancel()
+                if process.poll() is None:
+                    process.kill()
+                process.stdout.close()
+                process.wait()
+
 
 def path_errors(paths):
     """Paths must be safe relative POSIX paths without case or file/directory collisions."""
@@ -123,9 +174,7 @@ def path_errors(paths):
 def tree_entries(git, tree, limits):
     """List every entry of the tree as (path, blob id, size); only regular files are allowed."""
     entries, total = [], 0
-    for record in git.run("ls-tree", "-r", "-l", "-z", "--full-tree", tree).split(b"\0"):
-        if not record:
-            continue
+    for record in git.stream("ls-tree", "-r", "-l", "-z", "--full-tree", tree, records=limits["files"]):
         meta, _, raw_path = record.partition(b"\t")
         mode, kind, object_id, size = meta.decode("ascii").split()
         try:
