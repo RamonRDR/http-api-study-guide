@@ -20,7 +20,7 @@
 - 15 · Learning Hub Foundation: merged in PR 16 ([spec](specs/learning-hub-foundation/README.md))
 - 16 · Curriculum Final QA: merged in PR 17 ([spec](specs/curriculum-final-qa/README.md))
 - 17 · Visual Identity: merged in PR 18 ([spec](specs/visual-identity/README.md))
-- 18 · README & Repository Presentation: in progress ([spec](specs/repository-presentation/README.md))
-- 19 · Final Release v1.0.0: planned
+- 18 · README & Repository Presentation: merged in PR 19 ([spec](specs/repository-presentation/README.md))
+- 19 · Final Release v1.0.0: release prepared ([spec](specs/final-release/README.md))
 
 Sprint 00 discovery approved by the maintainer on 2026-12-18: HTTP & API Study Guide, guide ID `http-api-study-guide`, Standard profile, curl with a local standard-library practice API, sprints 00–19. Each PR still needs its own gates and squash authorization. Integration with the Learning Hub after the release requires separate approval.

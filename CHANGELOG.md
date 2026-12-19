@@ -2,7 +2,13 @@
 
 [English](CHANGELOG.md) · [Português](docs/localized/CHANGELOG.pt-BR.md) · [Español](docs/localized/CHANGELOG.es.md)
 
-## Unreleased
+## 1.0.0
+
+[Release notes](docs/releases/v1.0.0.md)
+
+The first version includes the published curriculum and assessments, the Inventory Practice API, a versioned reference consumer and the localized V1 visual identity.
+
+### Development history
 
 - Sprint 18 candidate: multilingual README presentation, guide navigation, evidence-backed badges, and a curriculum roadmap checked against the manifest.
 - Sprint 17 candidate: V1 visual identity, 22 original exports, 18 pinned copies of shared badges, trilingual documentation and asset validation.
