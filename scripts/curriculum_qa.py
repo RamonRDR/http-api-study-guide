@@ -26,6 +26,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from scripts.presentation import allowed_urls
 from scripts.validate import ROOT
 
 LOCALES = ("en", "pt-BR", "es")
@@ -143,7 +144,11 @@ def parity_errors(group, texts):
                 errors.append("%s: indented code differs between languages (block %d)" % (en, index))
             elif trio[0][0] != TRANSLATABLE_BLOCK and len({body for _, body in trio}) > 1:
                 errors.append("%s: code block %d (%s) differs between languages" % (en, index, trio[0][0] or "plain"))
-    urls = {loc: Counter(urls_in(texts[loc])) for loc in LOCALES}  # prose and every block, text included
+    # The presentation gate checks locale-specific navigation destinations and their counts.
+    urls = {}
+    for loc in LOCALES:
+        approved = allowed_urls(group[loc])
+        urls[loc] = Counter(url for url in urls_in(texts[loc]) if url not in approved)
     for loc in ("pt-BR", "es"):
         if urls[loc] != urls["en"]:
             changed = sorted((urls[loc] - urls["en"]) + (urls["en"] - urls[loc]))
@@ -164,7 +169,10 @@ def urls_in(text):
 
 def url_errors(path, text):
     errors = []
+    approved = allowed_urls(path)
     for url in urls_in(text):
+        if url in approved:
+            continue
         try:
             parts = urlsplit(url)
             host = (parts.hostname or "").lower()
