@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Sprint 18 candidate: multilingual README presentation, guide navigation, evidence-backed badges, and a curriculum roadmap checked against the manifest.
 - Sprint 17 candidate: V1 visual identity, 22 original exports, 18 pinned copies of shared badges, trilingual documentation and asset validation.
 - Sprint 16 candidate: final curriculum QA; scripts/curriculum_qa.py, a read-only check run in CI that requires every document trio (406 documents, 135 trios) to keep the same lines, headings and code blocks, with only text blocks translated and the same inline code in curriculum pages, every URL to be loopback, a reserved example or an allowed documentation host, and no unfinished text markers; a risk-based review of the lesson concepts, reference entries, quiz answers and RFC citations recorded in the spec, with two minor fixes in three languages (CORS preflight wording, message bodies); the roadmap marks the merged sprints. No entry, record or Practice API change.
 - Sprint 15 candidate: guide-side Learning Hub contract 1.0.0 in three languages; schemas/revision-lock.schema.json; a reference lock pinning main after Sprint 14 (27d7525, 450 files, 93 entries); scripts/learning_hub_consumer.py, a read-only consumer that reads Git objects by full ID offline, accepts only regular files at safe paths within limits, stages them privately with verified bytes and runs the trusted curriculum validators on them, with a local rollback rule; CI checks out full history and runs it. No registry, other guide, website or release change.
