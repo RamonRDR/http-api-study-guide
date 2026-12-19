@@ -3,22 +3,22 @@
 [English](roadmap.md) · [Português](roadmap.pt-BR.md) · [Español](roadmap.es.md)
 
 - 00 · Discovery & Planning: approved
-- 01 · Project Foundation & Governance: in progress
-- 02 · Getting Started & Web Fundamentals: in progress ([spec](specs/getting-started/README.md))
-- 03 · HTTP Messages & Methods: in progress ([spec](specs/http-messages-methods/README.md))
-- 04 · Status Codes & Errors: in progress ([spec](specs/status-codes-errors/README.md))
-- 05 · JSON & Data Formats: in progress ([spec](specs/json-data-formats/README.md))
-- 06 · REST & API Design: in progress ([spec](specs/rest-api-design/README.md))
-- 07 · Authentication, Authorization & Security: in progress ([spec](specs/auth-security/README.md))
-- 08 · Caching, Performance & Reliability: in progress ([spec](specs/caching-reliability/README.md))
-- 09 · API Clients & Contracts: in progress ([spec](specs/clients-contracts/README.md))
-- 10 · Practical Projects: in progress ([spec](specs/practical-projects/README.md))
-- 11 · HTTP & API Reference: in progress ([spec](specs/http-api-reference/README.md))
-- 12 · Quizzes & Challenges: in progress ([spec](specs/quizzes-challenges/README.md))
-- 13 · Technical Interviews: in progress ([spec](specs/technical-interviews/README.md))
-- 14 · Mock Interviews: in progress ([spec](specs/mock-interviews/README.md))
-- 15 · Learning Hub Foundation: in progress ([spec](specs/learning-hub-foundation/README.md))
-- 16 · Curriculum Final QA: planned
+- 01 · Project Foundation & Governance: merged in PRs 1 and 2
+- 02 · Getting Started & Web Fundamentals: merged in PR 3 ([spec](specs/getting-started/README.md))
+- 03 · HTTP Messages & Methods: merged in PR 4 ([spec](specs/http-messages-methods/README.md))
+- 04 · Status Codes & Errors: merged in PR 5 ([spec](specs/status-codes-errors/README.md))
+- 05 · JSON & Data Formats: merged in PR 6 ([spec](specs/json-data-formats/README.md))
+- 06 · REST & API Design: merged in PR 7 ([spec](specs/rest-api-design/README.md))
+- 07 · Authentication, Authorization & Security: merged in PR 8 ([spec](specs/auth-security/README.md))
+- 08 · Caching, Performance & Reliability: merged in PR 9 ([spec](specs/caching-reliability/README.md))
+- 09 · API Clients & Contracts: merged in PR 10 ([spec](specs/clients-contracts/README.md))
+- 10 · Practical Projects: merged in PR 11 ([spec](specs/practical-projects/README.md))
+- 11 · HTTP & API Reference: merged in PR 12 ([spec](specs/http-api-reference/README.md))
+- 12 · Quizzes & Challenges: merged in PR 13 ([spec](specs/quizzes-challenges/README.md))
+- 13 · Technical Interviews: merged in PR 14 ([spec](specs/technical-interviews/README.md))
+- 14 · Mock Interviews: merged in PR 15 ([spec](specs/mock-interviews/README.md))
+- 15 · Learning Hub Foundation: merged in PR 16 ([spec](specs/learning-hub-foundation/README.md))
+- 16 · Curriculum Final QA: in progress ([spec](specs/curriculum-final-qa/README.md))
 - 17 · Visual Identity: planned
 - 18 · README & Repository Presentation: planned
 - 19 · Final Release v1.0.0: planned

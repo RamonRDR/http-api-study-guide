@@ -14,7 +14,7 @@ Explicar cómo se delimita el cuerpo y cuándo un mensaje no tiene cuerpo
 
 El receptor debe saber dónde termina un cuerpo. En HTTP/1.1 la forma habitual es Content-Length, el tamaño exacto del cuerpo en bytes (no en caracteres: una letra con tilde en UTF-8 ocupa dos bytes). La otra forma es Transfer-Encoding: chunked, que envía el cuerpo en trozos de tamaño anunciado.
 
-Algunos mensajes nunca tienen cuerpo: las respuestas a HEAD, las respuestas con estado 204 No Content o 304 Not Modified y la mayoría de las solicitudes GET y DELETE. Una respuesta con estado 204 no envía cuerpo ni Content-Length.
+Las respuestas a HEAD y las respuestas con estado 204 No Content o 304 Not Modified nunca tienen cuerpo, y la mayoría de las solicitudes GET y DELETE no lo llevan. Una respuesta con estado 204 no envía cuerpo ni Content-Length.
 
 La Practice API solo lee cuerpos de solicitud con un único Content-Length válido de hasta 1 MiB; un cuerpo chunked o roto se rechaza y la conexión se cierra.
 
