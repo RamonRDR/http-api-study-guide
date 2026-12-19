@@ -22,11 +22,14 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     env:
       HTTP_SMOKE_REQUIRE_CURL: '1'
+      LEARNING_HUB_REQUIRE_PIN: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Full history, so the commits named by the Learning Hub reference lock are present locally.
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -41,6 +44,8 @@ jobs:
         run: python -m scripts.validate_curriculum
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Learning Hub reference lock (offline, read-only snapshot check)
+        run: python -m scripts.learning_hub_consumer --repository . --lock tests/fixtures/learning-hub/reference-lock.json
       - name: Fixed loopback HTTP smoke (urllib and curl)
         run: python scripts/http_smoke.py
       - name: Practice API contract cases (urllib and curl)
