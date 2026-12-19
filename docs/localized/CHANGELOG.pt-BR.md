@@ -2,7 +2,13 @@
 
 [English](../../CHANGELOG.md) · [Português](CHANGELOG.pt-BR.md) · [Español](CHANGELOG.es.md)
 
-## Não publicado
+## 1.0.0
+
+[Notas da release](../releases/v1.0.0.pt-BR.md)
+
+A primeira versão inclui o currículo e as avaliações publicados, a Inventory Practice API, um consumidor de referência versionado e a identidade visual V1 localizada.
+
+### Histórico de desenvolvimento
 
 - Candidata da Sprint 18 com apresentação trilíngue do README, navegação entre guias, badges sustentados por evidências e roteiro de estudos conferido com o manifesto.
 - Candidata da Sprint 17 com identidade visual V1, 22 exports próprios, 18 cópias fixadas de badges compartilhados, documentação trilíngue e validação dos arquivos.

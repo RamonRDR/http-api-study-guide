@@ -20,7 +20,7 @@
 - 15 · Learning Hub Foundation: integrada en el PR 16 ([spec](specs/learning-hub-foundation/README.es.md))
 - 16 · Curriculum Final QA: integrada en el PR 17 ([spec](specs/curriculum-final-qa/README.es.md))
 - 17 · Visual Identity: integrada en el PR 18 ([spec](specs/visual-identity/README.es.md))
-- 18 · README & Repository Presentation: en curso ([spec](specs/repository-presentation/README.es.md))
-- 19 · Final Release v1.0.0: planificada
+- 18 · README & Repository Presentation: integrada en el PR 19 ([spec](specs/repository-presentation/README.es.md))
+- 19 · Final Release v1.0.0: release preparada ([spec](specs/final-release/README.es.md))
 
 Discovery de la Sprint 00 aprobado por el mantenedor el 2026-12-18: HTTP & API Study Guide, guide ID `http-api-study-guide`, perfil Standard, curl con una API de práctica local de la biblioteca estándar, sprints 00–19. Cada PR sigue requiriendo sus gates y autorización de squash. La integración con el Learning Hub después de la release requiere aprobación separada.
