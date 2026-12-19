@@ -32,10 +32,12 @@ LOCALES = ("en", "pt-BR", "es")
 ROOT_DOCS = ("AGENTS", "AUTHORS", "CHANGELOG", "CODE_OF_CONDUCT", "CONTRIBUTING", "README", "SECURITY", "SUPPORT")
 CURRICULUM = ("modules/", "projects/", "reference/", "quizzes/", "challenges/", "interviews/")
 TRANSLATABLE_BLOCK = "text"
-FENCE = re.compile(r"(`{3,}|~{3,})([^`]*)")
+# Any indentation opens a fence: 0-3 spaces is CommonMark, more happens inside list items.
+FENCE = re.compile(r"[ \t]*(`{3,}|~{3,})([^`]*)")
+INDENTED = re.compile(r"( {4}|\t)\S")
 HEADING = re.compile(r"(#{1,6}) ")
 INLINE = re.compile(r"`([^`\n]+)`")
-URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s)>`\"']+")
+URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s)>`\"']+", re.IGNORECASE)  # schemes are case-insensitive
 # Case-sensitive on purpose: "todo" is ordinary Portuguese and Spanish.
 PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME|XXX)\b|[Ll]orem ipsum")
 LOOPBACK = {"127.0.0.1", "localhost", "[::1]", "::1"}
@@ -71,22 +73,32 @@ def trios(paths):
 
 
 def blocks(text):
-    """Split a document into (prose lines, [(info, body)])."""
+    """Split a document into (prose lines, [(info, body)]).
+
+    Prose lines indented by four spaces or a tab are indented code in Markdown,
+    so each run of them is returned as a block with the info string "indented".
+    """
     prose, found, fence = [], [], None
     for line in text.split("\n"):
         match = FENCE.fullmatch(line.rstrip())
         if fence is None and match:
             fence, info, body = match[1], match[2].strip(), []
-        elif fence is not None and line.rstrip() and set(line.rstrip()) == {fence[0]} and len(line.rstrip()) >= len(fence):
+        elif fence is not None and line.strip() and set(line.strip()) == {fence[0]} and len(line.strip()) >= len(fence):
             found.append((info, "\n".join(body)))
             fence = None
         elif fence is not None:
             body.append(line)
+        elif INDENTED.match(line):
+            if prose and prose[-1] is INDENTED:
+                found[-1] = ("indented", found[-1][1] + "\n" + line)
+            else:
+                found.append(("indented", line))
+            prose.append(INDENTED)  # marks the run; removed below
         else:
             prose.append(line)
     if fence is not None:
         found.append((info, None))
-    return prose, found
+    return [line for line in prose if line is not INDENTED], found
 
 
 def parity_errors(group, texts):
@@ -108,6 +120,8 @@ def parity_errors(group, texts):
         for index, trio in enumerate(zip(*(found[loc] for loc in LOCALES)), 1):
             if len({info for info, _ in trio}) > 1:
                 errors.append("%s: code block %d info strings differ" % (en, index))
+            elif trio[0][0] == "indented" and len({body for _, body in trio}) > 1:
+                errors.append("%s: indented code differs between languages (block %d)" % (en, index))
             elif trio[0][0] != TRANSLATABLE_BLOCK and len({body for _, body in trio}) > 1:
                 errors.append("%s: code block %d (%s) differs between languages" % (en, index, trio[0][0] or "plain"))
     if en.startswith(CURRICULUM):

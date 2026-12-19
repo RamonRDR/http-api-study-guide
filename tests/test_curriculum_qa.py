@@ -38,6 +38,26 @@ class CurriculumQaTests(unittest.TestCase):
         # Specifications may translate placeholders inside inline code.
         self.assertEqual(trio(BASE, pt=renamed, path="docs/specs/sample/README.md"), [])
 
+    def test_indented_fences_and_code_are_compared(self):
+        # One to three spaces before a fence are valid Markdown; deeper code is compared too.
+        for indent in (" ", "  ", "   "):
+            with self.subTest(indent=repr(indent)):
+                doc = BASE + "\n%s```bash\n%scurl -i http://127.0.0.1:8080/health\n%s```\n" % (indent, indent, indent)
+                errors = trio(doc, pt=doc.replace("curl -i http://127.0.0.1:8080/health\n" + indent + "```",
+                                                  "curl -I http://127.0.0.1:8080/health\n" + indent + "```"))
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("code block 3 (bash) differs", errors[0])
+        indented = BASE + "\n    curl -i http://127.0.0.1:8080/products\n"
+        changed = indented.replace("-i http://127.0.0.1:8080/products", "-I http://127.0.0.1:8080/products")
+        self.assertEqual(trio(indented, es=changed), ["modules/m00/sample/README.md: indented code differs between languages (block 3)"])
+        self.assertEqual(trio(indented), [])
+
+    def test_url_schemes_are_case_insensitive(self):
+        for url in ("HTTPS://api.github.com/user", "Http://www.google.com/", "hTTp://API.EXAMPLE.COM/"):
+            with self.subTest(url=url):
+                self.assertEqual(len(qa.url_errors("a.md", "curl " + url)), 1)
+        self.assertEqual(qa.url_errors("a.md", "HTTP://127.0.0.1:8080/health HTTPS://API.EXAMPLE.COM/"), [])
+
     def test_url_policy(self):
         ok = ("http://127.0.0.1:8080/health http://localhost:3000 https://api.example.com/v1 "
               "https://json-schema.org/draft/2020-12/schema http://user:password@host/ https://docs.example.org.invalid/")
