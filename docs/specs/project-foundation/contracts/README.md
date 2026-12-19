@@ -26,7 +26,7 @@ curl is the primary client (`curl.exe` on Windows); smoke evidence records OS, P
 Local practice with fictional data and example tokens only; no third-party APIs, real credentials, administrator rights, paid service, Docker, framework, server-side learner code, simulator, AI grader or interviewer. Maintainer validators use the Python standard library only; the schema evaluator implements a documented keyword subset and fails closed on unknown keywords.
 
 ## 8. Learning Hub integration
-Independent trusted consumer, versioned contract and exact approved pin and lock; reject invalid IDs, duplicate JSON keys, unsafe paths, symlinks/submodules, missing/extra/changed content, unsupported versions and broken references. Never execute snapshot code; keep the last accepted pin and test rollback. Finalized in Sprint 15; no registry, other guide, website or release changes here.
+Independent trusted consumer, versioned contract and exact approved pin and lock; reject invalid IDs, duplicate JSON keys, unsafe paths, symlinks/submodules, missing/extra/changed content, unsupported versions and broken references. Never execute snapshot code; keep the last accepted pin and test rollback. Finalized in Sprint 15; no registry, other guide, website or release changes here. The guide-side contract is [Learning Hub integration contract 1.0.0](../../learning-hub-foundation/integration-contract.md).
 
 ## Verification
 CI adds the curriculum contract and the Practice API contract cases on the three runners. Negative fixtures are synthetic mutations, not curriculum. Review on exact HEAD, separate audit, explicit squash authorization and post-merge verification.
