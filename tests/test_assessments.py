@@ -38,17 +38,21 @@ class AssessmentTests(unittest.TestCase):
     def challenge(self, records, level="junior", n=0):
         return records["challenges"][level][n]
 
+    def question(self, records, level="junior", n=1):
+        return records["questions"][level][n]
+
     def test_records_match_manifest_and_pages(self):
         self.assertEqual(record_errors(self.records, self.manifest), [])
         self.assertEqual(assessment_errors(self.records, self.manifest, self.contents), [])
-        self.assertEqual(sorted(published_kinds(self.manifest)), ["challenges", "quizzes"])
-        self.assertEqual(len(self.contents), 12)
+        self.assertEqual(sorted(published_kinds(self.manifest)), ["challenges", "questions", "quizzes"])
+        self.assertEqual(len(self.contents), 15)
         inventory = self.manifest["inventory"]
         for rank, level in enumerate(LEVELS):
             self.assertEqual(len(self.records["quizzes"][level]), inventory["quizzes"][rank])
             self.assertEqual(len(self.records["challenges"][level]), inventory["challenges"][rank])
+            self.assertEqual(len(self.records["questions"][level]), inventory["technicalQuestions"][rank])
         total = sum(len(items) for kind in self.records.values() for items in kind.values())
-        self.assertEqual(total, 48)
+        self.assertEqual(total, 72)
 
     def test_records_are_strict_json(self):
         text = (ROOT / RECORDS).read_text(encoding="utf-8")
@@ -58,6 +62,8 @@ class AssessmentTests(unittest.TestCase):
     def test_ids_are_stable_and_sequential(self):
         self.assertEqual(self.quiz(self.records, "mid-level", 11)["id"], "quiz-mid-12")
         self.assertEqual(self.challenge(self.records, "senior", 3)["id"], "challenge-senior-04")
+        self.assertEqual(self.question(self.records, "senior", 7)["id"], "question-senior-08")
+        self.assertTrue(self.changed(lambda r: self.question(r).update(id="question-junior-01")))
         self.assertTrue(self.changed(lambda r: self.quiz(r).update(id="quiz-junior-99")))
         self.assertTrue(self.changed(lambda r: r["quizzes"]["junior"].reverse()))
 
@@ -93,6 +99,31 @@ class AssessmentTests(unittest.TestCase):
         self.assertTrue(self.changed(lambda r: self.quiz(r).pop("explanation")))
         self.assertTrue(self.changed(lambda r: self.challenge(r).pop("hint")))
         self.assertTrue(self.changed(lambda r: self.challenge(r).update(note="x")))
+
+    def test_interview_question_rules(self):
+        self.assertTrue(self.changed(lambda r: self.question(r).update(lessons=["m04.pagination"])))   # mid lesson
+        self.assertEqual(self.changed(lambda r: self.question(r, "senior").update(lessons=["m00.url-anatomy"])), [])
+        self.assertTrue(self.changed(lambda r: self.question(r).update(lessons=[])))
+        for field in ("question", "answer", "pitfall", "followUp", "points", "lessons", "id"):
+            with self.subTest(missing=field):
+                self.assertTrue(self.changed(lambda r: self.question(r).pop(field)))
+        self.assertTrue(self.changed(lambda r: self.question(r).update(rubric="x")))
+        for bad in ("Use <b>bold</b>.", "A `code` span.", "Two\nlines.", "An &amp; entity.", " ", None):
+            with self.subTest(bad=bad):
+                self.assertTrue(self.changed(lambda r: self.question(r)["followUp"].update({"es": bad})))
+                self.assertTrue(self.changed(lambda r: self.question(r)["points"][1].update({"pt-BR": bad})))
+        self.assertTrue(self.changed(lambda r: self.question(r)["points"].pop()))
+        self.assertTrue(self.changed(lambda r: self.question(r)["points"].append(self.question(r)["points"][0])))
+        self.assertTrue(self.changed(lambda r: self.question(r)["points"][2].update(self.question(r)["points"][0])))
+        # A checked status must appear in the model answer in every language; the check itself is optional.
+        self.assertEqual(self.question(self.records)["check"]["status"], 201)
+        self.assertTrue(self.changed(lambda r: self.question(r)["check"].update(status=200)))
+        self.assertTrue(self.changed(lambda r: self.question(r)["answer"].update(
+            {"pt-BR": "GET busca dados e POST envia um corpo."})))
+        self.assertTrue(self.changed(lambda r: self.question(r).update(
+            check={"command": "curl -i https://example.com/", "status": 201})))
+        self.assertEqual(self.changed(lambda r: self.question(r).pop("check")), [])
+        self.assertNotIn("check", self.question(self.records, "junior", 0))
 
     def test_checked_commands(self):
         good = self.quiz(self.records, "junior", 1)["check"]
@@ -155,7 +186,8 @@ class AssessmentTests(unittest.TestCase):
                     self.assertIn("### %d. %s\n" % (n, item["prompt"][locale]), page)
 
     def test_pages_have_the_same_structure_and_working_links(self):
-        for entry_id in ("m10.quiz-junior", "m10.quiz-mid", "m10.quiz-senior", "m10.challenges"):
+        for entry_id in ("m10.quiz-junior", "m10.quiz-mid", "m10.quiz-senior", "m10.challenges",
+                         "m10.technical-questions"):
             entry = self.entries[entry_id]
             shapes = []
             for locale in LOCALES:
@@ -168,8 +200,16 @@ class AssessmentTests(unittest.TestCase):
             self.assertEqual(shapes[0], shapes[1])
             self.assertEqual(shapes[0], shapes[2])
         challenges = self.contents[self.entries["m10.challenges"]["localizedPaths"]["en"]]
-        self.assertNotIn("Next:", challenges)                       # the next entry is still planned
         self.assertIn("[Previous: Senior Quiz](../quizzes/senior/README.md)", challenges)
+        self.assertIn("[Next: Technical Interview Questions](../interviews/questions/README.md)", challenges)
+        questions = self.contents[self.entries["m10.technical-questions"]["localizedPaths"]["en"]]
+        self.assertNotIn("Next:", questions)                        # the mock interviews are still planned
+        self.assertIn("[Previous: Challenges](../../challenges/README.md)", questions)
+        headings = re.findall(r"^### (.+)$", questions, re.M)
+        self.assertEqual(len(headings), 24)
+        self.assertEqual(len(re.findall(r"^- 3, strong", questions, re.M)), 1)
+        self.assertEqual(len(re.findall(r"^Model answer: ", questions, re.M)), 24)
+        self.assertEqual(len(re.findall(r"^Check on the Practice API, status \d+:$", questions, re.M)), 17)
         headings = re.findall(r"^### (.+)$", challenges, re.M)
         self.assertEqual(len(headings), len(set(headings)), "duplicate headings")
         self.assertEqual(len(headings), 24)

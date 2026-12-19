@@ -1,11 +1,11 @@
-"""M10 quiz checks and challenge solutions checked against the Inventory Practice API.
+"""M10 assessment commands checked against the Inventory Practice API.
 
-Every command in curriculum/assessments.json, the quiz answer checks and the
-challenge solutions, must be one of the commands the lessons and projects
-already check, with the same status; it then runs on its own freshly started
-server, with urllib and curl, against that lesson's expected response. The
-assessment pages are never executed; they are generated from the records by
-scripts/assessments.py.
+Every command in curriculum/assessments.json, the quiz answer checks, the
+challenge solutions and the interview question checks, must be one of the
+commands the lessons and projects already check, with the same status; it
+then runs on its own freshly started server, with urllib and curl, against
+that lesson's expected response. The assessment pages are never executed; they
+are generated from the records by scripts/assessments.py.
 """
 import json
 import sys
@@ -21,7 +21,7 @@ def commands(records):
     for kind, by_level in records.items():
         for items in by_level.values():
             for item in items:
-                example = item.get("check") if kind == "quizzes" else item.get("solution")
+                example = item.get("solution") if kind == "challenges" else item.get("check")
                 if example:
                     yield item["id"], example["command"], example["status"], example.get("files", {})
 
