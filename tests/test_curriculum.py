@@ -11,9 +11,8 @@ from scripts.validate_curriculum import (
 
 
 # Modules whose lessons are all published; extend once per module sprint.
-PUBLISHED_MODULES = ("M00", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09")
-PUBLISHED_ENTRIES = ("m10.quiz-junior", "m10.quiz-mid", "m10.quiz-senior", "m10.challenges",
-                     "m10.technical-questions")
+PUBLISHED_MODULES = ("M00", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10")
+PUBLISHED_ENTRIES = ()
 
 class CurriculumTests(unittest.TestCase):
     @classmethod
@@ -49,7 +48,9 @@ class CurriculumTests(unittest.TestCase):
         actual = [e for m in self.published["modules"] for e in m["entries"]]
         self.assertEqual([e["id"] for e in actual if e["status"] == "published"],
                          [e["id"] for e in actual if e["moduleId"] in PUBLISHED_MODULES or e["id"] in PUBLISHED_ENTRIES])
-        self.assertEqual(self.published["status"], "planned" if not PUBLISHED_MODULES else "in-progress")
+        everything = len(PUBLISHED_MODULES) == len(actual and self.published["modules"])
+        self.assertEqual(self.published["status"],
+                         "planned" if not PUBLISHED_MODULES else "published" if everything else "in-progress")
 
     def test_negative_fixtures(self):
         for fixture in self.fixtures:

@@ -1,8 +1,8 @@
 """M10 assessment commands checked against the Inventory Practice API.
 
-Every command in curriculum/assessments.json, the quiz answer checks, the
-challenge solutions and the interview question checks, must be one of the
-commands the lessons and projects already check, with the same status; it
+Every command in curriculum/assessments.json (quiz answer checks, challenge
+solutions, interview question checks and mock interview parts) must be one of
+the commands the lessons and projects already check, with the same status; it
 then runs on its own freshly started server, with urllib and curl, against
 that lesson's expected response. The assessment pages are never executed; they
 are generated from the records by scripts/assessments.py.
@@ -21,9 +21,14 @@ def commands(records):
     for kind, by_level in records.items():
         for items in by_level.values():
             for item in items:
-                example = item.get("solution") if kind == "challenges" else item.get("check")
-                if example:
-                    yield item["id"], example["command"], example["status"], example.get("files", {})
+                if kind == "mocks":
+                    examples = [("%s part %d" % (item["id"], n), part.get("check"))
+                                for n, part in enumerate(item.get("parts", []), 1)]
+                else:
+                    examples = [(item["id"], item.get("solution") if kind == "challenges" else item.get("check"))]
+                for rid, example in examples:
+                    if example:
+                        yield rid, example["command"], example["status"], example.get("files", {})
 
 
 def plan(records, cases):

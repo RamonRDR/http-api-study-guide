@@ -26,9 +26,11 @@ class M10SmokeTests(unittest.TestCase):
         steps, files, problems = m10_smoke.plan(self.records, self.cases)
         self.assertEqual(problems, [])
         commands = list(m10_smoke.commands(self.records))
-        self.assertEqual(len(commands), 53)            # 24 quiz checks, 12 challenge solutions, 17 question checks
+        self.assertEqual(len(commands), 56)            # 24 quiz, 12 challenge, 17 question and 3 mock commands
         self.assertEqual(sum(1 for c in commands if c[0].startswith("challenge-")), 12)
         self.assertEqual(sum(1 for c in commands if c[0].startswith("question-")), 17)
+        self.assertEqual([c[0] for c in commands if c[0].startswith("mock-")],
+                         ["mock-junior-01 part 3", "mock-mid-01 part 3", "mock-senior-01 part 3"])
         self.assertEqual(len(steps), len(commands))
         for (label, ((command, expected),)), (rid, original, status, _) in zip(steps, commands):
             self.assertTrue(label.startswith(rid + " (as m0"), label)
@@ -45,7 +47,7 @@ class M10SmokeTests(unittest.TestCase):
                 steps, _, problems = m10_smoke.plan(records, self.cases)
                 self.assertEqual(len(problems), 1)
                 self.assertIn("challenge-junior-01", problems[0])
-                self.assertEqual(len(steps), 52)
+                self.assertEqual(len(steps), 55)
 
     def test_question_checks_are_planned(self):
         records = copy.deepcopy(self.records)
@@ -54,6 +56,13 @@ class M10SmokeTests(unittest.TestCase):
         _, _, problems = m10_smoke.plan(records, self.cases)
         self.assertEqual(len(problems), 1)
         self.assertIn("question-senior-07", problems[0])
+
+    def test_mock_checks_are_planned(self):
+        records = copy.deepcopy(self.records)
+        records["mocks"]["mid-level"][0]["parts"][2]["check"]["status"] = 200
+        _, _, problems = m10_smoke.plan(records, self.cases)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("mock-mid-01 part 3", problems[0])
 
     def test_conflicting_files_are_reported(self):
         records = copy.deepcopy(self.records)

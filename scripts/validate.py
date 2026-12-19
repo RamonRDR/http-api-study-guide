@@ -43,7 +43,8 @@ def required_groups():
          "docs/specs/practical-projects/README",
          "docs/specs/http-api-reference/README",
          "docs/specs/quizzes-challenges/README",
-         "docs/specs/technical-interviews/README"] + [
+         "docs/specs/technical-interviews/README",
+         "docs/specs/mock-interviews/README"] + [
         "docs/adr/" + str(i).zfill(4) + "-" + n
          for i, n in enumerate(ADR_SLUGS, 1)]:
         yield [base + ".md"] + [base + s + ".md" for s in LOCALES]
