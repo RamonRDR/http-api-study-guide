@@ -2944,5 +2944,556 @@
         }
       }
     ]
+  },
+  "mocks": {
+    "junior": [
+      {
+        "id": "mock-junior-01",
+        "lessons": [
+          "m00.first-requests",
+          "m01.post",
+          "m02.success-codes",
+          "m05.authn-vs-authz"
+        ],
+        "scenario": {
+          "en": "You are interviewing for a junior back-end role on a small team that maintains an inventory API. The interviewer wants to see that you understand requests and responses and can use curl calmly.",
+          "pt-BR": "Você está em uma entrevista para uma vaga júnior de back-end em um time pequeno que mantém uma API de estoque. Quem entrevista quer ver que você entende requisições e respostas e usa o curl com calma.",
+          "es": "Estás en una entrevista para un puesto junior de back-end en un equipo pequeño que mantiene una API de inventario. Quien entrevista quiere ver que entiendes solicitudes y respuestas y usas curl con calma."
+        },
+        "parts": [
+          {
+            "title": {
+              "en": "Warm-up",
+              "pt-BR": "Aquecimento",
+              "es": "Calentamiento"
+            },
+            "minutes": 5,
+            "prompt": {
+              "en": "Introduce yourself in one minute, then explain to a non-technical person what an API is.",
+              "pt-BR": "Apresente-se em um minuto e depois explique para uma pessoa não técnica o que é uma API.",
+              "es": "Preséntate en un minuto y luego explica a una persona no técnica qué es una API."
+            },
+            "expected": {
+              "en": "A short, plain explanation: one program asks another for data or an action through agreed requests and responses, with an everyday example.",
+              "pt-BR": "Uma explicação curta e simples: um programa pede dados ou uma ação a outro por meio de requisições e respostas combinadas, com um exemplo do dia a dia.",
+              "es": "Una explicación corta y sencilla: un programa pide datos o una acción a otro mediante solicitudes y respuestas acordadas, con un ejemplo cotidiano."
+            }
+          },
+          {
+            "title": {
+              "en": "Concepts from the question bank",
+              "pt-BR": "Conceitos do banco de perguntas",
+              "es": "Conceptos del banco de preguntas"
+            },
+            "minutes": 10,
+            "prompt": {
+              "en": "The interviewer asks the three questions below, about three minutes each, and may use their follow-ups.",
+              "pt-BR": "Quem entrevista faz as três perguntas abaixo, cerca de três minutos cada, e pode usar as perguntas de acompanhamento.",
+              "es": "Quien entrevista hace las tres preguntas de abajo, unos tres minutos cada una, y puede usar las preguntas de seguimiento."
+            },
+            "expected": {
+              "en": "Answers that cover the key points listed for each question in the question bank, using correct terms.",
+              "pt-BR": "Respostas que cobrem os pontos-chave listados para cada pergunta no banco de perguntas, com os termos corretos.",
+              "es": "Respuestas que cubren los puntos clave indicados para cada pregunta en el banco de preguntas, con los términos correctos."
+            },
+            "questions": [
+              "question-junior-02",
+              "question-junior-04",
+              "question-junior-07"
+            ]
+          },
+          {
+            "title": {
+              "en": "Hands-on with curl",
+              "pt-BR": "Prática com curl",
+              "es": "Práctica con curl"
+            },
+            "minutes": 12,
+            "prompt": {
+              "en": "With a fresh Practice API running, create a new product for a cable crimper with curl, then read it back. Explain each status code and header you rely on.",
+              "pt-BR": "Com uma Practice API nova rodando, crie com curl um produto novo para um alicate de crimpar e depois leia-o de volta. Explique cada código de status e cabeçalho em que você se apoia.",
+              "es": "Con una Practice API nueva en marcha, crea con curl un producto nuevo para una crimpadora y luego léelo. Explica cada código de estado y cabecera en que te apoyas."
+            },
+            "expected": {
+              "en": "The create request sends JSON and gets 201 Created with a Location header pointing to /products/7; the candidate then requests that URL and gets 200, and explains why POST was the right method.",
+              "pt-BR": "A requisição de criação envia JSON e recebe 201 Created com um cabeçalho Location apontando para /products/7; em seguida a pessoa pede essa URL, recebe 200 e explica por que POST era o método certo.",
+              "es": "La solicitud de creación envía JSON y recibe 201 Created con una cabecera Location que apunta a /products/7; luego la persona pide esa URL, recibe 200 y explica por qué POST era el método correcto."
+            },
+            "check": {
+              "command": "curl -s --json '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
+              "status": 201
+            }
+          },
+          {
+            "title": {
+              "en": "Wrap-up",
+              "pt-BR": "Encerramento",
+              "es": "Cierre"
+            },
+            "minutes": 3,
+            "prompt": {
+              "en": "Summarize what you did in two sentences and ask the interviewer one question about the team or the API.",
+              "pt-BR": "Resuma o que você fez em duas frases e faça a quem entrevista uma pergunta sobre o time ou a API.",
+              "es": "Resume lo que hiciste en dos frases y haz a quien entrevista una pregunta sobre el equipo o la API."
+            },
+            "expected": {
+              "en": "A clear summary and a genuine question, for example how the API is tested or how errors are reported.",
+              "pt-BR": "Um resumo claro e uma pergunta genuína, por exemplo como a API é testada ou como os erros são informados.",
+              "es": "Un resumen claro y una pregunta genuina, por ejemplo cómo se prueba la API o cómo se informan los errores."
+            }
+          }
+        ],
+        "rubric": [
+          {
+            "name": {
+              "en": "Technical accuracy",
+              "pt-BR": "Precisão técnica",
+              "es": "Precisión técnica"
+            },
+            "strong": {
+              "en": "Methods, status codes and headers are named and used correctly.",
+              "pt-BR": "Métodos, códigos de status e cabeçalhos são citados e usados corretamente.",
+              "es": "Métodos, códigos de estado y cabeceras se nombran y usan correctamente."
+            },
+            "weak": {
+              "en": "Confuses methods or status classes, or guesses without checking.",
+              "pt-BR": "Confunde métodos ou classes de status, ou chuta sem verificar.",
+              "es": "Confunde métodos o clases de estado, o adivina sin comprobar."
+            }
+          },
+          {
+            "name": {
+              "en": "Communication",
+              "pt-BR": "Comunicação",
+              "es": "Comunicación"
+            },
+            "strong": {
+              "en": "Explains in plain words, thinks aloud and checks understanding.",
+              "pt-BR": "Explica com palavras simples, pensa em voz alta e confere se foi entendido.",
+              "es": "Explica con palabras sencillas, piensa en voz alta y comprueba que se le entiende."
+            },
+            "weak": {
+              "en": "Long silences or jargon without explanation.",
+              "pt-BR": "Longos silêncios ou jargão sem explicação.",
+              "es": "Silencios largos o jerga sin explicación."
+            }
+          },
+          {
+            "name": {
+              "en": "Working with curl",
+              "pt-BR": "Uso do curl",
+              "es": "Uso de curl"
+            },
+            "strong": {
+              "en": "Writes the curl command without help, reads the status line and headers with -i and fixes mistakes from the error body.",
+              "pt-BR": "Escreve o comando curl sem ajuda, lê a linha de status e os cabeçalhos com -i e corrige erros a partir do corpo do erro.",
+              "es": "Escribe el comando curl sin ayuda, lee la línea de estado y las cabeceras con -i y corrige errores a partir del cuerpo del error."
+            },
+            "weak": {
+              "en": "Cannot form the request, or ignores the response when it fails.",
+              "pt-BR": "Não consegue montar a requisição, ou ignora a resposta quando ela falha.",
+              "es": "No consigue armar la solicitud, o ignora la respuesta cuando falla."
+            }
+          },
+          {
+            "name": {
+              "en": "Learning attitude",
+              "pt-BR": "Atitude de aprendizado",
+              "es": "Actitud de aprendizaje"
+            },
+            "strong": {
+              "en": "Says what they do not know and how they would find out, for example in the docs or with a quick request.",
+              "pt-BR": "Diz o que não sabe e como descobriria, por exemplo na documentação ou com uma requisição rápida.",
+              "es": "Dice lo que no sabe y cómo lo averiguaría, por ejemplo en la documentación o con una solicitud rápida."
+            },
+            "weak": {
+              "en": "Bluffs, or gives up without proposing a next step.",
+              "pt-BR": "Blefa, ou desiste sem propor um próximo passo.",
+              "es": "Fanfarronea, o se rinde sin proponer un siguiente paso."
+            }
+          }
+        ],
+        "debrief": {
+          "en": "Write down the score for each criterion, the question you found hardest and one lesson to revisit before the next attempt.",
+          "pt-BR": "Anote a nota de cada critério, a pergunta que achou mais difícil e uma lição para revisar antes da próxima tentativa.",
+          "es": "Anota la puntuación de cada criterio, la pregunta que te costó más y una lección para repasar antes del próximo intento."
+        }
+      }
+    ],
+    "mid-level": [
+      {
+        "id": "mock-mid-01",
+        "lessons": [
+          "m04.pagination",
+          "m06.conditional-requests",
+          "m06.retries-backoff",
+          "m04.error-design"
+        ],
+        "scenario": {
+          "en": "You are interviewing for a mid-level role on a team whose inventory API is used by a mobile app. The app is slow on poor networks and sometimes shows stale stock. The interviewer wants to see how you reason about caching, errors and retries.",
+          "pt-BR": "Você está em uma entrevista para uma vaga de nível pleno em um time cuja API de estoque é usada por um app móvel. O app fica lento em redes ruins e às vezes mostra estoque desatualizado. Quem entrevista quer ver como você raciocina sobre cache, erros e retries.",
+          "es": "Estás en una entrevista para un puesto semisénior en un equipo cuya API de inventario usa una app móvil. La app va lenta en redes malas y a veces muestra stock desactualizado. Quien entrevista quiere ver cómo razonas sobre caché, errores y reintentos."
+        },
+        "parts": [
+          {
+            "title": {
+              "en": "Warm-up",
+              "pt-BR": "Aquecimento",
+              "es": "Calentamiento"
+            },
+            "minutes": 5,
+            "prompt": {
+              "en": "Describe an API you built or used recently and one problem you had with it.",
+              "pt-BR": "Descreva uma API que você construiu ou usou recentemente e um problema que teve com ela.",
+              "es": "Describe una API que construiste o usaste hace poco y un problema que tuviste con ella."
+            },
+            "expected": {
+              "en": "A concrete example with the cause of the problem and what was done about it.",
+              "pt-BR": "Um exemplo concreto, com a causa do problema e o que foi feito a respeito.",
+              "es": "Un ejemplo concreto, con la causa del problema y lo que se hizo al respecto."
+            }
+          },
+          {
+            "title": {
+              "en": "Concepts from the question bank",
+              "pt-BR": "Conceitos do banco de perguntas",
+              "es": "Conceptos del banco de preguntas"
+            },
+            "minutes": 12,
+            "prompt": {
+              "en": "The interviewer asks the three questions below, about four minutes each, and uses at least one follow-up.",
+              "pt-BR": "Quem entrevista faz as três perguntas abaixo, cerca de quatro minutos cada, e usa pelo menos uma pergunta de acompanhamento.",
+              "es": "Quien entrevista hace las tres preguntas de abajo, unos cuatro minutos cada una, y usa al menos una pregunta de seguimiento."
+            },
+            "expected": {
+              "en": "Answers that cover the key points in the question bank and connect them to the mobile app scenario.",
+              "pt-BR": "Respostas que cobrem os pontos-chave do banco de perguntas e os ligam ao cenário do app móvel.",
+              "es": "Respuestas que cubren los puntos clave del banco de preguntas y los relacionan con el escenario de la app móvil."
+            },
+            "questions": [
+              "question-mid-01",
+              "question-mid-02",
+              "question-mid-05"
+            ]
+          },
+          {
+            "title": {
+              "en": "Hands-on with curl",
+              "pt-BR": "Prática com curl",
+              "es": "Práctica con curl"
+            },
+            "minutes": 18,
+            "prompt": {
+              "en": "The app downloads the catalog on every launch. With a fresh Practice API, show with curl how the app could find out whether the catalog changed without downloading it again, and explain the response headers that make it work.",
+              "pt-BR": "O app baixa o catálogo a cada abertura. Com uma Practice API nova, mostre com curl como o app poderia descobrir se o catálogo mudou sem baixá-lo de novo, e explique os cabeçalhos de resposta que fazem isso funcionar.",
+              "es": "La app descarga el catálogo en cada arranque. Con una Practice API nueva, muestra con curl cómo podría la app saber si el catálogo cambió sin descargarlo otra vez, y explica las cabeceras de respuesta que lo hacen posible."
+            },
+            "expected": {
+              "en": "A first request shows the ETag and Cache-Control max-age; a second request sends If-None-Match with that ETag and gets 304 Not Modified with no body. The candidate explains max-age, revalidation and what changes for personalized data.",
+              "pt-BR": "Uma primeira requisição mostra o ETag e o Cache-Control max-age; uma segunda envia If-None-Match com esse ETag e recebe 304 Not Modified sem corpo. A pessoa explica max-age, revalidação e o que muda para dados personalizados.",
+              "es": "Una primera solicitud muestra el ETag y el Cache-Control max-age; una segunda envía If-None-Match con ese ETag y recibe 304 Not Modified sin cuerpo. La persona explica max-age, revalidación y qué cambia con datos personalizados."
+            },
+            "check": {
+              "command": "curl -i -H 'If-None-Match: \"catalog-v1\"' http://127.0.0.1:8080/lab/cache/catalog",
+              "status": 304
+            }
+          },
+          {
+            "title": {
+              "en": "Design discussion",
+              "pt-BR": "Discussão de design",
+              "es": "Discusión de diseño"
+            },
+            "minutes": 10,
+            "prompt": {
+              "en": "Design how the app should send a stock adjustment over an unreliable network: the request, the error responses and the retry rules.",
+              "pt-BR": "Desenhe como o app deve enviar um ajuste de estoque em uma rede instável: a requisição, as respostas de erro e as regras de retry.",
+              "es": "Diseña cómo debe enviar la app un ajuste de stock en una red inestable: la solicitud, las respuestas de error y las reglas de reintento."
+            },
+            "expected": {
+              "en": "An idempotent request or an Idempotency-Key, problem details errors that separate 400 from 422, and retries only for temporary failures with backoff, jitter and Retry-After.",
+              "pt-BR": "Uma requisição idempotente ou uma Idempotency-Key, erros em problem details que separam 400 de 422, e retries só para falhas temporárias, com backoff, jitter e Retry-After.",
+              "es": "Una solicitud idempotente o una Idempotency-Key, errores en problem details que separan 400 de 422, y reintentos solo para fallos temporales, con backoff, jitter y Retry-After."
+            },
+            "questions": [
+              "question-mid-04",
+              "question-mid-08"
+            ]
+          }
+        ],
+        "rubric": [
+          {
+            "name": {
+              "en": "Technical accuracy",
+              "pt-BR": "Precisão técnica",
+              "es": "Precisión técnica"
+            },
+            "strong": {
+              "en": "Caching, conditional requests, errors and retries are described correctly, with the right status codes.",
+              "pt-BR": "Cache, requisições condicionais, erros e retries são descritos corretamente, com os códigos de status certos.",
+              "es": "Caché, solicitudes condicionales, errores y reintentos se describen correctamente, con los códigos de estado adecuados."
+            },
+            "weak": {
+              "en": "Mixes up no-cache and no-store, or retries non-idempotent requests blindly.",
+              "pt-BR": "Confunde no-cache com no-store, ou repete requisições não idempotentes às cegas.",
+              "es": "Confunde no-cache con no-store, o reintenta a ciegas solicitudes no idempotentes."
+            }
+          },
+          {
+            "name": {
+              "en": "Communication",
+              "pt-BR": "Comunicação",
+              "es": "Comunicación"
+            },
+            "strong": {
+              "en": "Structures answers, states assumptions and adapts when the interviewer pushes back.",
+              "pt-BR": "Estrutura as respostas, declara as premissas e se adapta quando quem entrevista questiona.",
+              "es": "Estructura las respuestas, declara los supuestos y se adapta cuando quien entrevista objeta."
+            },
+            "weak": {
+              "en": "Jumps between ideas or does not notice when an answer misses the scenario.",
+              "pt-BR": "Pula entre ideias ou não percebe quando uma resposta foge do cenário.",
+              "es": "Salta entre ideas o no nota cuando una respuesta se aleja del escenario."
+            }
+          },
+          {
+            "name": {
+              "en": "Working with curl",
+              "pt-BR": "Uso do curl",
+              "es": "Uso de curl"
+            },
+            "strong": {
+              "en": "Uses curl to prove each claim, reading headers such as ETag, Cache-Control and Retry-After.",
+              "pt-BR": "Usa o curl para provar cada afirmação, lendo cabeçalhos como ETag, Cache-Control e Retry-After.",
+              "es": "Usa curl para demostrar cada afirmación, leyendo cabeceras como ETag, Cache-Control y Retry-After."
+            },
+            "weak": {
+              "en": "Describes behaviour without checking it, or misreads the headers.",
+              "pt-BR": "Descreve comportamentos sem verificá-los, ou lê errado os cabeçalhos.",
+              "es": "Describe comportamientos sin comprobarlos, o lee mal las cabeceras."
+            }
+          },
+          {
+            "name": {
+              "en": "Design judgement",
+              "pt-BR": "Julgamento de design",
+              "es": "Criterio de diseño"
+            },
+            "strong": {
+              "en": "Weighs trade-offs for the mobile client, such as bandwidth, battery and consistency, and picks a clear option.",
+              "pt-BR": "Pesa as compensações para o cliente móvel, como banda, bateria e consistência, e escolhe uma opção clara.",
+              "es": "Sopesa las compensaciones para el cliente móvil, como ancho de banda, batería y coherencia, y elige una opción clara."
+            },
+            "weak": {
+              "en": "Gives a single answer without trade-offs, or cannot decide.",
+              "pt-BR": "Dá uma única resposta sem compensações, ou não consegue decidir.",
+              "es": "Da una única respuesta sin compensaciones, o no logra decidir."
+            }
+          }
+        ],
+        "debrief": {
+          "en": "Write down the score for each criterion and one design decision you would explain differently next time, with the reason.",
+          "pt-BR": "Anote a nota de cada critério e uma decisão de design que você explicaria de outro jeito da próxima vez, com o motivo.",
+          "es": "Anota la puntuación de cada criterio y una decisión de diseño que explicarías de otra forma la próxima vez, con el motivo."
+        }
+      }
+    ],
+    "senior": [
+      {
+        "id": "mock-senior-01",
+        "lessons": [
+          "m05.api-security-risks",
+          "m06.webhooks",
+          "m06.observability",
+          "m04.versioning"
+        ],
+        "scenario": {
+          "en": "You are interviewing for a senior role. The inventory API is becoming a public platform: partners receive stock webhooks and a second version of the API is planned. The interviewer wants to see how you handle an incident, security and long-term design.",
+          "pt-BR": "Você está em uma entrevista para uma vaga sênior. A API de estoque está virando uma plataforma pública: parceiros recebem webhooks de estoque e uma segunda versão da API está planejada. Quem entrevista quer ver como você lida com um incidente, com segurança e com design de longo prazo.",
+          "es": "Estás en una entrevista para un puesto sénior. La API de inventario se está convirtiendo en una plataforma pública: los socios reciben webhooks de stock y se planea una segunda versión de la API. Quien entrevista quiere ver cómo manejas un incidente, la seguridad y el diseño a largo plazo."
+        },
+        "parts": [
+          {
+            "title": {
+              "en": "Warm-up",
+              "pt-BR": "Aquecimento",
+              "es": "Calentamiento"
+            },
+            "minutes": 5,
+            "prompt": {
+              "en": "Describe a production incident you helped resolve: what you saw first, what you checked and what changed afterwards.",
+              "pt-BR": "Descreva um incidente em produção que você ajudou a resolver: o que viu primeiro, o que verificou e o que mudou depois.",
+              "es": "Describe un incidente en producción que ayudaste a resolver: qué viste primero, qué comprobaste y qué cambió después."
+            },
+            "expected": {
+              "en": "A structured story with evidence, a root cause and a lasting fix, not only a quick patch.",
+              "pt-BR": "Uma história estruturada, com evidências, uma causa raiz e uma correção duradoura, não só um remendo rápido.",
+              "es": "Una historia estructurada, con evidencias, una causa raíz y una corrección duradera, no solo un parche rápido."
+            }
+          },
+          {
+            "title": {
+              "en": "Concepts from the question bank",
+              "pt-BR": "Conceitos do banco de perguntas",
+              "es": "Conceptos del banco de preguntas"
+            },
+            "minutes": 15,
+            "prompt": {
+              "en": "The interviewer asks the three questions below, about five minutes each, and pushes on at least two follow-ups.",
+              "pt-BR": "Quem entrevista faz as três perguntas abaixo, cerca de cinco minutos cada, e insiste em pelo menos duas perguntas de acompanhamento.",
+              "es": "Quien entrevista hace las tres preguntas de abajo, unos cinco minutos cada una, e insiste en al menos dos preguntas de seguimiento."
+            },
+            "expected": {
+              "en": "Answers that cover the key points in the question bank and name concrete risks, limits and failure modes.",
+              "pt-BR": "Respostas que cobrem os pontos-chave do banco de perguntas e citam riscos, limites e modos de falha concretos.",
+              "es": "Respuestas que cubren los puntos clave del banco de preguntas y nombran riesgos, límites y modos de fallo concretos."
+            },
+            "questions": [
+              "question-senior-02",
+              "question-senior-03",
+              "question-senior-07"
+            ]
+          },
+          {
+            "title": {
+              "en": "Incident investigation",
+              "pt-BR": "Investigação de incidente",
+              "es": "Investigación de incidente"
+            },
+            "minutes": 15,
+            "prompt": {
+              "en": "A partner reports that every stock webhook they send to the Practice API test receiver is rejected. Reproduce their delivery, which has an id and a timestamp but no signature, explain the response and say what both sides should change.",
+              "pt-BR": "Um parceiro relata que todo webhook de estoque que ele envia ao receptor de teste da Practice API é rejeitado. Reproduza a entrega dele, que tem id e timestamp mas não tem assinatura, explique a resposta e diga o que os dois lados devem mudar.",
+              "es": "Un socio informa de que cada webhook de stock que envía al receptor de prueba de la Practice API se rechaza. Reproduce su entrega, que tiene id y marca de tiempo pero no firma, explica la respuesta y di qué deben cambiar ambas partes."
+            },
+            "expected": {
+              "en": "The delivery returns 400 with a problem details body asking for the Webhook-Signature header. The candidate explains HMAC signing over the id, timestamp and raw body, replay protection, deduplication by id, and how to roll out the fix with the partner.",
+              "pt-BR": "A entrega devolve 400 com um corpo problem details pedindo o cabeçalho Webhook-Signature. A pessoa explica a assinatura HMAC sobre o id, o timestamp e o corpo bruto, a proteção contra replay, a deduplicação por id e como implantar a correção junto com o parceiro.",
+              "es": "La entrega devuelve 400 con un cuerpo problem details que pide la cabecera Webhook-Signature. La persona explica la firma HMAC sobre el id, la marca de tiempo y el cuerpo en bruto, la protección contra reenvíos, la deduplicación por id y cómo desplegar la corrección junto con el socio."
+            },
+            "check": {
+              "command": "curl -i -H 'Content-Type: application/json' -H 'Webhook-Id: evt_0001' -H 'Webhook-Timestamp: 1798200000' -d '{\"type\":\"stock.low\",\"productId\":3,\"quantity\":4}' http://127.0.0.1:8080/lab/webhooks",
+              "status": 400
+            }
+          },
+          {
+            "title": {
+              "en": "System design",
+              "pt-BR": "Design de sistema",
+              "es": "Diseño de sistemas"
+            },
+            "minutes": 20,
+            "prompt": {
+              "en": "Design version 2 of the public inventory API for partners: how it is versioned and deprecated, how partners authenticate, how usage is limited and how you will observe it in production.",
+              "pt-BR": "Desenhe a versão 2 da API pública de estoque para parceiros: como ela é versionada e descontinuada, como os parceiros se autenticam, como o uso é limitado e como você vai observá-la em produção.",
+              "es": "Diseña la versión 2 de la API pública de inventario para socios: cómo se versiona y se retira, cómo se autentican los socios, cómo se limita el uso y cómo la observarás en producción."
+            },
+            "expected": {
+              "en": "A versioning strategy with a deprecation timeline, OAuth client credentials with scopes, per-partner rate limits with 429 and Retry-After, request ids with structured logs, metrics and traces, and the trade-offs of each choice.",
+              "pt-BR": "Uma estratégia de versionamento com prazo de descontinuação, OAuth client credentials com escopos, rate limit por parceiro com 429 e Retry-After, ids de requisição com logs estruturados, métricas e traces, e as compensações de cada escolha.",
+              "es": "Una estrategia de versionado con plazo de retirada, OAuth client credentials con ámbitos, rate limit por socio con 429 y Retry-After, ids de solicitud con logs estructurados, métricas y trazas, y las compensaciones de cada elección."
+            },
+            "questions": [
+              "question-senior-01",
+              "question-senior-04",
+              "question-senior-08"
+            ]
+          },
+          {
+            "title": {
+              "en": "Wrap-up",
+              "pt-BR": "Encerramento",
+              "es": "Cierre"
+            },
+            "minutes": 5,
+            "prompt": {
+              "en": "Name the two biggest risks in your design and how you would reduce them in the first month.",
+              "pt-BR": "Cite os dois maiores riscos do seu design e como você os reduziria no primeiro mês.",
+              "es": "Nombra los dos mayores riesgos de tu diseño y cómo los reducirías en el primer mes."
+            },
+            "expected": {
+              "en": "Honest, specific risks with measurable first steps, such as a contract test suite or an alert on webhook failures.",
+              "pt-BR": "Riscos honestos e específicos, com primeiros passos mensuráveis, como uma suíte de testes de contrato ou um alerta para falhas de webhook.",
+              "es": "Riesgos honestos y concretos, con primeros pasos medibles, como una batería de pruebas de contrato o una alerta para fallos de webhook."
+            }
+          }
+        ],
+        "rubric": [
+          {
+            "name": {
+              "en": "Technical accuracy",
+              "pt-BR": "Precisão técnica",
+              "es": "Precisión técnica"
+            },
+            "strong": {
+              "en": "Security, reliability and evolution choices are correct and tied to the scenario.",
+              "pt-BR": "As escolhas de segurança, confiabilidade e evolução são corretas e ligadas ao cenário.",
+              "es": "Las decisiones de seguridad, fiabilidad y evolución son correctas y están ligadas al escenario."
+            },
+            "weak": {
+              "en": "Generic answers, or a design with an obvious hole such as unsigned webhooks or unlimited partner traffic.",
+              "pt-BR": "Respostas genéricas, ou um design com uma falha óbvia, como webhooks sem assinatura ou tráfego de parceiros sem limite.",
+              "es": "Respuestas genéricas, o un diseño con un fallo evidente, como webhooks sin firma o tráfico de socios sin límite."
+            }
+          },
+          {
+            "name": {
+              "en": "Investigation",
+              "pt-BR": "Investigação",
+              "es": "Investigación"
+            },
+            "strong": {
+              "en": "Reproduces the problem first, reads the evidence and separates cause from symptom.",
+              "pt-BR": "Reproduz o problema primeiro, lê as evidências e separa causa de sintoma.",
+              "es": "Reproduce el problema primero, lee las evidencias y separa causa de síntoma."
+            },
+            "weak": {
+              "en": "Proposes fixes before confirming what is wrong.",
+              "pt-BR": "Propõe correções antes de confirmar o que está errado.",
+              "es": "Propone correcciones antes de confirmar qué falla."
+            }
+          },
+          {
+            "name": {
+              "en": "Trade-offs and leadership",
+              "pt-BR": "Compensações e liderança",
+              "es": "Compensaciones y liderazgo"
+            },
+            "strong": {
+              "en": "Makes decisions explicit, explains the costs, and plans how partners and the team are brought along.",
+              "pt-BR": "Deixa as decisões explícitas, explica os custos e planeja como trazer parceiros e o time junto.",
+              "es": "Hace explícitas las decisiones, explica los costos y planifica cómo sumar a los socios y al equipo."
+            },
+            "weak": {
+              "en": "Presents one option as obviously right, or ignores migration and communication.",
+              "pt-BR": "Apresenta uma opção como obviamente certa, ou ignora migração e comunicação.",
+              "es": "Presenta una opción como obviamente correcta, o ignora la migración y la comunicación."
+            }
+          },
+          {
+            "name": {
+              "en": "Communication",
+              "pt-BR": "Comunicação",
+              "es": "Comunicación"
+            },
+            "strong": {
+              "en": "Keeps the discussion structured within the time, checks in with the interviewer and summarizes decisions.",
+              "pt-BR": "Mantém a discussão estruturada dentro do tempo, confere com quem entrevista e resume as decisões.",
+              "es": "Mantiene la discusión estructurada dentro del tiempo, consulta con quien entrevista y resume las decisiones."
+            },
+            "weak": {
+              "en": "Runs out of time on details, or does not respond to hints.",
+              "pt-BR": "Fica sem tempo em detalhes, ou não reage às dicas.",
+              "es": "Se queda sin tiempo en detalles, o no reacciona a las pistas."
+            }
+          }
+        ],
+        "debrief": {
+          "en": "Write down the score for each criterion, the risk you missed during the design and how you would bring it up earlier next time.",
+          "pt-BR": "Anote a nota de cada critério, o risco que deixou passar no design e como você o traria à tona mais cedo da próxima vez.",
+          "es": "Anota la puntuación de cada criterio, el riesgo que se te pasó en el diseño y cómo lo sacarías antes la próxima vez."
+        }
+      }
+    ]
   }
 }

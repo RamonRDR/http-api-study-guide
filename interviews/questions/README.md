@@ -509,4 +509,4 @@ Lessons: [OAuth 2.0 and OpenID Connect Concepts](../../modules/m05/oauth-oidc-ov
 
 ## Navigation
 
-[Guide](../../README.md) · [Previous: Challenges](../../challenges/README.md)
+[Guide](../../README.md) · [Previous: Challenges](../../challenges/README.md) · [Next: Junior Mock Interview](../mocks/junior/README.md)
