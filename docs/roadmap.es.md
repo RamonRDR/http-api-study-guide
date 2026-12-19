@@ -17,7 +17,7 @@
 - 12 · Quizzes & Challenges: en curso ([spec](specs/quizzes-challenges/README.es.md))
 - 13 · Technical Interviews: en curso ([spec](specs/technical-interviews/README.es.md))
 - 14 · Mock Interviews: en curso ([spec](specs/mock-interviews/README.es.md))
-- 15 · Learning Hub Foundation: planificada
+- 15 · Learning Hub Foundation: en curso ([spec](specs/learning-hub-foundation/README.es.md))
 - 16 · Curriculum Final QA: planificada
 - 17 · Visual Identity: planificada
 - 18 · README & Repository Presentation: planificada

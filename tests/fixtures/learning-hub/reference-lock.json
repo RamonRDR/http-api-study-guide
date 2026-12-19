@@ -1,0 +1,17 @@
+{
+  "lockVersion": "1.0.0",
+  "guideId": "http-api-study-guide",
+  "revision": "27d7525dc1d150f97eded634682811b6f0e2898b",
+  "tree": "4017ffa129d122af7c6dad6454f7ff5d2b4f5a0b",
+  "versions": {
+    "manifest": "0.1.0",
+    "practiceApi": "0.8.0"
+  },
+  "blobs": {
+    "curriculum/manifest.json": "1e170a13fda413e75364bf55eb445d99ad26276b",
+    "curriculum/assessments.json": "683016fcdf38e7ed0023a5b8fb2d137689ae3acc",
+    "reference/catalog.json": "68f02df89d3f891a4b3e775c8f9a0e9899ec5a47",
+    "schemas/curriculum-manifest.schema.json": "beddbe202e1d6fe4afa35c6c4b6b2280df1c484b",
+    "practice-api/openapi.json": "56ad6cd73c7eac30a4fd96d97180b7a1ce88549f"
+  }
+}
