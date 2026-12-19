@@ -53,7 +53,7 @@ Puedes leer la guía en un navegador. Para ejecutar los ejercicios, usa curl (`c
 
 Módulos: 11 · Entradas publicadas: 93 · Proyectos: 8 · Quizzes: 36 · Desafíos: 12 · Preguntas técnicas: 24 · Simulaciones: 3
 
-Estado: candidata a release. Todos los módulos están publicados y la primera release sigue pendiente.
+Versión 1.0.0 · [Notas de la release](../releases/v1.0.0.es.md)
 
 ## Identidad visual
 

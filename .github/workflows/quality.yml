@@ -48,6 +48,8 @@ jobs:
         run: python -m scripts.validate_assets
       - name: Repository presentation and local asset links
         run: python -m scripts.presentation
+      - name: Localized release notes and inventory
+        run: python -m scripts.release_notes
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Learning Hub reference lock (offline, read-only snapshot check)
