@@ -1,0 +1,71 @@
+import unittest
+
+from scripts import curriculum_qa as qa
+
+
+def trio(en, pt=None, es=None, path="modules/m00/sample/README.md"):
+    group = {"en": path, "pt-BR": path[:-3] + ".pt-BR.md", "es": path[:-3] + ".es.md"}
+    return qa.parity_errors(group, {"en": en, "pt-BR": en if pt is None else pt, "es": en if es is None else es})
+
+
+BASE = "# Title\n\nSee `curl -i`.\n\n```bash\ncurl -i http://127.0.0.1:8080/health\n```\n\n```text\nStep   Status\n```\n"
+
+
+class CurriculumQaTests(unittest.TestCase):
+    def test_repository_passes(self):
+        errors, counts = qa.check()
+        self.assertEqual(errors, [])
+        self.assertGreaterEqual(counts["trios"], 135)
+        self.assertEqual(counts["curriculum"], 93)
+        self.assertEqual(counts["documents"], 3 * counts["trios"] + 1)  # plus the English PR template
+
+    def test_identical_trio_and_translated_text_blocks_pass(self):
+        self.assertEqual(trio(BASE), [])
+        self.assertEqual(trio(BASE, pt=BASE.replace("Step ", "Passo"), es=BASE.replace("Step   Status", "Paso   Estado")), [])
+
+    def test_structure_must_match(self):
+        self.assertIn("line counts differ", trio(BASE, pt=BASE + "\n")[0])
+        self.assertIn("heading structure", trio(BASE, es=BASE.replace("# Title", "## Title"))[0])
+        self.assertIn("code block counts", trio(BASE, pt=BASE.replace("```text\nStep   Status\n```", "Step\nStatus\nDone"))[0])
+        self.assertIn("info strings", trio(BASE, pt=BASE.replace("```bash", "```sh"))[0])
+        self.assertIn("unclosed", trio(BASE[:-4] + "\n\n")[0])
+
+    def test_commands_and_inline_code_must_not_be_translated(self):
+        changed = BASE.replace("curl -i http", "curl -I http")
+        self.assertIn("code block 1 (bash) differs", trio(BASE, es=changed)[0])
+        renamed = BASE.replace("`curl -i`", "`curl -v`")
+        self.assertIn("inline code differs in pt-BR", trio(BASE, pt=renamed)[0])
+        # Specifications may translate placeholders inside inline code.
+        self.assertEqual(trio(BASE, pt=renamed, path="docs/specs/sample/README.md"), [])
+
+    def test_url_policy(self):
+        ok = ("http://127.0.0.1:8080/health http://localhost:3000 https://api.example.com/v1 "
+              "https://json-schema.org/draft/2020-12/schema http://user:password@host/ https://docs.example.org.invalid/")
+        self.assertEqual(qa.url_errors("a.md", ok), [])
+        for bad, reason in (("https://www.google.com/", "outside the guide policy"),
+                            ("http://api.example.com/", "without https"),
+                            ("http://json-schema.org/", "without https"),
+                            ("ftp://127.0.0.1/file", "scheme"),
+                            ("https://127.0.0.1.attacker.net/", "outside the guide policy")):
+            with self.subTest(bad=bad):
+                errors = qa.url_errors("a.md", "see " + bad)
+                self.assertEqual(len(errors), 1)
+                self.assertIn(reason, errors[0])
+
+    def test_placeholder_markers_are_case_sensitive(self):
+        self.assertTrue(qa.PLACEHOLDER.search("TODO: write this"))
+        self.assertTrue(qa.PLACEHOLDER.search("Lorem ipsum dolor"))
+        self.assertIsNone(qa.PLACEHOLDER.search("todo o corpo e todos os campos"))
+        self.assertIsNone(qa.PLACEHOLDER.search(qa.INLINE.sub("", "markers such as `TODO` are mentioned")))
+
+    def test_every_document_needs_its_translations(self):
+        groups, errors = qa.trios(["guide/README.md", "guide/README.pt-BR.md", "other/README.es.md",
+                                   "README.md", "docs/localized/README.pt-BR.md", "docs/localized/README.es.md"])
+        self.assertIn("missing es translation of guide/README.md", errors)
+        self.assertIn("translation without English source: other/README.es.md", errors)
+        self.assertEqual(groups["README.md"]["es"], "docs/localized/README.es.md")
+        self.assertEqual(len(errors), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

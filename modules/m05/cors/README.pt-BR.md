@@ -18,11 +18,11 @@ Navegadores aplicam a política de mesma origem: um script em uma origem (esquem
 Browser page at http://localhost:3000 calls http://127.0.0.1:8080
 simple GET      -> sent with Origin; the browser reads the answer only
                    if Access-Control-Allow-Origin allows that origin
-other requests  -> preflight OPTIONS with Access-Control-Request-Method
+non-simple      -> preflight OPTIONS with Access-Control-Request-Method
                    and Access-Control-Request-Headers first
 ```
 
-Em um GET simples, o navegador envia a requisição com um cabeçalho Origin e só mostra a resposta ao script se Access-Control-Allow-Origin indicar essa origem. Para outros métodos, ou cabeçalhos próprios como Authorization, o navegador primeiro envia uma requisição preflight OPTIONS; a requisição real só segue se a resposta do preflight permitir o método e os cabeçalhos. Vary: Origin avisa os caches que a resposta depende do cabeçalho Origin.
+Em um GET simples, o navegador envia a requisição com um cabeçalho Origin e só mostra a resposta ao script se Access-Control-Allow-Origin indicar essa origem. Uma requisição que não é simples, como um PUT ou DELETE, um POST com corpo JSON ou qualquer requisição com um cabeçalho como Authorization, dispara antes uma requisição preflight OPTIONS; a requisição real só segue se a resposta do preflight permitir o método e os cabeçalhos. Vary: Origin avisa os caches que a resposta depende do cabeçalho Origin.
 
 Quem aplica o CORS são os navegadores, não os servidores: curl, scripts e outros servidores o ignoram. Ele protege usuários de um navegador e não substitui a autenticação.
 
