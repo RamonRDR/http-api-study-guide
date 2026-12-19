@@ -47,7 +47,7 @@ LATE_HEADING = re.compile(r"#{1,6}(?:[ \t]|$)")
 UNDERLINE = re.compile(r"[ \t]*(?:=+|-+|(?:[*_][ \t]*){3,})[ \t]*")
 # Four or more columns of indentation (a tab counts as reaching column four).
 INDENTED = re.compile(r"(?: {4}| {0,3}\t)[ \t]*\S")
-HEADING = re.compile(r"(#{1,6}) ")
+HEADING = re.compile(r"(#{1,6})(?:[ \t]|$)")  # ATX: a space, a tab or nothing may follow
 INLINE = re.compile(r"`([^`\n]+)`")
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s)>`\"']+", re.IGNORECASE)  # schemes are case-insensitive
 # Case-sensitive on purpose: "todo" is ordinary Portuguese and Spanish.
@@ -143,6 +143,11 @@ def parity_errors(group, texts):
                 errors.append("%s: indented code differs between languages (block %d)" % (en, index))
             elif trio[0][0] != TRANSLATABLE_BLOCK and len({body for _, body in trio}) > 1:
                 errors.append("%s: code block %d (%s) differs between languages" % (en, index, trio[0][0] or "plain"))
+    urls = {loc: Counter(urls_in(texts[loc])) for loc in LOCALES}  # prose and every block, text included
+    for loc in ("pt-BR", "es"):
+        if urls[loc] != urls["en"]:
+            changed = sorted((urls[loc] - urls["en"]) + (urls["en"] - urls[loc]))
+            errors.append("%s: URLs differ in %s: %s" % (en, loc, ", ".join(changed[:3])))
     if en.startswith(CURRICULUM):
         spans = {loc: Counter(INLINE.findall("\n".join(split[loc][0]))) for loc in LOCALES}
         for loc in ("pt-BR", "es"):
@@ -152,10 +157,14 @@ def parity_errors(group, texts):
     return errors
 
 
+def urls_in(text):
+    """Every URL in the text, without sentence punctuation after it."""
+    return [raw.rstrip(".,;:'") for raw in URL.findall(text)]
+
+
 def url_errors(path, text):
     errors = []
-    for raw in URL.findall(text):
-        url = raw.rstrip(".,;:'")
+    for url in urls_in(text):
         try:
             parts = urlsplit(url)
             host = (parts.hostname or "").lower()
@@ -183,7 +192,9 @@ def subset_errors(path, text):
     for number, line in scan(text)[0]:
         content = line[CONTAINER.match(line).end():].lstrip(" \t")
         quoted = line[QUOTE.match(line).end():]
-        if "``" in line or line.count("`") % 2:
+        if "\r" in line:
+            problem = "carriage return; use LF line endings"
+        elif "``" in line or line.count("`") % 2:
             problem = "inline code must be one single-backtick span closed on the same line"
         elif RAW_HTML.search(INLINE.sub("", line)):
             problem = "raw HTML; use Markdown"

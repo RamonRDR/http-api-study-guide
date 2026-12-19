@@ -30,6 +30,25 @@ class CurriculumQaTests(unittest.TestCase):
         self.assertIn("info strings", trio(BASE, pt=BASE.replace("```bash", "```sh"))[0])
         self.assertIn("unclosed", trio(BASE[:-4] + "\n\n")[0])
 
+    def test_tab_and_empty_atx_headings_are_compared(self):
+        for en, pt in (("#\tExtra", "##\tExtra"), ("#", "##"), ("### Extra", "###\tExtra ##")):
+            with self.subTest(en=en, pt=pt):
+                doc = BASE + en + "\n"
+                errors = trio(doc, pt=BASE + pt + "\n")
+                same = en.split()[0].split("\t")[0] == pt.split()[0].split("\t")[0]
+                self.assertEqual(errors, [] if same else ["modules/m00/sample/README.md: heading structure differs"])
+
+    def test_urls_are_the_same_in_every_language(self):
+        doc = BASE + "\n```text\nOpen http://127.0.0.1:8080/lab/cache/catalog in a browser.\n```\n"
+        moved = doc.replace("Open http://127.0.0.1:8080/lab/cache/catalog in a browser.", "Abra http://127.0.0.1:8081/lab/cache/catalog.")
+        self.assertEqual(trio(doc, pt=moved), ["modules/m00/sample/README.md: URLs differ in pt-BR: http://127.0.0.1:8080/lab/cache/catalog, http://127.0.0.1:8081/lab/cache/catalog"])
+        self.assertEqual(trio(doc, pt=doc.replace("Open", "Abra"), es=doc.replace("Open", "Abre")), [])
+
+    def test_carriage_returns_are_refused(self):
+        errors = qa.subset_errors("a.md", "# Title\r\n\nText\r\n#\r\n")
+        self.assertEqual(len(errors), 3)
+        self.assertIn("a.md:1: unsupported Markdown: carriage return", errors[0])
+
     def test_commands_and_inline_code_must_not_be_translated(self):
         changed = BASE.replace("curl -i http", "curl -I http")
         self.assertIn("code block 1 (bash) differs", trio(BASE, es=changed)[0])
