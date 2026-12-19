@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -149,6 +150,20 @@ class LearningHubConsumerTests(unittest.TestCase):
             with self.subTest(case=name):
                 self.assertIn("revision-lock.schema.json", self.rejected(lock))
 
+    def test_published_schema_anchors_object_ids(self):
+        # External consumers use standard JSON Schema, where pattern matches a substring.
+        schema = json.loads((ROOT / hub.LOCK_SCHEMA).read_text(encoding="utf-8"))
+        patterns = [schema["properties"]["revision"]["pattern"], schema["properties"]["tree"]["pattern"]]
+        patterns += [node["pattern"] for node in schema["properties"]["blobs"]["properties"].values()]
+        self.assertEqual(len(patterns), 7)
+        for pattern in patterns:
+            for bad in ("a" * 41, "x" + "a" * 40, "a" * 39, "A" * 40):
+                with self.subTest(pattern=pattern, bad=bad):
+                    self.assertIsNone(re.search(pattern, bad))
+            self.assertIsNotNone(re.search(pattern, "a" * 40))
+            # Python's $ also matches before a final newline; the local validator uses fullmatch.
+            self.assertIsNone(re.fullmatch(pattern, "a" * 40 + "\n"))
+
     def test_commit_and_tree_must_match(self):
         lock = self.repo.lock(minimal())
         self.assertIn("cat-file", self.rejected(dict(lock, revision="1" * 40)))          # absent: never fetched
@@ -165,7 +180,8 @@ class LearningHubConsumerTests(unittest.TestCase):
 
     def test_unsafe_paths_and_collisions(self):
         for entries in ({"README.md": b"a", "readme.md": b"b"}, {"Docs": b"a", "docs": {"x.md": b"b"}},
-                        {"con.txt": b"x"}, {"a b.md": b"x"}, {"trail.": b"x"}, {"-flag": b"x"}):
+                        {"con.txt": b"x"}, {"a b.md": b"x"}, {"trail.": b"x"}, {"-flag": b"x"},
+                        {"HubExtra": {"a.md": b"a"}, "hubextra": {"b.md": b"b"}}):
             with self.subTest(entries=sorted(entries)):
                 lock = self.repo.lock(dict(minimal(), **entries))
                 self.assertRegex(self.rejected(lock), "unsafe path|collision")
@@ -173,6 +189,10 @@ class LearningHubConsumerTests(unittest.TestCase):
         self.assertTrue(path_errors(["a/../b"]))
         self.assertTrue(path_errors(["/abs"]))
         self.assertTrue(path_errors(["a\\b"]))
+        # Directory spellings collide too, at any depth, even when the file names differ.
+        self.assertTrue(path_errors(["HubExtra/a.md", "hubextra/b.md"]))
+        self.assertTrue(path_errors(["docs/Specs/a.md", "docs/specs/b/c.md"]))
+        self.assertEqual(path_errors(["docs/specs/a.md", "docs/specs/b/c.md"]), [])
 
     def test_locked_blobs_must_match(self):
         entries = minimal()

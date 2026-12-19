@@ -8,8 +8,8 @@
   "properties": {
     "lockVersion": {"type": "string", "const": "1.0.0"},
     "guideId": {"type": "string", "const": "http-api-study-guide"},
-    "revision": {"type": "string", "pattern": "[0-9a-f]{40}"},
-    "tree": {"type": "string", "pattern": "[0-9a-f]{40}"},
+    "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "tree": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "versions": {
       "type": "object",
       "required": ["manifest", "practiceApi"],
@@ -25,11 +25,11 @@
                    "schemas/curriculum-manifest.schema.json", "practice-api/openapi.json"],
       "additionalProperties": false,
       "properties": {
-        "curriculum/manifest.json": {"type": "string", "pattern": "[0-9a-f]{40}"},
-        "curriculum/assessments.json": {"type": "string", "pattern": "[0-9a-f]{40}"},
-        "reference/catalog.json": {"type": "string", "pattern": "[0-9a-f]{40}"},
-        "schemas/curriculum-manifest.schema.json": {"type": "string", "pattern": "[0-9a-f]{40}"},
-        "practice-api/openapi.json": {"type": "string", "pattern": "[0-9a-f]{40}"}
+        "curriculum/manifest.json": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "curriculum/assessments.json": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "reference/catalog.json": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "schemas/curriculum-manifest.schema.json": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "practice-api/openapi.json": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
       }
     }
   }

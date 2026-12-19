@@ -101,7 +101,7 @@ class Git:
 
 def path_errors(paths):
     """Paths must be safe relative POSIX paths without case or file/directory collisions."""
-    errors, folded, directories = [], {}, set()
+    errors, folded, directories = [], {}, {}
     for path in paths:
         parts = path.split("/")
         if (not SAFE_PATH.fullmatch(path) or any(p in (".", "..") for p in parts) or path.startswith("-")
@@ -111,8 +111,12 @@ def path_errors(paths):
         if key in folded:
             errors.append("case collision: %s and %s" % (folded[key], path))
         folded[key] = path
-        directories.update("/".join(parts[:i]).casefold() for i in range(1, len(parts)))
-    errors += ["file/directory collision: " + folded[d] for d in sorted(directories & folded.keys())]
+        for i in range(1, len(parts)):
+            directory = "/".join(parts[:i])
+            spelled = directories.setdefault(directory.casefold(), directory)
+            if spelled != directory:
+                errors.append("case collision: %s and %s" % (spelled, directory))
+    errors += ["file/directory collision: " + folded[d] for d in sorted(directories.keys() & folded.keys())]
     return errors
 
 
