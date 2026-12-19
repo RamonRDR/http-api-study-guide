@@ -18,8 +18,8 @@
 - 13 · Technical Interviews: merged in PR 14 ([spec](specs/technical-interviews/README.md))
 - 14 · Mock Interviews: merged in PR 15 ([spec](specs/mock-interviews/README.md))
 - 15 · Learning Hub Foundation: merged in PR 16 ([spec](specs/learning-hub-foundation/README.md))
-- 16 · Curriculum Final QA: in progress ([spec](specs/curriculum-final-qa/README.md))
-- 17 · Visual Identity: planned
+- 16 · Curriculum Final QA: merged in PR 17 ([spec](specs/curriculum-final-qa/README.md))
+- 17 · Visual Identity: in progress ([spec](specs/visual-identity/README.md))
 - 18 · README & Repository Presentation: planned
 - 19 · Final Release v1.0.0: planned
 

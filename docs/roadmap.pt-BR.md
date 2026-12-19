@@ -18,8 +18,8 @@
 - 13 · Technical Interviews: integrada no PR 14 ([spec](specs/technical-interviews/README.pt-BR.md))
 - 14 · Mock Interviews: integrada no PR 15 ([spec](specs/mock-interviews/README.pt-BR.md))
 - 15 · Learning Hub Foundation: integrada no PR 16 ([spec](specs/learning-hub-foundation/README.pt-BR.md))
-- 16 · Curriculum Final QA: em andamento ([spec](specs/curriculum-final-qa/README.pt-BR.md))
-- 17 · Visual Identity: planejada
+- 16 · Curriculum Final QA: integrada no PR 17 ([spec](specs/curriculum-final-qa/README.pt-BR.md))
+- 17 · Visual Identity: em andamento ([spec](specs/visual-identity/README.pt-BR.md))
 - 18 · README & Repository Presentation: planejada
 - 19 · Final Release v1.0.0: planejada
 
