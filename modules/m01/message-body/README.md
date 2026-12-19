@@ -14,7 +14,7 @@ Explain how a body is framed and when a message carries no body
 
 The receiver must know where a body ends. In HTTP/1.1 the usual way is Content-Length, the exact size of the body in bytes (not characters: an accented letter in UTF-8 takes two bytes). The other way is Transfer-Encoding: chunked, which sends the body in pieces of announced size.
 
-Some messages never have a body: responses to HEAD, responses with status 204 No Content or 304 Not Modified, and most GET and DELETE requests. A response with status 204 sends neither a body nor a Content-Length.
+Responses to HEAD and responses with status 204 No Content or 304 Not Modified never have a body, and most GET and DELETE requests do not carry one. A response with status 204 sends neither a body nor a Content-Length.
 
 The Practice API reads request bodies only with a single valid Content-Length of at most 1 MiB; a chunked or broken body is refused and the connection is closed.
 

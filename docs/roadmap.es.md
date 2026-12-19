@@ -3,22 +3,22 @@
 [English](roadmap.md) · [Português](roadmap.pt-BR.md) · [Español](roadmap.es.md)
 
 - 00 · Discovery & Planning: aprobada
-- 01 · Project Foundation & Governance: en curso
-- 02 · Getting Started & Web Fundamentals: en curso ([spec](specs/getting-started/README.es.md))
-- 03 · HTTP Messages & Methods: en curso ([spec](specs/http-messages-methods/README.es.md))
-- 04 · Status Codes & Errors: en curso ([spec](specs/status-codes-errors/README.es.md))
-- 05 · JSON & Data Formats: en curso ([spec](specs/json-data-formats/README.es.md))
-- 06 · REST & API Design: en curso ([spec](specs/rest-api-design/README.es.md))
-- 07 · Authentication, Authorization & Security: en curso ([spec](specs/auth-security/README.es.md))
-- 08 · Caching, Performance & Reliability: en curso ([spec](specs/caching-reliability/README.es.md))
-- 09 · API Clients & Contracts: en curso ([spec](specs/clients-contracts/README.es.md))
-- 10 · Practical Projects: en curso ([spec](specs/practical-projects/README.es.md))
-- 11 · HTTP & API Reference: en curso ([spec](specs/http-api-reference/README.es.md))
-- 12 · Quizzes & Challenges: en curso ([spec](specs/quizzes-challenges/README.es.md))
-- 13 · Technical Interviews: en curso ([spec](specs/technical-interviews/README.es.md))
-- 14 · Mock Interviews: en curso ([spec](specs/mock-interviews/README.es.md))
-- 15 · Learning Hub Foundation: en curso ([spec](specs/learning-hub-foundation/README.es.md))
-- 16 · Curriculum Final QA: planificada
+- 01 · Project Foundation & Governance: integrada en los PR 1 y 2
+- 02 · Getting Started & Web Fundamentals: integrada en el PR 3 ([spec](specs/getting-started/README.es.md))
+- 03 · HTTP Messages & Methods: integrada en el PR 4 ([spec](specs/http-messages-methods/README.es.md))
+- 04 · Status Codes & Errors: integrada en el PR 5 ([spec](specs/status-codes-errors/README.es.md))
+- 05 · JSON & Data Formats: integrada en el PR 6 ([spec](specs/json-data-formats/README.es.md))
+- 06 · REST & API Design: integrada en el PR 7 ([spec](specs/rest-api-design/README.es.md))
+- 07 · Authentication, Authorization & Security: integrada en el PR 8 ([spec](specs/auth-security/README.es.md))
+- 08 · Caching, Performance & Reliability: integrada en el PR 9 ([spec](specs/caching-reliability/README.es.md))
+- 09 · API Clients & Contracts: integrada en el PR 10 ([spec](specs/clients-contracts/README.es.md))
+- 10 · Practical Projects: integrada en el PR 11 ([spec](specs/practical-projects/README.es.md))
+- 11 · HTTP & API Reference: integrada en el PR 12 ([spec](specs/http-api-reference/README.es.md))
+- 12 · Quizzes & Challenges: integrada en el PR 13 ([spec](specs/quizzes-challenges/README.es.md))
+- 13 · Technical Interviews: integrada en el PR 14 ([spec](specs/technical-interviews/README.es.md))
+- 14 · Mock Interviews: integrada en el PR 15 ([spec](specs/mock-interviews/README.es.md))
+- 15 · Learning Hub Foundation: integrada en el PR 16 ([spec](specs/learning-hub-foundation/README.es.md))
+- 16 · Curriculum Final QA: en curso ([spec](specs/curriculum-final-qa/README.es.md))
 - 17 · Visual Identity: planificada
 - 18 · README & Repository Presentation: planificada
 - 19 · Final Release v1.0.0: planificada
