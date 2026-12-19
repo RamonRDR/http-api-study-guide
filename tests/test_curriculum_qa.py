@@ -61,6 +61,28 @@ class CurriculumQaTests(unittest.TestCase):
         errors = trio(tilde, es=tilde.replace("-i http://127.0.0.1:8080/products", "-I http://127.0.0.1:8080/products"))
         self.assertEqual(errors, ["modules/m00/sample/README.md: code block 3 (bash `x`) differs between languages"])
 
+    def test_fences_inside_quotes_and_lists_are_compared(self):
+        for prefix in ("> ", ">", "> > ", "- ", "1. ", "  > "):
+            with self.subTest(prefix=prefix):
+                doc = BASE + "\n%s```bash\n%scurl -i http://127.0.0.1:8080/products\n%s```\n" % (prefix, prefix, prefix)
+                errors = trio(doc, pt=doc.replace("-i http://127.0.0.1:8080/products", "-I http://127.0.0.1:8080/products"))
+                self.assertEqual(errors, ["modules/m00/sample/README.md: code block 3 (bash) differs between languages"])
+
+        quoted = BASE + "\n>     curl -i http://127.0.0.1:8080/products\n"
+        errors = trio(quoted, es=quoted.replace("-i http://127.0.0.1:8080/products", "-I http://127.0.0.1:8080/products"))
+        self.assertEqual(errors, ["modules/m00/sample/README.md: indented code differs between languages (block 3)"])
+
+    def test_html_code_elements_are_refused(self):
+        for tag in ("<pre>curl -i</pre>", "<code>curl</code>", "<PRE class='x'>", "<samp>out</samp>", "<kbd>F12</kbd>"):
+            with self.subTest(tag=tag):
+                self.assertEqual(len(qa.html_code_errors("a.md", "text " + tag)), 1)
+        self.assertEqual(qa.html_code_errors("a.md", "a <b>bold</b> word and `<pre>` quoted"), [])
+        # check() applies it to every tracked document.
+        target = "modules/m00/first-requests/README.md"
+        real = lambda path: (qa.ROOT / path).read_text(encoding="utf-8")
+        errors, _ = qa.check(read=lambda path: real(path) + ("<pre>curl</pre>\n" if path == target else ""))
+        self.assertIn(target + ":%d: HTML code element, use a Markdown code block" % (real(target).count("\n") + 1), errors)
+
     def test_url_schemes_are_case_insensitive(self):
         for url in ("HTTPS://api.github.com/user", "Http://www.google.com/", "hTTp://API.EXAMPLE.COM/"):
             with self.subTest(url=url):

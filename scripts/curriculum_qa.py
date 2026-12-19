@@ -35,6 +35,11 @@ TRANSLATABLE_BLOCK = "text"
 # Any indentation opens a fence: 0-3 spaces is CommonMark, more happens inside list items.
 # A backtick fence's info string may not contain a backtick; a tilde fence's may.
 FENCE = re.compile(r"[ \t]*(?:(`{3,})([^`]*)|(~{3,})(.*))")
+# Blockquote markers and list markers that may stand before a fence on the same line.
+CONTAINER = re.compile(r"(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t])))*")
+QUOTE = re.compile(r"(?:[ \t]*>[ \t]?)*")
+# HTML code elements would hide commands from the fence comparison; Markdown fences are required.
+HTML_CODE = re.compile(r"<(pre|code|kbd|samp)\b", re.IGNORECASE)
 # Four or more columns of indentation (a tab counts as reaching column four).
 INDENTED = re.compile(r"(?: {4}| {0,3}\t)[ \t]*\S")
 HEADING = re.compile(r"(#{1,6}) ")
@@ -82,15 +87,16 @@ def blocks(text):
     """
     prose, found, fence = [], [], None
     for line in text.split("\n"):
-        match = FENCE.fullmatch(line.rstrip())
+        content = line[CONTAINER.match(line).end():]
+        match = FENCE.fullmatch(content.rstrip())
         if fence is None and match:
             fence, info, body = match[1] or match[3], (match[2] if match[1] else match[4]).strip(), []
-        elif fence is not None and line.strip() and set(line.strip()) == {fence[0]} and len(line.strip()) >= len(fence):
+        elif fence is not None and content.strip() and set(content.strip()) == {fence[0]} and len(content.strip()) >= len(fence):
             found.append((info, "\n".join(body)))
             fence = None
         elif fence is not None:
             body.append(line)
-        elif INDENTED.match(line):
+        elif INDENTED.match(line[QUOTE.match(line).end():]):
             if prose and prose[-1] is INDENTED:
                 found[-1] = ("indented", found[-1][1] + "\n" + line)
             else:
@@ -160,6 +166,12 @@ def url_errors(path, text):
     return errors
 
 
+def html_code_errors(path, text):
+    """HTML code elements outside inline code are refused: their content would escape the fence comparison."""
+    return ["%s:%d: HTML code element, use a Markdown code block" % (path, number)
+            for number, line in enumerate(text.split("\n"), 1) if HTML_CODE.search(INLINE.sub("", line))]
+
+
 def check(root=ROOT, read=None):
     """Return (errors, counts) for the tracked Markdown of the repository."""
     read = read or (lambda p: (Path(root) / p).read_text(encoding="utf-8"))
@@ -169,6 +181,7 @@ def check(root=ROOT, read=None):
     for path in paths:
         texts[path] = read(path)
         errors += url_errors(path, texts[path])
+        errors += html_code_errors(path, texts[path])
         for number, line in enumerate(texts[path].split("\n"), 1):
             if PLACEHOLDER.search(INLINE.sub("", line)):  # a marker quoted as `code` is a mention
                 errors.append("%s:%d: unfinished text marker" % (path, number))
