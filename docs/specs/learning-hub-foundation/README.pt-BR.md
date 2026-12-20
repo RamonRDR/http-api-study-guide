@@ -6,7 +6,9 @@ Escopo: apenas um contrato de integração do lado do guia. Esta sprint adiciona
 
 ## Conteúdo fixado
 
-O lock de referência aponta a main após a Sprint 14, commit `27d7525dc1d150f97eded634682811b6f0e2898b` com tree `4017ffa129d122af7c6dad6454f7ff5d2b4f5a0b`: 450 arquivos regulares, 2.651.094 bytes, 11 módulos e 93 entradas publicadas (65 lições, 8 projetos, 12 categorias de referência e 8 entradas de avaliação), 279 páginas localizadas, 100 entradas de referência e 75 registros de avaliação. Ele fixa os IDs de blob Git de `curriculum/manifest.json`, `curriculum/assessments.json`, `reference/catalog.json`, `schemas/curriculum-manifest.schema.json` e `practice-api/openapi.json`, com manifest 0.1.0 e Practice API 0.8.0. O lock é um dado de referência para testes e CI, não um lock ativo de site, e não aponta o commit que o adiciona.
+O lock de referência original apontava a main após a Sprint 14, commit `27d7525dc1d150f97eded634682811b6f0e2898b` com tree `4017ffa129d122af7c6dad6454f7ff5d2b4f5a0b`: 450 arquivos regulares, 2.651.094 bytes, 11 módulos e 93 entradas publicadas (65 lições, 8 projetos, 12 categorias de referência e 8 entradas de avaliação), 279 páginas localizadas, 100 entradas de referência e 75 registros de avaliação. Ele fixa os IDs de blob Git de `curriculum/manifest.json`, `curriculum/assessments.json`, `reference/catalog.json`, `schemas/curriculum-manifest.schema.json` e `practice-api/openapi.json`, com manifest 0.1.0 e Practice API 0.8.0. O lock é um dado de referência para testes e CI, não um lock ativo de site, e não aponta o commit que o adiciona.
+
+A fixture pós-release usa a revisão publicada da v1.0.0 `9c2bfe357797bc33375f053e7aa5b2eaefcb62ac`, igual à do catálogo do Learning Hub. Só mudaram a revisão e a árvore da fixture.
 
 ## Escopo das evidências
 

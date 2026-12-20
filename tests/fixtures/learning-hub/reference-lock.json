@@ -1,8 +1,8 @@
 {
   "lockVersion": "1.0.0",
   "guideId": "http-api-study-guide",
-  "revision": "27d7525dc1d150f97eded634682811b6f0e2898b",
-  "tree": "4017ffa129d122af7c6dad6454f7ff5d2b4f5a0b",
+  "revision": "9c2bfe357797bc33375f053e7aa5b2eaefcb62ac",
+  "tree": "5f593766d225a217d3861d267bb6bba769ea86a3",
   "versions": {
     "manifest": "0.1.0",
     "practiceApi": "0.8.0"
