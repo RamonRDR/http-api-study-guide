@@ -14,6 +14,7 @@ READMES = {
     "es": "docs/localized/README.es.md",
 }
 LANGUAGES = ("English", "Português", "Español")
+CENTERED_CONTAINER = ('<div align="center">', "</div>")
 GUIDES = (
     ("badge", "learning-hub", "Learning Hub"),
     ("study-python", "python-study-guide", "Python"),
@@ -121,14 +122,29 @@ def header(locale):
         )),
     ]
     return "\n".join((
-        "# HTTP & API Study Guide", "", nav, "",
+        "# HTTP & API Study Guide", "", nav, "", CENTERED_CONTAINER[0], "",
         f"![{alt}]({relative(locale, assets + 'banner.png')})", "",
         " ".join(languages), "",
         "## Ramon Rodriguez Learning Hub", "", " ".join(hub), "",
         creator, "", " ".join(creator_links), "",
         *technical[0:2], "", *technical[2:4], "", *technical[4:6], "",
         f"{snapshot} · [GitHub Actions {RUN}]({REPO}/actions/runs/{RUN}) · tree `{TREE}` · {tests}.",
+        "", CENTERED_CONTAINER[1],
     ))
+
+
+def centered_container_lines(path, text):
+    """Return the two exact wrapper lines of a recognized README header."""
+    for locale, name in READMES.items():
+        if path == name:
+            expected = header(locale)
+            if text.startswith(expected + "\n\n"):
+                return tuple(
+                    number for number, line in enumerate(expected.splitlines(), 1)
+                    if line in CENTERED_CONTAINER
+                )
+            break
+    return ()
 
 
 def allowed_urls(path):
