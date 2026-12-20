@@ -115,7 +115,7 @@ class LearningHubConsumerTests(unittest.TestCase):
         summary = validate(ROOT, (ROOT / REFERENCE_LOCK).read_bytes())
         self.assertEqual(summary["revision"], LOCK["revision"])
         self.assertEqual(summary["tree"], LOCK["tree"])
-        self.assertEqual((summary["files"], summary["entries"]), (450, 93))
+        self.assertEqual((summary["files"], summary["entries"]), (527, 93))
         self.assertEqual(validate(ROOT, (ROOT / REFERENCE_LOCK).read_bytes()), summary)       # repeatable
         self.assertEqual((git(ROOT, "rev-parse", "HEAD"), git(ROOT, "status", "--porcelain")), (head, status))
         self.assertEqual(hub.main(["--repository", str(ROOT), "--lock", str(ROOT / REFERENCE_LOCK)]), 0)
