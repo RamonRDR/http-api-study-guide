@@ -26,7 +26,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from scripts.presentation import allowed_urls
+from scripts.presentation import allowed_urls, centered_container_lines
 from scripts.validate import ROOT
 
 LOCALES = ("en", "pt-BR", "es")
@@ -197,6 +197,7 @@ def url_errors(path, text):
 def subset_errors(path, text):
     """Report prose that falls outside the supported Markdown subset."""
     errors = []
+    container_lines = centered_container_lines(path, text)
     for number, line in scan(text)[0]:
         content = line[CONTAINER.match(line).end():].lstrip(" \t")
         quoted = line[QUOTE.match(line).end():]
@@ -204,7 +205,7 @@ def subset_errors(path, text):
             problem = "carriage return; use LF line endings"
         elif "``" in line or line.count("`") % 2:
             problem = "inline code must be one single-backtick span closed on the same line"
-        elif RAW_HTML.search(INLINE.sub("", line)):
+        elif number not in container_lines and RAW_HTML.search(INLINE.sub("", line)):
             problem = "raw HTML; use Markdown"
         elif LATE_HEADING.match(content) and not line.startswith("#"):
             problem = "heading must start at column 0"

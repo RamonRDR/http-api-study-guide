@@ -2,6 +2,8 @@
 
 [English](../../README.md) · [Português](README.pt-BR.md) · [Español](README.es.md)
 
+<div align="center">
+
 ![Banner do HTTP & API Study Guide com setas violetas de requisição e resposta](../assets/learning-hub/banner.png)
 
 [![English](../assets/language-badges/language-en-v2.svg)](../../README.md) [![Português](../assets/language-badges/language-pt-br-v2.svg)](README.pt-BR.md) [![Español](../assets/language-badges/language-es-v2.svg)](README.es.md)
@@ -24,6 +26,8 @@ Criado e mantido por Ramon Rodriguez
 [![EN, PT-BR, ES](https://img.shields.io/badge/Docs-EN%20%2F%20PT--BR%20%2F%20ES-176B87)](../../scripts/curriculum_qa.py) [![MIT](https://img.shields.io/badge/License-MIT-2E7D32)](../../LICENSE)
 
 Retrato da qualidade · [GitHub Actions 50500183213](https://github.com/RamonRDR/http-api-study-guide/actions/runs/50500183213) · tree `1f861f787b57fe15b0a116e90ceeaef1fe0c4409` · mesmos 287 testes por sistema, Ubuntu, Windows e macOS.
+
+</div>
 
 Guia gratuito e independente de HTTP e APIs em inglês, português do Brasil e espanhol. Estude métodos e códigos de status HTTP, JSON, REST, autenticação, cache e OpenAPI, depois pratique em projetos e entrevistas técnicas.
 
