@@ -4,28 +4,89 @@
 
 <div align="center">
 
-![Banner do HTTP & API Study Guide com setas violetas de requisição e resposta](../assets/learning-hub/banner.png)
+### Estude. Entenda. Pratique.
 
-[![English](../assets/language-badges/language-en-v2.svg)](../../README.md) [![Português](../assets/language-badges/language-pt-br-v2.svg)](README.pt-BR.md) [![Español](../assets/language-badges/language-es-v2.svg)](README.es.md)
+<img src="../assets/learning-hub/banner.png" alt="Ramon Rodriguez Learning Hub, HTTP &amp; API Study Guide. Setas violetas de requisição e resposta dentro de chaves de código e hexágono cyan, com livro aberto. Estude. Entenda. Pratique." width="100%" />
 
-## Ramon Rodriguez Learning Hub
+<p align="center"><strong>Escolha seu idioma</strong><br/><sub>Disponível em 3 idiomas</sub></p>
+<p align="center">
+  <a href="../../README.md"><img src="../assets/language-badges/language-en-v2.svg" alt="English (EN)" width="207" height="34" /></a>
+  <a href="README.pt-BR.md"><img src="../assets/language-badges/language-pt-br-v2.svg" alt="Português do Brasil (PT-BR)" width="207" height="34" /></a>
+  <a href="README.es.md"><img src="../assets/language-badges/language-es-v2.svg" alt="Español (ES)" width="207" height="34" /></a>
+</p>
 
-[![Explore o Learning Hub](../assets/learning-hub/badge-pt-br.svg)](https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.pt-BR.md) [![Estude Python](../assets/learning-hub/study-python-pt-br.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.pt-BR.md) [![Estude Git](../assets/learning-hub/study-git-pt-br.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.pt-BR.md) [![Estude SQL](../assets/learning-hub/study-sql-pt-br.svg)](https://github.com/RamonRDR/sql-study-guide/blob/main/docs/localized/README.pt-BR.md) [![Estude Terminal](../assets/learning-hub/study-terminal-pt-br.svg)](https://github.com/RamonRDR/terminal-cli-study-guide/blob/main/docs/localized/README.pt-BR.md) [![Estude HTTP & API](../assets/learning-hub/study-http-api-pt-br.svg)](README.pt-BR.md)
+<!-- learning-hub:start -->
+<p align="center"><strong>Ramon Rodriguez Learning Hub</strong><br/><sub>Estude. Entenda. Pratique.</sub></p>
+<p align="center"><a href="https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.pt-BR.md"><img src="../assets/learning-hub/badge-pt-br.svg" alt="Explore o Learning Hub" width="207" height="34" /></a></p>
+<p align="center">
+  <a href="https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.pt-BR.md"><img src="../assets/learning-hub/study-python-pt-br.svg" alt="Estude Python" width="207" height="34" /></a>
+  <a href="https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.pt-BR.md"><img src="../assets/learning-hub/study-git-pt-br.svg" alt="Estude Git" width="207" height="34" /></a>
+  <a href="https://github.com/RamonRDR/sql-study-guide/blob/main/docs/localized/README.pt-BR.md"><img src="../assets/learning-hub/study-sql-pt-br.svg" alt="Estude SQL" width="207" height="34" /></a>
+  <a href="https://github.com/RamonRDR/terminal-cli-study-guide/blob/main/docs/localized/README.pt-BR.md"><img src="../assets/learning-hub/study-terminal-pt-br.svg" alt="Estude Terminal" width="207" height="34" /></a>
+  <a href="README.pt-BR.md" title="Guia atual"><img src="../assets/learning-hub/study-http-api-pt-br.svg" alt="Estude HTTP &amp; API (Guia atual)" width="207" height="34" /></a>
+  <br/><sub>Guia atual: HTTP &amp; API</sub>
+</p>
+<!-- learning-hub:end -->
 
-Criado e mantido por Ramon Rodriguez
+<p align="center"><sub>Criado e mantido por Ramon Rodriguez</sub></p>
+<p align="center">
+  <a href="https://www.linkedin.com/in/ramon-e-rodriguez/"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-0A66C2" /></a>
+  <a href="https://ramonrodriguez.com.br/"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-334155" /></a>
+  <a href="https://rdrlabs.com.br/"><img alt="RDR Labs" src="https://img.shields.io/badge/RDR%20Labs-0F766E" /></a>
+  <a href="https://github.com/RamonRDR"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-24292F" /></a>
+</p>
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2)](https://www.linkedin.com/in/ramon-e-rodriguez/) [![Portfolio](https://img.shields.io/badge/Portfolio-334155)](https://ramonrodriguez.com.br/) [![RDR Labs](https://img.shields.io/badge/RDR%20Labs-0F766E)](https://rdrlabs.com.br/) [![GitHub](https://img.shields.io/badge/GitHub-24292F)](https://github.com/RamonRDR)
+<hr />
 
-**Tecnologia e plataformas**
-[![HTTP and REST](https://img.shields.io/badge/HTTP-REST-5B21B6)](../../curriculum/manifest.json) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-176B87)](../../practice-api/openapi.json) [![Ubuntu, Windows, macOS](https://img.shields.io/badge/CI-Ubuntu%2FWindows%2FmacOS-334155)](https://github.com/RamonRDR/http-api-study-guide/actions/workflows/quality.yml)
+<!-- technical-badges:start -->
+<p align="center"><strong>Tecnologia e integração contínua</strong></p>
+<p align="center">
+  <a href="../../curriculum/manifest.json"><img alt="HTTP REST" src="https://img.shields.io/badge/HTTP-REST-5B21B6" /></a>
+  <a href="../../practice-api/openapi.json"><img alt="OpenAPI 3.1" src="https://img.shields.io/badge/OpenAPI-3.1-176B87" /></a>
+  <img alt="Platforms Ubuntu · Windows · macOS" src="https://img.shields.io/badge/Platforms-Ubuntu%20%C2%B7%20Windows%20%C2%B7%20macOS-334155" />
+  <a href="../../LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-2E7D32" /></a>
+  <a href="https://github.com/RamonRDR/http-api-study-guide/actions/workflows/quality.yml"><img alt="GitHub Actions Quality" src="https://github.com/RamonRDR/http-api-study-guide/actions/workflows/quality.yml/badge.svg?branch=main" /></a>
+</p>
 
-**Integração contínua**
-[![Repository Quality](https://github.com/RamonRDR/http-api-study-guide/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/RamonRDR/http-api-study-guide/actions/workflows/quality.yml) [![Python 3.12 stdlib QA](https://img.shields.io/badge/Python-3.12%20stdlib%20QA-3776AB)](../../.github/workflows/quality.yml) [![curl loopback](https://img.shields.io/badge/curl-loopback-176B87)](../../scripts/practice_api_smoke.py)
+<hr />
 
-**Documentação e licença**
-[![EN, PT-BR, ES](https://img.shields.io/badge/Docs-EN%20%2F%20PT--BR%20%2F%20ES-176B87)](../../scripts/curriculum_qa.py) [![MIT](https://img.shields.io/badge/License-MIT-2E7D32)](../../LICENSE)
+<p align="center"><strong>Ferramentas e dependências</strong></p>
+<p align="center">
+  <a href="../../.github/workflows/quality.yml"><img alt="Python 3.12 stdlib QA" src="https://img.shields.io/badge/Python-3.12%20stdlib%20QA-3776AB" /></a>
+  <a href="../../scripts/practice_api_smoke.py"><img alt="curl loopback" src="https://img.shields.io/badge/curl-loopback-176B87" /></a>
+  <img alt="No third-party API" src="https://img.shields.io/badge/Third--party%20API-none-334155" />
+</p>
 
-Retrato da qualidade · [GitHub Actions 50500183213](https://github.com/RamonRDR/http-api-study-guide/actions/runs/50500183213) · tree `1f861f787b57fe15b0a116e90ceeaef1fe0c4409` · mesmos 287 testes por sistema, Ubuntu, Windows e macOS.
+<hr />
+
+<p align="center"><strong>Testes e execução</strong></p>
+<p align="center">
+  <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="Ubuntu 300 PASS" src="https://img.shields.io/badge/Ubuntu-300%20PASS-2E7D32" /></a>
+  <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="Windows 300 PASS" src="https://img.shields.io/badge/Windows-300%20PASS-2E7D32" /></a>
+  <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="macOS 300 PASS" src="https://img.shields.io/badge/macOS-300%20PASS-2E7D32" /></a>
+</p>
+
+<hr />
+
+<p align="center"><strong>Documentação e integridade do repositório</strong></p>
+<p align="center">
+  <a href="../../scripts/curriculum_qa.py"><img alt="Documentation EN · PT-BR · ES" src="https://img.shields.io/badge/Documentation-EN%20%C2%B7%20PT--BR%20%C2%B7%20ES-176B87" /></a>
+  <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="Curriculum QA PASS" src="https://img.shields.io/badge/Curriculum%20QA-PASS-2E7D32" /></a>
+  <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="Learning Hub contract PASS" src="https://img.shields.io/badge/Learning%20Hub%20contract-PASS-2E7D32" /></a>
+  <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="Visual assets PASS" src="https://img.shields.io/badge/Visual%20assets-PASS-2E7D32" /></a>
+</p>
+
+<hr />
+
+<p align="center"><strong>Engenharia e desenvolvimento</strong></p>
+<p align="center">
+  <a href="../../projects/inventory-api-explorer/README.md"><img alt="Practical projects 8" src="https://img.shields.io/badge/Practical%20projects-8-5B21B6" /></a>
+  <a href="../specs/project-foundation/specification.md"><img alt="SDD Specifications" src="https://img.shields.io/badge/SDD-Specifications-5B21B6" /></a>
+  <a href="../../reference/methods/README.md"><img alt="Reference entries 100" src="https://img.shields.io/badge/Reference%20entries-100-5B21B6" /></a>
+</p>
+
+<sub>Snapshot de qualidade verificado: <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827">GitHub Actions run 50693885827</a> na árvore 0a23874a, main 32b806b, 20/12/2026 UTC. Contagens são snapshots, não métricas ao vivo. Os três SOs executam a mesma suíte de 300 testes; não somar.</sub>
+<!-- technical-badges:end -->
 
 </div>
 
@@ -41,19 +102,22 @@ Você pode ler o guia no navegador. Para executar os exercícios, use curl (`cur
 
 ## Roteiro de estudos
 
-| ID | Módulo | Primeira entrada | Entradas |
-| --- | --- | --- | ---: |
-| M00 | Primeiros passos e fundamentos da web | [O que são HTTP e APIs](../../modules/m00/what-is-http-and-an-api/README.pt-BR.md) | 8 |
-| M01 | Mensagens e métodos HTTP | [Estrutura de uma mensagem HTTP](../../modules/m01/message-structure/README.pt-BR.md) | 9 |
-| M02 | Status codes e erros | [Classes de status code](../../modules/m02/status-code-classes/README.pt-BR.md) | 7 |
-| M03 | JSON e formatos de dados | [Sintaxe e tipos do JSON](../../modules/m03/json-syntax/README.pt-BR.md) | 7 |
-| M04 | REST e design de APIs | [Princípios e restrições do REST](../../modules/m04/rest-principles/README.pt-BR.md) | 9 |
-| M05 | Autenticação, autorização e segurança | [Autenticação versus autorização](../../modules/m05/authn-vs-authz/README.pt-BR.md) | 9 |
-| M06 | Cache, desempenho e confiabilidade | [Fundamentos de cache HTTP](../../modules/m06/http-caching/README.pt-BR.md) | 8 |
-| M07 | Clientes e contratos de API | [curl a fundo](../../modules/m07/curl-in-depth/README.pt-BR.md) | 8 |
-| M08 | Projetos práticos | [Inventory API Explorer](../../projects/inventory-api-explorer/README.pt-BR.md) | 8 |
-| M09 | Referência de HTTP e APIs | [Métodos](../../reference/methods/README.pt-BR.md) | 12 |
-| M10 | Prática e entrevistas técnicas | [Quiz Junior](../../quizzes/junior/README.pt-BR.md) | 8 |
+<table align="center">
+<thead><tr><th scope="col">ID</th><th scope="col">Módulo</th><th scope="col">Primeira entrada</th><th scope="col">Entradas</th></tr></thead>
+<tbody>
+  <tr><td>M00</td><td>Primeiros passos e fundamentos da web</td><td><a href="../../modules/m00/what-is-http-and-an-api/README.pt-BR.md">O que são HTTP e APIs</a></td><td align="right">8</td></tr>
+  <tr><td>M01</td><td>Mensagens e métodos HTTP</td><td><a href="../../modules/m01/message-structure/README.pt-BR.md">Estrutura de uma mensagem HTTP</a></td><td align="right">9</td></tr>
+  <tr><td>M02</td><td>Status codes e erros</td><td><a href="../../modules/m02/status-code-classes/README.pt-BR.md">Classes de status code</a></td><td align="right">7</td></tr>
+  <tr><td>M03</td><td>JSON e formatos de dados</td><td><a href="../../modules/m03/json-syntax/README.pt-BR.md">Sintaxe e tipos do JSON</a></td><td align="right">7</td></tr>
+  <tr><td>M04</td><td>REST e design de APIs</td><td><a href="../../modules/m04/rest-principles/README.pt-BR.md">Princípios e restrições do REST</a></td><td align="right">9</td></tr>
+  <tr><td>M05</td><td>Autenticação, autorização e segurança</td><td><a href="../../modules/m05/authn-vs-authz/README.pt-BR.md">Autenticação versus autorização</a></td><td align="right">9</td></tr>
+  <tr><td>M06</td><td>Cache, desempenho e confiabilidade</td><td><a href="../../modules/m06/http-caching/README.pt-BR.md">Fundamentos de cache HTTP</a></td><td align="right">8</td></tr>
+  <tr><td>M07</td><td>Clientes e contratos de API</td><td><a href="../../modules/m07/curl-in-depth/README.pt-BR.md">curl a fundo</a></td><td align="right">8</td></tr>
+  <tr><td>M08</td><td>Projetos práticos</td><td><a href="../../projects/inventory-api-explorer/README.pt-BR.md">Inventory API Explorer</a></td><td align="right">8</td></tr>
+  <tr><td>M09</td><td>Referência de HTTP e APIs</td><td><a href="../../reference/methods/README.pt-BR.md">Métodos</a></td><td align="right">12</td></tr>
+  <tr><td>M10</td><td>Prática e entrevistas técnicas</td><td><a href="../../quizzes/junior/README.pt-BR.md">Quiz Junior</a></td><td align="right">8</td></tr>
+</tbody>
+</table>
 
 Módulos: 11 · Entradas publicadas: 93 · Projetos: 8 · Quizzes: 36 · Desafios: 12 · Perguntas técnicas: 24 · Simulados: 3
 

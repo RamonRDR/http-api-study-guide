@@ -29,7 +29,7 @@ class PresentationTests(unittest.TestCase):
     def test_table_rejects_wrong_titles_first_entries_and_counts(self):
         source = self.readmes["en"]
         for from_text, to_text in (
-            ("HTTP Messages & Methods", "HTTP methods"),
+            ("HTTP Messages &amp; Methods", "HTTP methods"),
             ("modules/m01/message-structure/README.md", "modules/m01/headers/README.md"),
             ("Published entries: 93", "Published entries: 92"),
         ):
@@ -67,14 +67,20 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(len(errors), 2)
         self.assertTrue(all("URLs differ" in error and "https://example.com" in error for error in errors))
 
-    def test_presentation_has_a_centered_container_in_every_locale(self):
+    def test_presentation_follows_the_readme_standard_in_every_locale(self):
         for locale, text in self.readmes.items():
             with self.subTest(locale=locale):
                 lines = text.splitlines()
-                self.assertEqual(lines[4:6], ['<div align="center">', ""])
+                self.assertEqual(lines[4:8], ['<div align="center">', "", f"### {presentation.LABELS[locale]['slogan']}", ""])
                 close = lines.index("</div>")
                 self.assertEqual(lines[close - 1], "")
-                self.assertTrue(all(4 < i < close for i, line in enumerate(lines) if line.startswith("[![")))
+                for marker in ("<!-- learning-hub:start -->", "<!-- learning-hub:end -->", "<hr />",
+                               "<!-- technical-badges:start -->", "<!-- technical-badges:end -->"):
+                    self.assertTrue(4 < lines.index(marker) < close, marker)
+                self.assertEqual(lines.count("<hr />"), 5)
+                self.assertTrue(all(4 < i < close for i, line in enumerate(lines) if "<img" in line))
+                self.assertEqual(text.count('<table align="center">'), 1)
+                self.assertGreater(text.index('<table align="center">'), text.index("</div>"))
                 self.assertEqual(curriculum_qa.subset_errors(presentation.READMES[locale], text), [])
                 without_wrapper = text.replace('<div align="center">\n\n', "").replace("\n\n</div>", "")
                 self.assertIn(
@@ -82,16 +88,25 @@ class PresentationTests(unittest.TestCase):
                     presentation.check_readme(self.root, locale, without_wrapper),
                 )
 
-    def test_html_exception_is_limited_to_the_exact_readme_header(self):
+    def test_html_exception_is_limited_to_the_exact_generated_blocks(self):
         text = self.readmes["en"]
-        outside_header = text + '\n<div align="center">\n\nExtra\n\n</div>\n'
-        for path, candidate in (
-            ("modules/m00/example/README.md", text),
-            ("README.md", outside_header),
-            ("README.md", text.replace('align="center"', 'align="left"')),
-            ("README.md", text.replace('<div align="center">\n\n', '<div align="center">\n')),
-        ):
-            with self.subTest(path=path, candidate=candidate[:140]):
+        html = [line for line in text.splitlines() if curriculum_qa.RAW_HTML.search(curriculum_qa.INLINE.sub("", line))]
+        self.assertGreater(len(html), 20)
+        cases = (
+            ("modules/m00/example/README.md", text, len(html)),
+            ("README.md", text + '\n<div align="center">\n\nExtra\n\n</div>\n', 2),
+            ("README.md", text.replace("\n## How to study", "\n<script>alert(1)</script>\n## How to study", 1), 1),
+        )
+        for path, candidate, count in cases:
+            with self.subTest(path=path, count=count):
                 errors = curriculum_qa.subset_errors(path, candidate)
-                self.assertEqual(len(errors), 2)
+                self.assertEqual(len(errors), count)
                 self.assertTrue(all("raw HTML" in error for error in errors))
+        header_lines = presentation.header("en").count("\n") + 1
+        changed_header = text.replace('width="100%"', 'width="90%"', 1)
+        self.assertGreater(len(curriculum_qa.subset_errors("README.md", changed_header)), header_lines // 2)
+        changed_table = text.replace('<td align="right">8</td>', '<td align="right">9</td>', 1)
+        table_errors = curriculum_qa.subset_errors("README.md", changed_table)
+        table_lines = [line for line in presentation.curriculum(self.root, "en").splitlines() if line.lstrip().startswith("<")]
+        self.assertEqual(len(table_lines), 16)
+        self.assertEqual(len(table_errors), len(table_lines))
