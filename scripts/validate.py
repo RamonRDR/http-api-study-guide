@@ -47,6 +47,7 @@ def required_groups():
          "docs/specs/mock-interviews/README",
          "docs/specs/learning-hub-foundation/README",
          "docs/specs/learning-hub-foundation/integration-contract",
+         "docs/specs/learning-hub-foundation/related-guides",
          "docs/specs/curriculum-final-qa/README"] + [
         "docs/adr/" + str(i).zfill(4) + "-" + n
          for i, n in enumerate(ADR_SLUGS, 1)]:

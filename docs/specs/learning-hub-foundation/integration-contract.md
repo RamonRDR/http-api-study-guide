@@ -2,7 +2,7 @@
 
 [English](integration-contract.md) · [Português](integration-contract.pt-BR.md) · [Español](integration-contract.es.md)
 
-Status: guide-side contract proposed in Sprint 15. No integration is active; the registry, other guides and the website are unchanged.
+Status: integrated. The Learning Hub registry lists this guide with a lock on v1.0.0 (PR 18 of that repository), and the README links the other guides and the [related guides register](related-guides.md). The website does not change.
 
 ## 1. What the guide provides
 

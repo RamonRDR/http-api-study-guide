@@ -6,12 +6,18 @@
   },
   "sharedSource": {
     "repository": "RamonRDR/learning-hub",
-    "revision": "3e1302f9340f88759c56d0f630d0e27da94b1f87"
+    "revision": "181777e29772a98d30b8b25473764d8ec4d77990"
   },
   "sharedCopies": {
+    "docs/assets/language-badges/language-en-v2.svg": "83b8396dab24f70a11392abcab179b2f3986a0b0c1d593df34f2c6fca8739f40",
+    "docs/assets/language-badges/language-es-v2.svg": "5d972c578ae4476e39a4c1bc03410b794f5fe3d1a267f1cdb4680b491052db52",
+    "docs/assets/language-badges/language-pt-br-v2.svg": "abbd61dbf8eb290441118c1525bd452a4949918da7dc6ad77ec00aa9b6009fcf",
     "docs/assets/learning-hub/badge-en.svg": "599a193d306bafd974449ab7caff0dd4f80db8783d689a7c43d565229aa8370e",
     "docs/assets/learning-hub/badge-es.svg": "9ee66b7848848e207f36589a0e0e72a18693d4e1244c6ce57dc470777cec019a",
     "docs/assets/learning-hub/badge-pt-br.svg": "18b701fc98c5590e22c219d9c2bd903b33efe40fe4aa79ee7391c6702d48f94a",
+    "docs/assets/learning-hub/study-fastapi-en.svg": "383afbf246e31bc8cef6d8862382e4de898a76a6e1433d9093b666ebff287291",
+    "docs/assets/learning-hub/study-fastapi-es.svg": "2d5b9d0ea9d3b6b3cb48471d246819e5697d6657061270cd5fb5a83837f65b01",
+    "docs/assets/learning-hub/study-fastapi-pt-br.svg": "a531fa9693aa26d42df56f090896e3a947a8ad9fa15e3d3671327dc0179bbd81",
     "docs/assets/learning-hub/study-git-en.svg": "400f0e5be8d80f890811edd5805cc352461e5b1f4150b684d3866fc67dc1f414",
     "docs/assets/learning-hub/study-git-es.svg": "59482a5e493044537b1a6523b1965bff748d8da2f834cdaa65d53299c5f72f66",
     "docs/assets/learning-hub/study-git-pt-br.svg": "790bdfec450f31c7ace8e091758d6811be5e8e26095a65ee988f8b1c16082541",
@@ -23,10 +29,7 @@
     "docs/assets/learning-hub/study-sql-pt-br.svg": "7ac6044aa4b90a1dabf572b66a68917fcf75cdfd2237d8cbf124b7c6182ea0f9",
     "docs/assets/learning-hub/study-terminal-en.svg": "28c198e7ce2c283f40f2ef87b7677b682eec1784c24b4d4f47f96ac7e45f398f",
     "docs/assets/learning-hub/study-terminal-es.svg": "ccc8eaa50c8f9e3a732401ce7f3c6bccd02e55d8e830eb45cbcc7360e719f7f0",
-    "docs/assets/learning-hub/study-terminal-pt-br.svg": "0aa194d25c8c4dcced08ac7e83bd3c28f05d3487d8fb2a8416360fa34943f99e",
-    "docs/assets/language-badges/language-en-v2.svg": "83b8396dab24f70a11392abcab179b2f3986a0b0c1d593df34f2c6fca8739f40",
-    "docs/assets/language-badges/language-es-v2.svg": "5d972c578ae4476e39a4c1bc03410b794f5fe3d1a267f1cdb4680b491052db52",
-    "docs/assets/language-badges/language-pt-br-v2.svg": "abbd61dbf8eb290441118c1525bd452a4949918da7dc6ad77ec00aa9b6009fcf"
+    "docs/assets/learning-hub/study-terminal-pt-br.svg": "0aa194d25c8c4dcced08ac7e83bd3c28f05d3487d8fb2a8416360fa34943f99e"
   },
   "ownExports": {
     "docs/assets/learning-hub/banner.png": "ef842ed38e1ad3d568b6a30686d33a7a7437007f8b82e61f5c330bf94ba73d2f",

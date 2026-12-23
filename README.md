@@ -24,8 +24,10 @@
   <a href="https://github.com/RamonRDR/sql-study-guide/blob/main/README.md"><img src="docs/assets/learning-hub/study-sql-en.svg" alt="Study SQL" width="207" height="34" /></a>
   <a href="https://github.com/RamonRDR/terminal-cli-study-guide/blob/main/README.md"><img src="docs/assets/learning-hub/study-terminal-en.svg" alt="Study Terminal" width="207" height="34" /></a>
   <a href="README.md" title="Current guide"><img src="docs/assets/learning-hub/study-http-api-en.svg" alt="Study HTTP &amp; API (Current guide)" width="207" height="34" /></a>
+  <a href="https://github.com/RamonRDR/fastapi-study-guide/blob/main/README.md"><img src="docs/assets/learning-hub/study-fastapi-en.svg" alt="Study FastAPI" width="207" height="34" /></a>
   <br/><sub>Current guide: HTTP &amp; API</sub>
 </p>
+<p align="center"><a href="docs/specs/learning-hub-foundation/related-guides.md">Related learning topics: HTTP &amp; API, Python, Git, SQL, Terminal and FastAPI</a></p>
 <!-- learning-hub:end -->
 
 <p align="center"><sub>Created and maintained by Ramon Rodriguez</sub></p>

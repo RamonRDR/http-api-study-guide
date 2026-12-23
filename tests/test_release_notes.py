@@ -47,6 +47,20 @@ class ReleaseNotesTests(unittest.TestCase):
                 ["docs/releases/v1.0.0.md: release inventory differs from the published catalogs"],
             )
 
+    def test_only_a_localized_unreleased_section_may_precede_the_release(self):
+        for locale, title in release_notes.UNRELEASED.items():
+            notes, readme, log = self.documents(locale)
+            with self.subTest(locale=locale):
+                self.assertEqual(log.splitlines()[4], f"## {title}")
+                self.assertEqual(release_notes.check_locale(ROOT, locale, notes, readme, log), [])
+                start, end = log.index(f"## {title}"), log.index("## 1.0.0")
+                without = log[:start] + log[end:]
+                self.assertEqual(release_notes.check_locale(ROOT, locale, notes, readme, without), [])
+                for changed in (log.replace(f"## {title}", "## Draft"), log[:end],
+                                log[:end] + "## 0.9.0\n\n" + log[end:]):
+                    self.assertEqual(release_notes.check_locale(ROOT, locale, notes, readme, changed),
+                                     [f"{locale}: changelog release section or localized notes link differs"])
+
     def test_changelog_and_readme_require_the_correct_locale(self):
         notes, readme, log = self.documents("pt-BR")
         wrong = "v1.0.0.es.md"

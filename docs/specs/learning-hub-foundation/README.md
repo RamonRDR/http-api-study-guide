@@ -8,7 +8,7 @@ Scope: a guide-side integration contract only. This sprint adds `schemas/revisio
 
 The original reference lock named main after Sprint 14, commit `27d7525dc1d150f97eded634682811b6f0e2898b` with tree `4017ffa129d122af7c6dad6454f7ff5d2b4f5a0b`: 450 regular files, 2,651,094 bytes, 11 modules and 93 published entries (65 lessons, 8 projects, 12 reference categories and 8 assessment entries), 279 localized pages, 100 reference entries and 75 assessment records. It locks the Git blob IDs of `curriculum/manifest.json`, `curriculum/assessments.json`, `reference/catalog.json`, `schemas/curriculum-manifest.schema.json` and `practice-api/openapi.json`, with manifest 0.1.0 and Practice API 0.8.0. The lock is reference data for tests and CI, not an active site lock, and it does not name the commit that adds it.
 
-The post-release fixture uses the published v1.0.0 revision `9c2bfe357797bc33375f053e7aa5b2eaefcb62ac`, matching the Learning Hub catalog. Only the fixture revision and tree changed.
+The post-release fixture uses the published v1.0.0 revision `5bccb3621e07b25b2b986a0f65a9926b3053b75e`, matching the Learning Hub catalog. Only the fixture revision and tree changed.
 
 ## Evidence scope
 

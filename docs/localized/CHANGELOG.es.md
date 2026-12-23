@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Português](CHANGELOG.pt-BR.md) · [Español](CHANGELOG.es.md)
 
+## No publicado
+
+- Actualización del Learning Hub: el bloque del hub en el README, generado por el sincronizador del hub, ahora también enlaza FastAPI, y un nuevo [registro de guías relacionadas](../specs/learning-hub-foundation/related-guides.es.md) enlaza los temas con las otras cinco guías. El lock de referencia del consumidor nombra el mismo contenido de v1.0.0 por su nuevo ID de commit, porque el historial se reescribió el 21/12/2026 para eliminar metadatos personales; el árbol y los blobs bloqueados son iguales. Las lecciones, los catálogos, las etiquetas y las releases no cambian.
+
 ## 1.0.0
 
 [Notas de la release](../releases/v1.0.0.es.md)

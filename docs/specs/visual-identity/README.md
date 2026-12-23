@@ -2,7 +2,7 @@
 
 [English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md)
 
-Candidate: V1 visual identity and trilingual asset documentation. The design takes the approved Git V1 geometry and substitutes the HTTP request and response glyph and violet accent. The 22 original SVG and PNG exports use the Git V1 sizes. The 18 shared SVG badges are byte-for-byte copies from the Learning Hub.
+Candidate: V1 visual identity and trilingual asset documentation. The design takes the approved Git V1 geometry and substitutes the HTTP request and response glyph and violet accent. The 22 original SVG and PNG exports use the Git V1 sizes. The 21 shared SVG badges are byte-for-byte copies from the Learning Hub.
 
 For the graphic, violet has 4.48:1 contrast against navy and 3.87:1 against off-white. The text uses approved neutral colors. At 24 px the book and code details are less distinct. The artwork uses original shapes and implies no third-party endorsement.
 
