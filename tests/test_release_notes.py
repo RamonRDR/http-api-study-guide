@@ -28,7 +28,7 @@ class ReleaseNotesTests(unittest.TestCase):
             with self.subTest(changed=changed):
                 self.assertEqual(
                     release_notes.check_locale(ROOT, "en", changed, readme, log),
-                    ["docs/releases/v1.0.0.md: release inventory differs from the published catalogs"],
+                    ["docs/releases/v1.1.0.md: release inventory differs from the published catalogs"],
                 )
 
     def test_actual_reference_catalog_is_recounted(self):
@@ -44,29 +44,29 @@ class ReleaseNotesTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             self.assertEqual(
                 release_notes.check_locale(candidate, "en", *self.documents("en")),
-                ["docs/releases/v1.0.0.md: release inventory differs from the published catalogs"],
+                ["docs/releases/v1.1.0.md: release inventory differs from the published catalogs"],
             )
 
     def test_only_a_localized_unreleased_section_may_precede_the_release(self):
         for locale, title in release_notes.UNRELEASED.items():
             notes, readme, log = self.documents(locale)
             with self.subTest(locale=locale):
-                self.assertEqual(log.splitlines()[4], f"## {title}")
-                self.assertEqual(release_notes.check_locale(ROOT, locale, notes, readme, log), [])
-                start, end = log.index(f"## {title}"), log.index("## 1.0.0")
-                without = log[:start] + log[end:]
-                self.assertEqual(release_notes.check_locale(ROOT, locale, notes, readme, without), [])
-                for changed in (log.replace(f"## {title}", "## Draft"), log[:end],
-                                log[:end] + "## 0.9.0\n\n" + log[end:]):
+                head = "".join(log.splitlines(keepends=True)[:4])
+                released = log[log.index(f"## {release_notes.VERSION}\n"):]
+                unreleased = f"## {title}\n\n- Example.\n\n"
+                for accepted in (head + released, head + unreleased + released):
+                    self.assertEqual(release_notes.check_locale(ROOT, locale, notes, readme, accepted), [])
+                for changed in (head + unreleased.replace(title, "Draft") + released, head + unreleased,
+                                head + unreleased + "## 0.9.0\n\n" + released):
                     self.assertEqual(release_notes.check_locale(ROOT, locale, notes, readme, changed),
                                      [f"{locale}: changelog release section or localized notes link differs"])
 
     def test_changelog_and_readme_require_the_correct_locale(self):
         notes, readme, log = self.documents("pt-BR")
-        wrong = "v1.0.0.es.md"
+        wrong = "v1.1.0.es.md"
         self.assertEqual(
             release_notes.check_locale(
-                ROOT, "pt-BR", notes, readme.replace("v1.0.0.pt-BR.md", wrong), log.replace("v1.0.0.pt-BR.md", wrong)
+                ROOT, "pt-BR", notes, readme.replace("v1.1.0.pt-BR.md", wrong), log.replace("v1.1.0.pt-BR.md", wrong)
             ),
             ["docs/localized/README.pt-BR.md: release version or localized notes link differs",
              "pt-BR: changelog release section or localized notes link differs"],
@@ -76,5 +76,5 @@ class ReleaseNotesTests(unittest.TestCase):
         notes, readme, log = self.documents("es")
         self.assertEqual(
             release_notes.check_locale(ROOT, "es", notes.replace("Limitaciones conocidas", "Límites"), readme, log),
-            ["docs/releases/v1.0.0.es.md: known limitations section is missing"],
+            ["docs/releases/v1.1.0.es.md: known limitations section is missing"],
         )
