@@ -56,7 +56,7 @@ LABELS = {
         "groups": ("Technology &amp; Continuous Integration", "Tools &amp; Dependencies", "Testing &amp; Execution",
                    "Documentation &amp; Repository Integrity", "Engineering &amp; Development"),
         "snapshot": "Verified quality snapshot: {run} on tree {tree}, main {main}, 2026-12-20 UTC. "
-                    "Counts are snapshots, not live metrics. The three OS jobs run the same {tests}-test suite; "
+                    "Counts are snapshots, not live metrics. The Ubuntu and Windows jobs run the same {tests}-test suite; "
                     "do not sum them.",
         "table": ("ID", "Module", "First entry", "Entries"),
         "totals": ("Modules", "Published entries", "Projects", "Quizzes", "Challenges",
@@ -73,7 +73,7 @@ LABELS = {
         "groups": ("Tecnologia e integração contínua", "Ferramentas e dependências", "Testes e execução",
                    "Documentação e integridade do repositório", "Engenharia e desenvolvimento"),
         "snapshot": "Snapshot de qualidade verificado: {run} na árvore {tree}, main {main}, 20/12/2026 UTC. "
-                    "Contagens são snapshots, não métricas ao vivo. Os três SOs executam a mesma suíte de "
+                    "Contagens são snapshots, não métricas ao vivo. Ubuntu e Windows executam a mesma suíte de "
                     "{tests} testes; não somar.",
         "table": ("ID", "Módulo", "Primeira entrada", "Entradas"),
         "totals": ("Módulos", "Entradas publicadas", "Projetos", "Quizzes", "Desafios",
@@ -90,7 +90,7 @@ LABELS = {
         "groups": ("Tecnología e integración continua", "Herramientas y dependencias", "Pruebas y ejecución",
                    "Documentación e integridad del repositorio", "Ingeniería y desarrollo"),
         "snapshot": "Snapshot de calidad verificado: {run} en el árbol {tree}, main {main}, 20/12/2026 UTC. "
-                    "Los conteos son snapshots, no métricas en vivo. Los tres SO ejecutan la misma suite de "
+                    "Los conteos son snapshots, no métricas en vivo. Ubuntu y Windows ejecutan la misma suite de "
                     "{tests} pruebas; no sumarlas.",
         "table": ("ID", "Módulo", "Primera entrada", "Entradas"),
         "totals": ("Módulos", "Entradas publicadas", "Proyectos", "Quizzes", "Desafíos",
@@ -160,7 +160,7 @@ def header(locale):
         (
             shield_badge("HTTP REST", "HTTP", "REST", "5B21B6", relative(locale, "curriculum/manifest.json")),
             shield_badge("OpenAPI 3.1", "OpenAPI", "3.1", "176B87", relative(locale, "practice-api/openapi.json")),
-            shield_badge("Platforms Ubuntu · Windows · macOS", "Platforms", "Ubuntu · Windows · macOS", "334155"),
+            shield_badge("Platforms Ubuntu · Windows", "Platforms", "Ubuntu · Windows", "334155"),
             shield_badge("License MIT", "License", "MIT", "2E7D32", relative(locale, "LICENSE")),
             link(ACTIONS, f'<img alt="GitHub Actions Quality" src="{ACTIONS}/badge.svg?branch=main" />'),
         ),
@@ -172,7 +172,7 @@ def header(locale):
             shield_badge("No third-party API", "Third--party API", "none", "334155"),
         ),
         tuple(shield_badge(f"{system} {TESTS} PASS", system, f"{TESTS} PASS", "2E7D32", RUN_URL)
-              for system in ("Ubuntu", "Windows", "macOS")),
+              for system in ("Ubuntu", "Windows")),
         (
             shield_badge("Documentation EN · PT-BR · ES", "Documentation", "EN · PT--BR · ES", "176B87",
                          relative(locale, "scripts/curriculum_qa.py")),

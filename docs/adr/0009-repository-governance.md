@@ -8,4 +8,6 @@ Each PR: scope approval, verify baseline, authorized branch, implementation/test
 
 Revision of 2026-12-23, accepted only after its authorized squash: Repository Quality is verified and required on Ubuntu and Windows on every pull request and on `main`. On macOS it runs every week on `main` and manually before each release, and is not a required check. Reason: across the study guide repositories, GitHub often had no macOS runner available, and some jobs were cancelled before they started. Consequence: an error that happens only on macOS may be found after a merge. A release needs a manual run of its exact commit that passed on the three systems.
 
+Second revision of 2026-12-23, accepted only after its authorized squash: macOS leaves CI. Repository Quality runs on Ubuntu and Windows on every pull request, on `main` and in manual runs; there is no weekly run. This replaces the macOS rules of the previous revision. Reason: the macOS jobs kept waiting for a runner and held back releases. Consequence: an error that happens only on macOS may not be found, and macOS is unverified from now on. A release needs its exact commit to pass on Ubuntu and Windows. Earlier macOS results remain historical evidence.
+
 Revisit through a reviewed ADR; preserve prior revisions.

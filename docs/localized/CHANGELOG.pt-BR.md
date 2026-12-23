@@ -4,7 +4,7 @@
 
 ## Não publicado
 
-- CI: o macOS agora roda toda semana e antes de cada release, e não mais em cada pull request, porque muitas vezes o GitHub não tinha runner de macOS disponível ([ADR-0009](../adr/0009-repository-governance.pt-BR.md)). Ubuntu e Windows continuam obrigatórios. Aulas e tags não mudam.
+- CI: roda só no Ubuntu e no Windows. O job de macOS e a execução semanal foram removidos, porque muitas vezes o GitHub não tinha runner de macOS disponível ([ADR-0009](../adr/0009-repository-governance.pt-BR.md)). O macOS não é mais verificado. Aulas, tags e releases não mudam.
 - Atualização do Learning Hub: o bloco do hub no README, gerado pelo sincronizador do hub, agora também vincula FastAPI, e um novo [registro de guias relacionados](../specs/learning-hub-foundation/related-guides.pt-BR.md) liga os temas aos outros cinco guias. O lock de referência do consumidor cita o mesmo conteúdo da v1.0.0 pelo novo ID do commit, porque o histórico foi reescrito em 21/12/2026 para remover metadados pessoais; a árvore e os blobs travados são iguais. Aulas, catálogos, tags e releases não mudam.
 
 ## 1.0.0
