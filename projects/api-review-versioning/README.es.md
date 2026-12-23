@@ -49,6 +49,8 @@ curl -i http://127.0.0.1:8080/products/1
 curl -i http://127.0.0.1:8080/products/999
 ```
 
+Cuando termines, compara tu trabajo con la [solución de referencia](solution/README.es.md).
+
 ## Rúbrica
 
 Puntúa cada criterio como 0 (ausente), 1 (parcial) o 2 (completo); 8 o más de 10 aprueba.

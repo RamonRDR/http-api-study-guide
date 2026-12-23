@@ -59,6 +59,8 @@ curl -i -H 'Content-Type: application/json' -H 'Webhook-Id: evt_0001' -H 'Webhoo
 curl -i -H 'Content-Type: application/json' -H 'Webhook-Id: evt_0001' -H 'Webhook-Timestamp: 1798200000' -H 'Webhook-Signature: sha256=6f38f1604f8186a5669383221d34611e0f5a4b3aaf309baffa98b3a907e2b28f' -d '{"type":"stock.low","productId":3,"quantity":4}' http://127.0.0.1:8080/lab/webhooks
 ```
 
+Quando terminar, compare seu trabalho com a [solução de referência](solution/README.pt-BR.md).
+
 ## Rubrica
 
 Pontue cada critério como 0 (ausente), 1 (parcial) ou 2 (completo); 8 ou mais de 10 é aprovado.

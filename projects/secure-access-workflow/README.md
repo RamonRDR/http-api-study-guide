@@ -53,6 +53,8 @@ curl -i -H 'Authorization: Bearer practice-token-admin' http://127.0.0.1:8080/la
 curl -i -H 'X-API-Key: practice-key-0001' http://127.0.0.1:8080/lab/admin
 ```
 
+When you finish, compare your work with the [reference solution](solution/README.md).
+
 ## Rubric
 
 Score each criterion as 0 (missing), 1 (partial) or 2 (complete); 8 or more out of 10 passes.

@@ -16,7 +16,7 @@ class CurriculumQaTests(unittest.TestCase):
         errors, counts = qa.check()
         self.assertEqual(errors, [])
         self.assertGreaterEqual(counts["trios"], 135)
-        self.assertEqual(counts["curriculum"], 93)
+        self.assertEqual(counts["curriculum"], 93 + 8)  # entries plus one solution per project
         self.assertEqual(counts["documents"], 3 * counts["trios"] + 1)  # plus the English PR template
 
     def test_identical_trio_and_translated_text_blocks_pass(self):

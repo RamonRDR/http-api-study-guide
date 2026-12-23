@@ -68,6 +68,8 @@ python practice-api/contract_check.py --contract inventory-contract.json
 
 Uma linha SKIP indica um caminho que falta no seu arquivo; uma linha FAIL aponta o status, o media type ou o campo que não corresponde.
 
+Quando terminar, compare seu trabalho com a [solução de referência](solution/README.pt-BR.md).
+
 ## Rubrica
 
 Pontue cada critério como 0 (ausente), 1 (parcial) ou 2 (completo); 8 ou mais de 10 é aprovado.
