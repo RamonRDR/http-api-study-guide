@@ -6,6 +6,7 @@ from scripts.presentation import READMES, relative
 from scripts.validate import ROOT
 
 VERSION = "1.0.0"
+UNRELEASED = {"en": "Unreleased", "pt-BR": "Não publicado", "es": "No publicado"}
 NOTES = {
     "en": "docs/releases/v1.0.0.md",
     "pt-BR": "docs/releases/v1.0.0.pt-BR.md",
@@ -87,7 +88,11 @@ def check_locale(root, locale, notes, readme, log):
     if readme.splitlines().count(version_line) != 1:
         errors.append(f"{READMES[locale]}: release version or localized notes link differs")
     lines = log.splitlines()
-    if lines[4:7] != [f"## {VERSION}", "", log_note]:
+    # Only a localized section of unreleased changes may come before the release.
+    start = 4
+    if lines[4:5] == [f"## {UNRELEASED[locale]}"]:
+        start = next((i for i in range(5, len(lines)) if lines[i].startswith("## ")), len(lines))
+    if lines[start:start + 3] != [f"## {VERSION}", "", log_note]:
         errors.append(f"{locale}: changelog release section or localized notes link differs")
     return errors
 

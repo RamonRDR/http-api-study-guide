@@ -13,7 +13,7 @@ from scripts.learning_hub_consumer import LIMITS, REFERENCE_LOCK, Rejected, choo
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = json.loads((ROOT / REFERENCE_LOCK).read_text(encoding="utf-8"))
-SPRINT_13 = "3e70d224db0b793732dd0959a722165f81ea4e46"
+SPRINT_13 = "fc62049d818bd27697a06abe503ad20a563b9151"
 GIT_ENV = dict({k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
                GIT_AUTHOR_NAME="Fixture", GIT_AUTHOR_EMAIL="fixture@example.invalid",
                GIT_COMMITTER_NAME="Fixture", GIT_COMMITTER_EMAIL="fixture@example.invalid",

@@ -2,7 +2,7 @@
 
 [English](integration-contract.md) · [Português](integration-contract.pt-BR.md) · [Español](integration-contract.es.md)
 
-Estado: contrato del lado de la guía propuesto en la Sprint 15. Ninguna integración está activa; el registry, las otras guías y el sitio no cambian.
+Estado: integrado. El registry del Learning Hub lista esta guía con un lock en v1.0.0 (PR 18 de ese repositorio), y el README enlaza las otras guías y el [registro de guías relacionadas](related-guides.es.md). El sitio no cambia.
 
 ## 1. Qué proporciona la guía
 
