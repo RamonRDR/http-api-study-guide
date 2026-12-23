@@ -1,16 +1,16 @@
-"""Check v1.0.0 notes, version links, and released inventory in every locale."""
+"""Check v1.1.0 notes, version links, and released inventory in every locale."""
 import json
 import sys
 
 from scripts.presentation import READMES, relative
 from scripts.validate import ROOT
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 UNRELEASED = {"en": "Unreleased", "pt-BR": "Não publicado", "es": "No publicado"}
 NOTES = {
-    "en": "docs/releases/v1.0.0.md",
-    "pt-BR": "docs/releases/v1.0.0.pt-BR.md",
-    "es": "docs/releases/v1.0.0.es.md",
+    "en": "docs/releases/v1.1.0.md",
+    "pt-BR": "docs/releases/v1.1.0.pt-BR.md",
+    "es": "docs/releases/v1.1.0.es.md",
 }
 TEXT = {
     "en": (

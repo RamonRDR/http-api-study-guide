@@ -122,7 +122,7 @@ The guide can be read in a browser. To run the exercises, use curl (`curl.exe` o
 
 Modules: 11 · Published entries: 93 · Projects: 8 · Quizzes: 36 · Challenges: 12 · Interview questions: 24 · Mock interviews: 3
 
-Version 1.0.0 · [Release notes](docs/releases/v1.0.0.md)
+Version 1.1.0 · [Release notes](docs/releases/v1.1.0.md)
 
 ## Visual identity
 

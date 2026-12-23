@@ -122,7 +122,7 @@ Puedes leer la guía en un navegador. Para ejecutar los ejercicios, usa curl (`c
 
 Módulos: 11 · Entradas publicadas: 93 · Proyectos: 8 · Quizzes: 36 · Desafíos: 12 · Preguntas técnicas: 24 · Simulaciones: 3
 
-Versión 1.0.0 · [Notas de la release](../releases/v1.0.0.es.md)
+Versión 1.1.0 · [Notas de la release](../releases/v1.1.0.es.md)
 
 ## Identidad visual
 
