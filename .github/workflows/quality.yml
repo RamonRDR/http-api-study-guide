@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 4'
 
 permissions:
   contents: read
@@ -11,6 +13,7 @@ concurrency:
   group: quality-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Pull requests and main run on Ubuntu and Windows. The weekly schedule and manual runs add macOS (ADR-0009).
 jobs:
   quality:
     name: Repository Quality (${{ matrix.os }})
@@ -19,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     env:
       HTTP_SMOKE_REQUIRE_CURL: '1'
       LEARNING_HUB_REQUIRE_PIN: '1'
