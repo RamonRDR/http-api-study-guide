@@ -45,7 +45,7 @@
 <p align="center">
   <a href="curriculum/manifest.json"><img alt="HTTP REST" src="https://img.shields.io/badge/HTTP-REST-5B21B6" /></a>
   <a href="practice-api/openapi.json"><img alt="OpenAPI 3.1" src="https://img.shields.io/badge/OpenAPI-3.1-176B87" /></a>
-  <img alt="Platforms Ubuntu · Windows · macOS" src="https://img.shields.io/badge/Platforms-Ubuntu%20%C2%B7%20Windows%20%C2%B7%20macOS-334155" />
+  <img alt="Platforms Ubuntu · Windows" src="https://img.shields.io/badge/Platforms-Ubuntu%20%C2%B7%20Windows-334155" />
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-2E7D32" /></a>
   <a href="https://github.com/RamonRDR/http-api-study-guide/actions/workflows/quality.yml"><img alt="GitHub Actions Quality" src="https://github.com/RamonRDR/http-api-study-guide/actions/workflows/quality.yml/badge.svg?branch=main" /></a>
 </p>
@@ -65,7 +65,6 @@
 <p align="center">
   <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="Ubuntu 300 PASS" src="https://img.shields.io/badge/Ubuntu-300%20PASS-2E7D32" /></a>
   <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="Windows 300 PASS" src="https://img.shields.io/badge/Windows-300%20PASS-2E7D32" /></a>
-  <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827"><img alt="macOS 300 PASS" src="https://img.shields.io/badge/macOS-300%20PASS-2E7D32" /></a>
 </p>
 
 <hr />
@@ -87,7 +86,7 @@
   <a href="reference/methods/README.md"><img alt="Reference entries 100" src="https://img.shields.io/badge/Reference%20entries-100-5B21B6" /></a>
 </p>
 
-<sub>Verified quality snapshot: <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827">GitHub Actions run 50693885827</a> on tree 0a23874a, main 32b806b, 2026-12-20 UTC. Counts are snapshots, not live metrics. The three OS jobs run the same 300-test suite; do not sum them.</sub>
+<sub>Verified quality snapshot: <a href="https://github.com/RamonRDR/http-api-study-guide/actions/runs/50693885827">GitHub Actions run 50693885827</a> on tree 0a23874a, main 32b806b, 2026-12-20 UTC. Counts are snapshots, not live metrics. The Ubuntu and Windows jobs run the same 300-test suite; do not sum them.</sub>
 <!-- technical-badges:end -->
 
 </div>
