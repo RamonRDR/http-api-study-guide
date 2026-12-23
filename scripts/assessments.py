@@ -63,6 +63,12 @@ MOCK_INTRO = {
     "pt-BR": "Faça o simulado com uma pessoa parceira que faz o papel de quem entrevista e lê este roteiro, ou sozinho, gravando-se e respondendo em voz alta. Marque o tempo de cada etapa e siga em frente quando ele acabar. Quem é entrevistado não deve ler antes as notas O que observar nem a rubrica. Inicie uma Practice API nova (python practice-api/inventory_api.py) antes da parte prática; no Windows, digite curl.exe. O comando mostrado no roteiro é verificado pelo guia.",
     "es": "Haz el simulacro con una persona compañera que hace de entrevistadora y lee este guion, o a solas, grabándote y respondiendo en voz alta. Mide el tiempo de cada parte y sigue cuando termine. Quien es entrevistado no debe leer antes las notas Qué observar ni la rúbrica. Inicia una Practice API nueva (python practice-api/inventory_api.py) antes de la parte práctica; en Windows, escribe curl.exe. El comando que se muestra en el guion lo comprueba la guía.",
 }
+# Only shown when the parts have model answers, so that the locked 1.0.0 pages still render as published.
+MOCK_ANSWERS = {
+    "en": "The person being interviewed should not read the model answers beforehand either. A model answer is one good answer, not a text to memorize: where a part asks about your experience, tell your own story.",
+    "pt-BR": "Quem é entrevistado também não deve ler antes as respostas modelo. Uma resposta modelo é uma boa resposta, não um texto para decorar: quando a etapa pergunta sobre a sua experiência, conte a sua própria história.",
+    "es": "Quien es entrevistado tampoco debe leer antes las respuestas modelo. Una respuesta modelo es una buena respuesta, no un texto para memorizar: cuando la parte pregunta por tu experiencia, cuenta tu propia historia.",
+}
 MOCK_SCALE = {
     "en": "Score each criterion from 0 to 3: 3 matches the strong description, 2 is close to it, 1 shows only part of it and 0 matches the needs-work description. A total of 9 or more out of 12 means you are ready for this level.",
     "pt-BR": "Dê a cada critério uma nota de 0 a 3: 3 corresponde à descrição forte, 2 chega perto dela, 1 mostra só parte dela e 0 corresponde à descrição de precisa melhorar. Um total de 9 ou mais de 12 indica que você está pronto para este nível.",
@@ -104,7 +110,7 @@ QUIZ_FIELDS = {"id", "lesson", "prompt", "options", "answer", "explanation", "ch
 CHALLENGE_FIELDS = {"id", "lessons", "title", "task", "hint", "solution", "explanation"}
 QUESTION_FIELDS = {"id", "lessons", "question", "points", "answer", "pitfall", "followUp", "check"}
 MOCK_FIELDS = {"id", "lessons", "scenario", "parts", "rubric", "debrief"}
-PART_FIELDS = {"title", "minutes", "prompt", "expected", "questions", "check"}
+PART_FIELDS = {"title", "minutes", "prompt", "expected", "answer", "questions", "check"}
 
 
 def prose(value):
@@ -276,6 +282,14 @@ def mock_errors(item, rank, lessons, bank, minutes):
             else:
                 errors += [where + "%s is not an interview question at this level or below" % i for i in ids
                            if i not in bank or bank[i] > rank]
+        # Optional here, because release 1.0.0, which the reference consumer validates, has no
+        # model answers; tests/test_assessments.py requires them in the current records.
+        if "answer" in part:
+            answer = part["answer"]
+            if not isinstance(answer, list) or not 1 <= len(answer) <= 8 or not all(prose(a) for a in answer):
+                errors.append(where + "answer must be a list of 1 to 8 plain-prose texts")
+            elif any(len({a[l] for a in answer}) != len(answer) for l in LOCALES):
+                errors.append(where + "answer texts must differ in every language")
         if "check" in part:
             errors += [where + e for e in status_errors(part["check"], part["expected"])]
     if not errors:
@@ -343,6 +357,8 @@ def render(entry, records, manifest, locale):
     elif kind == "mock":
         level = entry["recommendedSeniority"]
         item = records["mocks"][level][0]
+        if any("answer" in part for part in item["parts"]):
+            out[-2:-2] = [MOCK_ANSWERS[locale], ""]     # before the plan heading
         bank = next(e for m in manifest["modules"] for e in m["entries"] if e["id"] == KINDS["questions"])
         questions = {q["id"]: (lv, n, q) for lv in LEVELS for n, q in enumerate(records["questions"][lv], 1)}
         out += ["%s: %s" % (words["scenario"], item["scenario"][locale]), "",
@@ -358,6 +374,8 @@ def render(entry, records, manifest, locale):
                                                        rel(bank["localizedPaths"][locale])))
                 out.append("")
             out += ["%s: %s" % (words["look"], part["expected"][locale]), ""]
+            if "answer" in part:
+                out += [words["model"] + ":", ""] + ["- " + a[locale] for a in part["answer"]] + [""]
             if "check" in part:
                 out += command(part["check"], words["check"])
         out += ["## " + names[3], "", MOCK_SCALE[locale], ""]

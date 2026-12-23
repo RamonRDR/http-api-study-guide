@@ -4,6 +4,7 @@
 
 ## No publicado
 
+- Simulacros de entrevista: cada parte de los tres simulacros que no se responde en el banco de preguntas ahora tiene una respuesta modelo, en los tres idiomas. Las consignas, las comprobaciones, las rúbricas, las tags y las releases no cambian.
 - Proyectos prácticos: cada uno de los ocho proyectos ahora enlaza una solución de referencia completa, en los tres idiomas, en su carpeta solution/. El cliente de sincronización y el contrato OpenAPI también se publicaron como archivos, y la CI ejecuta ambos en la Practice API. Las instrucciones, las rúbricas, las tags y las releases no cambian.
 - CI: se ejecuta solo en Ubuntu y Windows. El job de macOS y la ejecución semanal se eliminaron, porque muchas veces GitHub no tenía un runner de macOS disponible ([ADR-0009](../adr/0009-repository-governance.es.md)). macOS ya no se verifica. Las lecciones, las tags y las releases no cambian.
 - Actualización del Learning Hub: el bloque del hub en el README, generado por el sincronizador del hub, ahora también enlaza FastAPI, y un nuevo [registro de guías relacionadas](../specs/learning-hub-foundation/related-guides.es.md) enlaza los temas con las otras cinco guías. El lock de referencia del consumidor nombra el mismo contenido de v1.0.0 por su nuevo ID de commit, porque el historial se reescribió el 21/12/2026 para eliminar metadatos personales; el árbol y los blobs bloqueados son iguales. Las lecciones, los catálogos, las etiquetas y las releases no cambian.
