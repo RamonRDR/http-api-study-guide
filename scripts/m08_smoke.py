@@ -3,10 +3,11 @@
 Each project's validation commands run in order on a freshly started server,
 with urllib and curl. The steps reuse the exact cases already checked for the
 lessons they build on, so a project never shows a result the lessons do not.
-The contract project's target, a copy of practice-api/openapi.json extended
-with the /lab/settings contract from M07, is built here and checked with the
-contract checker; learners write their own file. A reference for the sync
-project's client runs too. Project Markdown is never executed.
+The published reference solutions of the contract project and of the sync
+project run too: the contract is checked with the contract checker and the
+client runs against the server. Tests require the contract to equal the target
+built here, a copy of practice-api/openapi.json extended with the /lab/settings
+contract from M07. Project Markdown is never executed.
 """
 import copy
 import json
@@ -15,6 +16,7 @@ from scripts import m01_smoke, m02_smoke, m04_smoke, m05_smoke, m06_smoke, m07_s
 from scripts.http_smoke import TIMEOUT
 from scripts.lesson_smoke import run_module
 from scripts.practice_api_smoke import load_api
+from scripts.validate import ROOT
 
 FILES = {}
 PRODUCTS = m07_smoke.PRODUCTS
@@ -126,43 +128,10 @@ Checked 9 requests: 9 passed, 0 failed, 0 skipped.
 
 
 SYNC_OUTPUT = "pages: 3\nproducts: 1, 2, 3, 4, 5, 6\ncatalog: not modified (304)\n"
-# A reference for the paginated sync project. It is not published: learners
-# write their own; it proves the output the project asks for is what this
-# server produces when the pages are followed through next.
-SYNC_REFERENCE = '''import json
-import sys
-from urllib.error import HTTPError
-from urllib.request import ProxyHandler, Request, build_opener
-
-BASE = "http://127.0.0.1:8080"
-opener = build_opener(ProxyHandler({}))
-
-
-def get(path, headers=None):
-    try:
-        with opener.open(Request(BASE + path, headers=headers or {}), timeout=5) as response:
-            return response.status, response.headers, response.read()
-    except HTTPError as error:
-        with error:
-            if error.code != 304:
-                sys.exit("unexpected status %d for %s" % (error.code, path))
-            return error.code, error.headers, b""
-
-
-url, pages, ids = "/products?limit=2", 0, []
-while url:
-    status, headers, body = get(url)
-    page = json.loads(body)
-    pages += 1
-    ids += [item["id"] for item in page["items"]]
-    url = page["next"]
-status, headers, body = get("/lab/cache/catalog")
-etag = headers["ETag"]
-status, headers, body = get("/lab/cache/catalog", {"If-None-Match": etag})
-print("pages: %d" % pages)
-print("products: " + ", ".join(str(i) for i in ids))
-print("catalog: " + ("not modified (304)" if status == 304 else "changed (%d)" % status))
-'''
+# The published reference solutions, run and compared exactly as learners see them.
+SOLUTIONS = ROOT / "projects"
+SYNC_SOLUTION = SOLUTIONS / "paginated-sync-client" / "solution" / "sync.py"
+CONTRACT_SOLUTION = SOLUTIONS / "inventory-api-contract" / "solution" / "inventory-contract.json"
 
 
 def script_output(job):
@@ -170,8 +139,9 @@ def script_output(job):
     server, thread = api.start_in_thread()
     try:
         if job == "sync":
-            return m07_smoke.run_script(SYNC_REFERENCE, server.server_address[1])
-        return m07_smoke.run_script(None, server.server_address[1], full_contract())
+            return m07_smoke.run_script(SYNC_SOLUTION.read_text(encoding="utf-8"), server.server_address[1])
+        return m07_smoke.run_script(None, server.server_address[1],
+                                    json.loads(CONTRACT_SOLUTION.read_text(encoding="utf-8")))
     finally:
         server.shutdown()
         server.server_close()

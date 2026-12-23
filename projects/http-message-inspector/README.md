@@ -51,6 +51,8 @@ curl -i http://127.0.0.1:8080/lab/status/301
 curl -i -H 'If-None-Match: "catalog-v1"' http://127.0.0.1:8080/lab/cache/catalog
 ```
 
+When you finish, compare your work with the [reference solution](solution/README.md).
+
 ## Rubric
 
 Score each criterion as 0 (missing), 1 (partial) or 2 (complete); 8 or more out of 10 passes.

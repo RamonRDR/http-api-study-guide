@@ -68,6 +68,8 @@ python practice-api/contract_check.py --contract inventory-contract.json
 
 A SKIP line means a path is missing from your file; a FAIL line names the status, media type or field that does not match.
 
+When you finish, compare your work with the [reference solution](solution/README.md).
+
 ## Rubric
 
 Score each criterion as 0 (missing), 1 (partial) or 2 (complete); 8 or more out of 10 passes.

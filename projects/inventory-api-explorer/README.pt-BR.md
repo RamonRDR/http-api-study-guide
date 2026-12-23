@@ -55,6 +55,8 @@ curl -i 'http://127.0.0.1:8080/products?sort=-priceCents&limit=2'
 curl -i http://127.0.0.1:8080/products/99
 ```
 
+Quando terminar, compare seu trabalho com a [solução de referência](solution/README.pt-BR.md).
+
 ## Rubrica
 
 Pontue cada critério como 0 (ausente), 1 (parcial) ou 2 (completo); 8 ou mais de 10 é aprovado.
