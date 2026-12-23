@@ -2977,7 +2977,24 @@
               "en": "A short, plain explanation: one program asks another for data or an action through agreed requests and responses, with an everyday example.",
               "pt-BR": "Uma explicação curta e simples: um programa pede dados ou uma ação a outro por meio de requisições e respostas combinadas, com um exemplo do dia a dia.",
               "es": "Una explicación corta y sencilla: un programa pide datos o una acción a otro mediante solicitudes y respuestas acordadas, con un ejemplo cotidiano."
-            }
+            },
+            "answer": [
+              {
+                "en": "I am a back-end student. In the last months I built a small stock API in Python and learned to test it with curl.",
+                "pt-BR": "Estudo back-end. Nos últimos meses construí uma pequena API de estoque em Python e aprendi a testá-la com curl.",
+                "es": "Estudio back-end. En los últimos meses construí una pequeña API de inventario en Python y aprendí a probarla con curl."
+              },
+              {
+                "en": "An API is like the waiter in a restaurant. You do not enter the kitchen: you order from a menu, and the waiter brings the dish or says that it is sold out.",
+                "pt-BR": "Uma API é como o garçom de um restaurante. Você não entra na cozinha: faz um pedido do cardápio, e o garçom traz o prato ou avisa que acabou.",
+                "es": "Una API es como el camarero de un restaurante. No entras en la cocina: pides algo de la carta, y el camarero trae el plato o avisa de que se acabó."
+              },
+              {
+                "en": "With programs it is the same. A shop app asks the stock system how many cables are left, in a format that both know, and receives the number or a clear error.",
+                "pt-BR": "Com programas é igual. O aplicativo da loja pergunta ao sistema de estoque quantos cabos restam, em um formato que os dois conhecem, e recebe o número ou um erro claro.",
+                "es": "Con los programas es igual. La aplicación de la tienda pregunta al sistema de inventario cuántos cables quedan, en un formato que ambos conocen, y recibe el número o un error claro."
+              }
+            ]
           },
           {
             "title": {
@@ -3019,6 +3036,28 @@
               "pt-BR": "A requisição de criação envia JSON e recebe 201 Created com um cabeçalho Location apontando para /products/7; em seguida a pessoa pede essa URL, recebe 200 e explica por que POST era o método certo.",
               "es": "La solicitud de creación envía JSON y recibe 201 Created con una cabecera Location que apunta a /products/7; luego la persona pide esa URL, recibe 200 y explica por qué POST era el método correcto."
             },
+            "answer": [
+              {
+                "en": "I run the command below with -i in place of -s, because I want to see the status line and the headers. The --json option sends the body, uses POST and sets Content-Type and Accept to application/json.",
+                "pt-BR": "Executo o comando abaixo com -i no lugar de -s, porque quero ver a linha de status e os cabeçalhos. A opção --json envia o corpo, usa POST e define Content-Type e Accept como application/json.",
+                "es": "Ejecuto el comando de abajo con -i en lugar de -s, porque quiero ver la línea de estado y las cabeceras. La opción --json envía el cuerpo, usa POST y define Content-Type y Accept como application/json."
+              },
+              {
+                "en": "The status is 201 Created: the server created a resource. The Location header says where it is, /products/7, and the body shows the product with the id that the server chose.",
+                "pt-BR": "O status é 201 Created: o servidor criou um recurso. O cabeçalho Location diz onde ele está, /products/7, e o corpo mostra o produto com o id que o servidor escolheu.",
+                "es": "El estado es 201 Created: el servidor creó un recurso. La cabecera Location dice dónde está, /products/7, y el cuerpo muestra el producto con el id que eligió el servidor."
+              },
+              {
+                "en": "To read it back I use the address from Location, not a guess: curl -i http://127.0.0.1:8080/products/7. The status is 200 OK and the body is the same product.",
+                "pt-BR": "Para ler de volta, uso o endereço do Location, sem adivinhar: curl -i http://127.0.0.1:8080/products/7. O status é 200 OK e o corpo é o mesmo produto.",
+                "es": "Para leerlo uso la dirección de Location, sin adivinar: curl -i http://127.0.0.1:8080/products/7. El estado es 200 OK y el cuerpo es el mismo producto."
+              },
+              {
+                "en": "POST is right because I add an item to a collection and the server chooses the id. POST is not idempotent, so I do not repeat it without thinking: here a second identical request gets 409, because the sku already exists.",
+                "pt-BR": "POST é o certo porque acrescento um item a uma coleção e o servidor escolhe o id. POST não é idempotente, então não o repito sem pensar: aqui uma segunda requisição igual recebe 409, porque o sku já existe.",
+                "es": "POST es lo correcto porque añado un elemento a una colección y el servidor elige el id. POST no es idempotente, así que no lo repito sin pensar: aquí una segunda solicitud igual recibe 409, porque el sku ya existe."
+              }
+            ],
             "check": {
               "command": "curl -s --json '{\"sku\":\"TOL-003\",\"name\":\"Cable crimper\",\"category\":\"tools\",\"priceCents\":2990,\"quantity\":25}' http://127.0.0.1:8080/products",
               "status": 201
@@ -3040,7 +3079,19 @@
               "en": "A clear summary and a genuine question, for example how the API is tested or how errors are reported.",
               "pt-BR": "Um resumo claro e uma pergunta genuína, por exemplo como a API é testada ou como os erros são informados.",
               "es": "Un resumen claro y una pregunta genuina, por ejemplo cómo se prueba la API o cómo se informan los errores."
-            }
+            },
+            "answer": [
+              {
+                "en": "I created a product with POST, got 201 and used the Location header to read it back with 200. I checked each step in the response instead of assuming that it worked.",
+                "pt-BR": "Criei um produto com POST, recebi 201 e usei o cabeçalho Location para lê-lo de volta com 200. Conferi cada passo na resposta em vez de supor que funcionou.",
+                "es": "Creé un producto con POST, recibí 201 y usé la cabecera Location para leerlo con 200. Comprobé cada paso en la respuesta en lugar de suponer que funcionó."
+              },
+              {
+                "en": "My question: when a client reports an error from your API, how do you find that request in the logs?",
+                "pt-BR": "Minha pergunta: quando um cliente relata um erro da API de vocês, como vocês encontram aquela requisição nos logs?",
+                "es": "Mi pregunta: cuando un cliente informa de un error de su API, ¿cómo encuentran esa solicitud en los logs?"
+              }
+            ]
           }
         ],
         "rubric": [
@@ -3151,7 +3202,24 @@
               "en": "A concrete example with the cause of the problem and what was done about it.",
               "pt-BR": "Um exemplo concreto, com a causa do problema e o que foi feito a respeito.",
               "es": "Un ejemplo concreto, con la causa del problema y lo que se hizo al respecto."
-            }
+            },
+            "answer": [
+              {
+                "en": "I built an order API that a small shop uses to send orders to its warehouse. My part was the endpoint that receives the orders.",
+                "pt-BR": "Construí uma API de pedidos que uma loja pequena usa para enviar pedidos ao depósito. Minha parte foi o endpoint que recebe os pedidos.",
+                "es": "Construí una API de pedidos que una tienda pequeña usa para enviar pedidos a su almacén. Mi parte fue el endpoint que recibe los pedidos."
+              },
+              {
+                "en": "The problem was duplicate orders. The logs showed two equal requests, a few seconds apart: the first one had worked, but its response was lost, and the client sent it again.",
+                "pt-BR": "O problema eram pedidos duplicados. Os logs mostravam duas requisições iguais, com poucos segundos entre elas: a primeira tinha funcionado, mas a resposta se perdeu, e o cliente enviou de novo.",
+                "es": "El problema eran los pedidos duplicados. Los logs mostraban dos solicitudes iguales, con pocos segundos entre ellas: la primera había funcionado, pero su respuesta se perdió, y el cliente la envió otra vez."
+              },
+              {
+                "en": "We made the client send an Idempotency-Key, and the server now returns the stored result for a repeated key. We also added a test that sends the same request twice. The duplicates stopped, and we accepted the cost of storing the keys for one day.",
+                "pt-BR": "Fizemos o cliente enviar uma Idempotency-Key, e o servidor agora devolve o resultado guardado para uma chave repetida. Também criamos um teste que envia a mesma requisição duas vezes. As duplicações pararam, e aceitamos o custo de guardar as chaves por um dia.",
+                "es": "Hicimos que el cliente enviara una Idempotency-Key, y el servidor ahora devuelve el resultado guardado para una clave repetida. También añadimos una prueba que envía la misma solicitud dos veces. Los duplicados desaparecieron, y aceptamos el costo de guardar las claves durante un día."
+              }
+            ]
           },
           {
             "title": {
@@ -3193,6 +3261,33 @@
               "pt-BR": "Uma primeira requisição mostra o ETag e o Cache-Control max-age; uma segunda envia If-None-Match com esse ETag e recebe 304 Not Modified sem corpo. A pessoa explica max-age, revalidação e o que muda para dados personalizados.",
               "es": "Una primera solicitud muestra el ETag y el Cache-Control max-age; una segunda envía If-None-Match con ese ETag y recibe 304 Not Modified sin cuerpo. La persona explica max-age, revalidación y qué cambia con datos personalizados."
             },
+            "answer": [
+              {
+                "en": "First I request the catalog normally: curl -i http://127.0.0.1:8080/lab/cache/catalog. I get 200 with the body, an ETag with the value catalog-v1 in double quotes, and Cache-Control: public, max-age=300.",
+                "pt-BR": "Primeiro peço o catálogo normalmente: curl -i http://127.0.0.1:8080/lab/cache/catalog. Recebo 200 com o corpo, um ETag com o valor catalog-v1 entre aspas duplas e Cache-Control: public, max-age=300.",
+                "es": "Primero pido el catálogo normalmente: curl -i http://127.0.0.1:8080/lab/cache/catalog. Recibo 200 con el cuerpo, un ETag con el valor catalog-v1 entre comillas dobles y Cache-Control: public, max-age=300."
+              },
+              {
+                "en": "For 300 seconds the app can use its copy without any request. After that the copy is stale, not wrong: the app asks whether it is still valid.",
+                "pt-BR": "Por 300 segundos o aplicativo pode usar a cópia sem nenhuma requisição. Depois disso a cópia está vencida, não errada: o aplicativo pergunta se ela ainda vale.",
+                "es": "Durante 300 segundos la aplicación puede usar su copia sin ninguna solicitud. Después la copia está caducada, no equivocada: la aplicación pregunta si todavía es válida."
+              },
+              {
+                "en": "The question is the command below, with the saved ETag in If-None-Match. The answer is 304 Not Modified without a body, so the app keeps its copy and starts a new period of 300 seconds. If the catalog had changed, the answer would be 200 with the new body and a new ETag.",
+                "pt-BR": "A pergunta é o comando abaixo, com o ETag guardado em If-None-Match. A resposta é 304 Not Modified sem corpo, então o aplicativo mantém a cópia e começa um novo período de 300 segundos. Se o catálogo tivesse mudado, a resposta seria 200 com o corpo novo e um ETag novo.",
+                "es": "La pregunta es el comando de abajo, con el ETag guardado en If-None-Match. La respuesta es 304 Not Modified sin cuerpo, así que la aplicación conserva su copia y empieza un nuevo periodo de 300 segundos. Si el catálogo hubiera cambiado, la respuesta sería 200 con el cuerpo nuevo y un ETag nuevo."
+              },
+              {
+                "en": "A 304 saves the download, not the round trip. On a poor network I would show the saved copy at once and revalidate in the background.",
+                "pt-BR": "Um 304 economiza o download, não a ida e volta. Em uma rede ruim eu mostraria logo a cópia guardada e revalidaria em segundo plano.",
+                "es": "Un 304 ahorra la descarga, no el viaje de ida y vuelta. En una red mala mostraría enseguida la copia guardada y la revalidaría en segundo plano."
+              },
+              {
+                "en": "For personalized data I would use private, so that shared caches do not store it, or no-store if it is sensitive. For stock, which changes fast, I would use no-cache: the copy can be stored but must be revalidated before each use.",
+                "pt-BR": "Para dados personalizados eu usaria private, para que caches compartilhados não os guardem, ou no-store se forem sensíveis. Para o estoque, que muda rápido, usaria no-cache: a cópia pode ser guardada, mas precisa ser revalidada antes de cada uso.",
+                "es": "Para datos personalizados usaría private, para que las cachés compartidas no los guarden, o no-store si son sensibles. Para el stock, que cambia rápido, usaría no-cache: la copia puede guardarse, pero debe revalidarse antes de cada uso."
+              }
+            ],
             "check": {
               "command": "curl -i -H 'If-None-Match: \"catalog-v1\"' http://127.0.0.1:8080/lab/cache/catalog",
               "status": 304
@@ -3215,6 +3310,38 @@
               "pt-BR": "Uma requisição idempotente ou uma Idempotency-Key, erros em problem details que separam 400 de 422, e retries só para falhas temporárias, com backoff, jitter e Retry-After.",
               "es": "Una solicitud idempotente o una Idempotency-Key, errores en problem details que separan 400 de 422, y reintentos solo para fallos temporales, con backoff, jitter y Retry-After."
             },
+            "answer": [
+              {
+                "en": "Assumptions: the app must work offline for some minutes, and a lost adjustment is as bad as a duplicate one. The names below are my proposal, not endpoints of the Practice API.",
+                "pt-BR": "Premissas: o aplicativo precisa funcionar sem rede por alguns minutos, e um ajuste perdido é tão ruim quanto um duplicado. Os nomes abaixo são a minha proposta, não endpoints da Practice API.",
+                "es": "Supuestos: la aplicación debe funcionar sin red durante algunos minutos, y un ajuste perdido es tan malo como uno duplicado. Los nombres de abajo son mi propuesta, no endpoints de la Practice API."
+              },
+              {
+                "en": "Request: POST /products/3/adjustments with the change, such as minus 2, and the reason. The app creates one Idempotency-Key per adjustment and saves both on the device before sending. Every attempt, even after a restart, uses the same key.",
+                "pt-BR": "Requisição: POST /products/3/adjustments com a mudança, como menos 2, e o motivo. O aplicativo cria uma Idempotency-Key por ajuste e salva os dois no aparelho antes de enviar. Toda tentativa, mesmo depois de reiniciar, usa a mesma chave.",
+                "es": "Solicitud: POST /products/3/adjustments con el cambio, como menos 2, y el motivo. La aplicación crea una Idempotency-Key por ajuste y guarda ambos en el dispositivo antes de enviar. Cada intento, incluso después de reiniciar, usa la misma clave."
+              },
+              {
+                "en": "Server: it saves the key, the adjustment and the new quantity in one transaction. A repeated key with the same body returns the first result. The same key with another body is an error.",
+                "pt-BR": "Servidor: ele salva a chave, o ajuste e a nova quantidade em uma transação. Uma chave repetida com o mesmo corpo devolve o primeiro resultado. A mesma chave com outro corpo é um erro.",
+                "es": "Servidor: guarda la clave, el ajuste y la nueva cantidad en una transacción. Una clave repetida con el mismo cuerpo devuelve el primer resultado. La misma clave con otro cuerpo es un error."
+              },
+              {
+                "en": "Errors: always application/problem+json with a stable type. 400 for broken JSON or a missing key, 404 for an unknown product, 409 when the stock would become negative and 422 for a value that breaks a rule, naming the field.",
+                "pt-BR": "Erros: sempre application/problem+json com um type estável. 400 para JSON quebrado ou chave ausente, 404 para produto desconhecido, 409 quando o estoque ficaria negativo e 422 para um valor que quebra uma regra, citando o campo.",
+                "es": "Errores: siempre application/problem+json con un type estable. 400 para JSON roto o clave ausente, 404 para un producto desconocido, 409 cuando el stock quedaría negativo y 422 para un valor que incumple una regla, nombrando el campo."
+              },
+              {
+                "en": "Retries: only for timeouts, connection failures, 429, 502, 503 and 504. Wait 1, 2, 4 seconds and so on, with jitter and a maximum, and obey Retry-After when it is present. After some attempts, keep the adjustment in the queue and tell the user that it is pending. For the other 4xx, stop and show what must be corrected.",
+                "pt-BR": "Novas tentativas: só para tempo esgotado, falha de conexão, 429, 502, 503 e 504. Esperar 1, 2, 4 segundos e assim por diante, com jitter e um máximo, e obedecer ao Retry-After quando ele vier. Depois de algumas tentativas, manter o ajuste na fila e avisar que está pendente. Nos outros 4xx, parar e mostrar o que precisa ser corrigido.",
+                "es": "Reintentos: solo para tiempo agotado, fallos de conexión, 429, 502, 503 y 504. Esperar 1, 2, 4 segundos y así sucesivamente, con jitter y un máximo, y obedecer a Retry-After cuando venga. Tras algunos intentos, mantener el ajuste en la cola y avisar de que está pendiente. En los demás 4xx, parar y mostrar lo que hay que corregir."
+              },
+              {
+                "en": "Trade-off: I send the change and not the final quantity. A PUT with the final quantity is idempotent, but two devices could overwrite each other, so it would need If-Match. The cost of my choice is storing the keys for longer than the app can keep trying.",
+                "pt-BR": "Compensação: envio a mudança e não a quantidade final. Um PUT com a quantidade final é idempotente, mas dois aparelhos poderiam se sobrescrever, então ele precisaria de If-Match. O custo da minha escolha é guardar as chaves por mais tempo do que o aplicativo pode continuar tentando.",
+                "es": "Compensación: envío el cambio y no la cantidad final. Un PUT con la cantidad final es idempotente, pero dos dispositivos podrían sobrescribirse, así que necesitaría If-Match. El costo de mi elección es guardar las claves durante más tiempo del que la aplicación puede seguir intentando."
+              }
+            ],
             "questions": [
               "question-mid-04",
               "question-mid-08"
@@ -3329,7 +3456,29 @@
               "en": "A structured story with evidence, a root cause and a lasting fix, not only a quick patch.",
               "pt-BR": "Uma história estruturada, com evidências, uma causa raiz e uma correção duradoura, não só um remendo rápido.",
               "es": "Una historia estructurada, con evidencias, una causa raíz y una corrección duradera, no solo un parche rápido."
-            }
+            },
+            "answer": [
+              {
+                "en": "What I saw first: an alert that 20 percent of the checkout requests were answered with 504. Customers could not pay for about 25 minutes.",
+                "pt-BR": "O que vi primeiro: um alerta de que 20 por cento das requisições de checkout eram respondidas com 504. Os clientes não conseguiram pagar por cerca de 25 minutos.",
+                "es": "Lo que vi primero: una alerta de que el 20 por ciento de las solicitudes de checkout se respondían con 504. Los clientes no pudieron pagar durante unos 25 minutos."
+              },
+              {
+                "en": "What I checked: the errors began ten minutes after a release. The traces showed the time inside the shipping service, and our workers were all waiting for it, because the new call had no timeout.",
+                "pt-BR": "O que conferi: os erros começaram dez minutos depois de uma publicação. Os traces mostravam o tempo dentro do serviço de frete, e todos os nossos workers esperavam por ele, porque a chamada nova não tinha timeout.",
+                "es": "Lo que comprobé: los errores empezaron diez minutos después de un despliegue. Las trazas mostraban el tiempo dentro del servicio de envíos, y todos nuestros workers lo esperaban, porque la llamada nueva no tenía timeout."
+              },
+              {
+                "en": "What we did: first we went back to the previous version, and the checkout recovered. Then we separated the trigger, a slow shipping service, from the cause, a call without a limit.",
+                "pt-BR": "O que fizemos: primeiro voltamos para a versão anterior, e o checkout se recuperou. Depois separamos o gatilho, um serviço de frete lento, da causa, uma chamada sem limite.",
+                "es": "Lo que hicimos: primero volvimos a la versión anterior, y el checkout se recuperó. Después separamos el detonante, un servicio de envíos lento, de la causa, una llamada sin límite."
+              },
+              {
+                "en": "What changed: every outgoing call has a timeout by default, the checkout shows a fixed shipping price when the service fails, and a test in CI makes the dependency slow on purpose. My mistake was to approve the review without asking about the timeout, so that question is now in our checklist.",
+                "pt-BR": "O que mudou: toda chamada de saída tem timeout por padrão, o checkout mostra um frete fixo quando o serviço falha, e um teste na CI deixa a dependência lenta de propósito. Meu erro foi aprovar a revisão sem perguntar pelo timeout, então essa pergunta agora está na nossa lista de conferência.",
+                "es": "Lo que cambió: toda llamada saliente tiene un timeout por defecto, el checkout muestra un envío fijo cuando el servicio falla, y una prueba en CI hace lenta la dependencia a propósito. Mi error fue aprobar la revisión sin preguntar por el timeout, así que esa pregunta ahora está en nuestra lista de comprobación."
+              }
+            ]
           },
           {
             "title": {
@@ -3371,6 +3520,33 @@
               "pt-BR": "A entrega devolve 400 com um corpo problem details pedindo o cabeçalho Webhook-Signature. A pessoa explica a assinatura HMAC sobre o id, o timestamp e o corpo bruto, a proteção contra replay, a deduplicação por id e como implantar a correção junto com o parceiro.",
               "es": "La entrega devuelve 400 con un cuerpo problem details que pide la cabecera Webhook-Signature. La persona explica la firma HMAC sobre el id, la marca de tiempo y el cuerpo en bruto, la protección contra reenvíos, la deduplicación por id y cómo desplegar la corrección junto con el socio."
             },
+            "answer": [
+              {
+                "en": "I reproduce before I propose. The command below sends the same delivery, with an id and a timestamp and no signature. The answer is 400 with application/problem+json, and the detail asks for a Webhook-Signature of sha256= and 64 hex digits.",
+                "pt-BR": "Reproduzo antes de propor. O comando abaixo envia a mesma entrega, com id e timestamp e sem assinatura. A resposta é 400 com application/problem+json, e o detail pede uma Webhook-Signature de sha256= e 64 dígitos hexadecimais.",
+                "es": "Reproduzco antes de proponer. El comando de abajo envía la misma entrega, con id y timestamp y sin firma. La respuesta es 400 con application/problem+json, y el detail pide una Webhook-Signature de sha256= y 64 dígitos hexadecimales."
+              },
+              {
+                "en": "So the receiver works: it refuses a delivery that it cannot authenticate. The cause is in the partner's sender. A present but wrong signature would get 403, which helps to separate the two cases.",
+                "pt-BR": "Então o receptor funciona: ele recusa uma entrega que não consegue autenticar. A causa está em quem envia, no lado do parceiro. Uma assinatura presente mas errada receberia 403, o que ajuda a separar os dois casos.",
+                "es": "Así que el receptor funciona: rechaza una entrega que no puede autenticar. La causa está en quien envía, en el lado del socio. Una firma presente pero incorrecta recibiría 403, lo que ayuda a separar los dos casos."
+              },
+              {
+                "en": "What the partner changes: calculate an HMAC-SHA256 with the shared secret over the id, a dot, the timestamp, a dot and the exact bytes of the body. Sign the bytes that are sent, not JSON that is written again afterwards. After a failure, send again with the same id and a new timestamp and signature.",
+                "pt-BR": "O que o parceiro muda: calcular um HMAC-SHA256 com o segredo compartilhado sobre o id, um ponto, o timestamp, um ponto e os bytes exatos do corpo. Assinar os bytes enviados, não um JSON escrito de novo depois. Após uma falha, reenviar com o mesmo id e com timestamp e assinatura novos.",
+                "es": "Lo que cambia el socio: calcular un HMAC-SHA256 con el secreto compartido sobre el id, un punto, el timestamp, un punto y los bytes exactos del cuerpo. Firmar los bytes que se envían, no un JSON escrito de nuevo después. Tras un fallo, reenviar con el mismo id y con timestamp y firma nuevos."
+              },
+              {
+                "en": "What our side changes: publish an example with a secret, a body and the expected signature, so partners can test alone. Compare in constant time, refuse timestamps older than five minutes, store the processed ids and answer 2xx before the slow work. The practice receiver does not check the age, so in production I would add that check.",
+                "pt-BR": "O que o nosso lado muda: publicar um exemplo com um segredo, um corpo e a assinatura esperada, para o parceiro testar por conta própria. Comparar em tempo constante, recusar timestamps com mais de cinco minutos, guardar os ids processados e responder 2xx antes do trabalho demorado. O receptor de prática não confere a idade, então em produção eu acrescentaria essa verificação.",
+                "es": "Lo que cambia nuestro lado: publicar un ejemplo con un secreto, un cuerpo y la firma esperada, para que el socio pruebe por su cuenta. Comparar en tiempo constante, rechazar timestamps de más de cinco minutos, guardar los ids procesados y responder 2xx antes del trabajo lento. El receptor de práctica no comprueba la antigüedad, así que en producción añadiría esa comprobación."
+              },
+              {
+                "en": "Rollout: never accept unsigned deliveries in the meantime. The partner tests against the test receiver, we send the secret through a safe channel, and then they send the lost events again. The ids make that safe. I watch the rate of 400 and 403 for this partner until it stays at zero.",
+                "pt-BR": "Implantação: nunca aceitar entregas sem assinatura nesse meio-tempo. O parceiro testa no receptor de teste, enviamos o segredo por um canal seguro, e depois ele reenvia os eventos perdidos. Os ids tornam isso seguro. Acompanho a taxa de 400 e 403 desse parceiro até ficar em zero.",
+                "es": "Despliegue: nunca aceptar entregas sin firma mientras tanto. El socio prueba contra el receptor de prueba, enviamos el secreto por un canal seguro, y después reenvía los eventos perdidos. Los ids hacen que eso sea seguro. Vigilo la tasa de 400 y 403 de este socio hasta que se quede en cero."
+              }
+            ],
             "check": {
               "command": "curl -i -H 'Content-Type: application/json' -H 'Webhook-Id: evt_0001' -H 'Webhook-Timestamp: 1798200000' -d '{\"type\":\"stock.low\",\"productId\":3,\"quantity\":4}' http://127.0.0.1:8080/lab/webhooks",
               "status": 400
@@ -3393,6 +3569,38 @@
               "pt-BR": "Uma estratégia de versionamento com prazo de descontinuação, OAuth client credentials com escopos, rate limit por parceiro com 429 e Retry-After, ids de requisição com logs estruturados, métricas e traces, e as compensações de cada escolha.",
               "es": "Una estrategia de versionado con plazo de retirada, OAuth client credentials con ámbitos, rate limit por socio con 429 y Retry-After, ids de solicitud con logs estructurados, métricas y trazas, y las compensaciones de cada elección."
             },
+            "answer": [
+              {
+                "en": "Questions first: how many partners and requests per second, which of them only read, why version 1 is not enough, and how long partners need to change. I assume 50 partners, a breaking change in the price format and partners that release once per quarter.",
+                "pt-BR": "Primeiro as perguntas: quantos parceiros e requisições por segundo, quais só leem, por que a versão 1 não basta e quanto tempo os parceiros precisam para mudar. Suponho 50 parceiros, uma mudança incompatível no formato do preço e parceiros que publicam uma vez por trimestre.",
+                "es": "Primero las preguntas: cuántos socios y solicitudes por segundo, cuáles solo leen, por qué no basta la versión 1 y cuánto tiempo necesitan los socios para cambiar. Supongo 50 socios, un cambio incompatible en el formato del precio y socios que publican una vez por trimestre."
+              },
+              {
+                "en": "Versioning: /v2 in the path, because it is easy to see, route and measure. The cost is that addresses change. Both versions share the same business rules and differ only in the outer layer. New optional fields do not create a version 3, and an OpenAPI diff in CI stops accidental breaks.",
+                "pt-BR": "Versões: /v2 no caminho, porque é fácil de ver, rotear e medir. O custo é que os endereços mudam. As duas versões compartilham as mesmas regras de negócio e diferem só na camada externa. Campos opcionais novos não criam uma versão 3, e um diff do OpenAPI na CI impede quebras acidentais.",
+                "es": "Versiones: /v2 en la ruta, porque es fácil de ver, enrutar y medir. El costo es que las direcciones cambian. Las dos versiones comparten las mismas reglas de negocio y solo difieren en la capa externa. Los campos opcionales nuevos no crean una versión 3, y un diff de OpenAPI en CI impide roturas accidentales."
+              },
+              {
+                "en": "Deprecation: announce version 2 with a migration guide, keep version 1 for 12 months, and send the Deprecation and Sunset headers. Each month I look at who still calls version 1 and contact them. I turn it off after the date and only when the use is known, with short planned interruptions before the end.",
+                "pt-BR": "Descontinuação: anunciar a versão 2 com um guia de migração, manter a versão 1 por 12 meses e enviar os cabeçalhos Deprecation e Sunset. Todo mês vejo quem ainda chama a versão 1 e entro em contato. Desligo depois da data e só quando o uso é conhecido, com interrupções curtas e planejadas antes do fim.",
+                "es": "Retirada: anunciar la versión 2 con una guía de migración, mantener la versión 1 durante 12 meses y enviar las cabeceras Deprecation y Sunset. Cada mes miro quién sigue llamando a la versión 1 y lo contacto. La apago después de la fecha y solo cuando el uso es conocido, con interrupciones cortas y planificadas antes del final."
+              },
+              {
+                "en": "Authentication: OAuth 2.0 client credentials, because there is no user, only a partner's server. Each partner has its own client, short tokens and scopes such as inventory:read and inventory:write. The API checks the signature, issuer, audience, expiration and scope, and also that the data belongs to that partner. Compared with an API key it needs an authorization server, but access is short and easy to revoke.",
+                "pt-BR": "Autenticação: client credentials do OAuth 2.0, porque não há usuário, só o servidor do parceiro. Cada parceiro tem o seu client, tokens curtos e escopos como inventory:read e inventory:write. A API confere assinatura, emissor, audiência, expiração e escopo, e também se os dados pertencem àquele parceiro. Comparado com uma chave de API, exige um servidor de autorização, mas o acesso é curto e fácil de revogar.",
+                "es": "Autenticación: client credentials de OAuth 2.0, porque no hay usuario, solo el servidor del socio. Cada socio tiene su propio client, tokens cortos y scopes como inventory:read e inventory:write. La API comprueba firma, emisor, audiencia, expiración y scope, y también que los datos pertenezcan a ese socio. Comparado con una clave de API, exige un servidor de autorización, pero el acceso es corto y fácil de revocar."
+              },
+              {
+                "en": "Limits: a limit per partner, not per IP address, for example 10 requests per second with short bursts, and a lower one for writes. Above it, 429 with Retry-After. The counters live in a shared store, because there are several servers. If that store fails, I let reads pass and alert.",
+                "pt-BR": "Limites: um limite por parceiro, não por endereço IP, por exemplo 10 requisições por segundo com picos curtos, e um menor para escritas. Acima dele, 429 com Retry-After. Os contadores ficam em um armazenamento compartilhado, porque há vários servidores. Se ele falhar, deixo as leituras passarem e gero um alerta.",
+                "es": "Límites: un límite por socio, no por dirección IP, por ejemplo 10 solicitudes por segundo con ráfagas cortas, y uno menor para escrituras. Por encima, 429 con Retry-After. Los contadores están en un almacenamiento compartido, porque hay varios servidores. Si falla, dejo pasar las lecturas y genero una alerta."
+              },
+              {
+                "en": "Observability: an X-Request-ID in every response, log line and error, and traces between services. Metrics per version and per partner: rate, errors, p95 and p99 latency, and age of the oldest webhook not delivered. The alerts follow a target that partners know, such as 99.9 percent of successful reads. Tokens and personal data stay out of the logs.",
+                "pt-BR": "Observabilidade: um X-Request-ID em toda resposta, linha de log e erro, e traces entre os serviços. Métricas por versão e por parceiro: taxa, erros, latência p95 e p99, e idade do webhook mais antigo não entregue. Os alertas seguem uma meta que os parceiros conhecem, como 99,9 por cento de leituras com sucesso. Tokens e dados pessoais ficam fora dos logs.",
+                "es": "Observabilidad: un X-Request-ID en cada respuesta, línea de log y error, y trazas entre servicios. Métricas por versión y por socio: tasa, errores, latencia p95 y p99, y antigüedad del webhook más viejo sin entregar. Las alertas siguen un objetivo que los socios conocen, como el 99,9 por ciento de lecturas con éxito. Los tokens y los datos personales quedan fuera de los logs."
+              }
+            ],
             "questions": [
               "question-senior-01",
               "question-senior-04",
@@ -3415,7 +3623,24 @@
               "en": "Honest, specific risks with measurable first steps, such as a contract test suite or an alert on webhook failures.",
               "pt-BR": "Riscos honestos e específicos, com primeiros passos mensuráveis, como uma suíte de testes de contrato ou um alerta para falhas de webhook.",
               "es": "Riesgos honestos y concretos, con primeros pasos medibles, como una batería de pruebas de contrato o una alerta para fallos de webhook."
-            }
+            },
+            "answer": [
+              {
+                "en": "Risk 1: partners do not leave version 1, and we maintain two versions for years. In the first month I publish the migration guide, measure the use per partner and move two volunteer partners. The sign of success is two partners in production on version 2.",
+                "pt-BR": "Risco 1: os parceiros não saem da versão 1, e mantemos duas versões por anos. No primeiro mês publico o guia de migração, meço o uso por parceiro e migro dois parceiros voluntários. O sinal de sucesso são dois parceiros em produção na versão 2.",
+                "es": "Riesgo 1: los socios no dejan la versión 1, y mantenemos dos versiones durante años. En el primer mes publico la guía de migración, mido el uso por socio y migro a dos socios voluntarios. La señal de éxito son dos socios en producción en la versión 2."
+              },
+              {
+                "en": "Risk 2: webhooks fail in silence, and partners sell stock that does not exist. In the first month I create an alert for events not delivered after 15 minutes, a way to send them again, and an endpoint where partners compare their stock with ours.",
+                "pt-BR": "Risco 2: os webhooks falham em silêncio, e os parceiros vendem estoque que não existe. No primeiro mês crio um alerta para eventos não entregues depois de 15 minutos, um modo de reenviá-los e um endpoint em que os parceiros comparam o estoque deles com o nosso.",
+                "es": "Riesgo 2: los webhooks fallan en silencio, y los socios venden stock que no existe. En el primer mes creo una alerta para eventos no entregados después de 15 minutos, una forma de reenviarlos y un endpoint donde los socios comparan su stock con el nuestro."
+              },
+              {
+                "en": "I would also say what I am not sure about: the limit of 10 requests per second is a guess until I see one month of real traffic.",
+                "pt-BR": "Eu também diria do que não tenho certeza: o limite de 10 requisições por segundo é um palpite até eu ver um mês de tráfego real.",
+                "es": "También diría de qué no estoy seguro: el límite de 10 solicitudes por segundo es una suposición hasta ver un mes de tráfico real."
+              }
+            ]
           }
         ],
         "rubric": [

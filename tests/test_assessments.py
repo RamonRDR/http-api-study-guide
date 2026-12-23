@@ -158,6 +158,19 @@ class AssessmentTests(unittest.TestCase):
         self.assertTrue(self.changed(lambda r: part(r, 2)["expected"].update({"es": "Crea el producto."})))
         self.assertTrue(self.changed(lambda r: part(r, 2).update(
             check={"command": "curl -s https://example.com/products", "status": 201})))
+        # Model answers: every part that the bank does not answer has one, in every language.
+        for level in LEVELS:
+            for number, plan in enumerate(self.mock(self.records, level)["parts"]):
+                self.assertEqual("answer" in plan, number != 1, (level, number))
+            hands_on = self.mock(self.records, level)["parts"][2]
+            for locale in LOCALES:
+                self.assertIn(str(hands_on["check"]["status"]), " ".join(a[locale] for a in hands_on["answer"]))
+        self.assertTrue(self.changed(lambda r: part(r, 0).update(answer=None)))
+        self.assertTrue(self.changed(lambda r: part(r, 0).update(answer=[])))
+        self.assertTrue(self.changed(lambda r: part(r, 0).update(answer="An API is an agreement.")))
+        self.assertTrue(self.changed(lambda r: part(r, 0)["answer"][0].pop("es")))
+        self.assertTrue(self.changed(lambda r: part(r, 0)["answer"].append(part(r, 0)["answer"][0])))
+        self.assertTrue(self.changed(lambda r: part(r, 0)["answer"][0].update(en="Use <b>it</b>.")))
         # Shape: parts, titles, rubric and fields.
         self.assertTrue(self.changed(lambda r: self.mock(r)["parts"].__delitem__(slice(1, None))))
         self.assertTrue(self.changed(lambda r: part(r, 3)["title"].update(part(r, 2)["title"])))
