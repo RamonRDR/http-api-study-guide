@@ -2,7 +2,7 @@
 
 [English](related-guides.md) · [Português](related-guides.pt-BR.md) · [Español](related-guides.es.md)
 
-O HTTP & API Study Guide v1.0.0 está publicado no Ramon Rodriguez Learning Hub junto com o Python Study Guide v2.0.0, o Git Study Guide v1.0.0, o SQL Study Guide v1.0.0, o Terminal & CLI Study Guide v1.0.0 e o FastAPI Study Guide v1.0.0. Estas referências opcionais conectam temas publicados do HTTP & API v1.0.0 aos outros guias. Cada guia permanece independente; aulas, manifestos e tags não mudam.
+O HTTP & API Study Guide v1.0.0 está publicado no Ramon Rodriguez Learning Hub junto com o Python Study Guide v2.0.0, o Git Study Guide v1.0.0, o SQL Study Guide v1.0.0, o Terminal & CLI Study Guide v1.0.0, o FastAPI Study Guide v1.0.0 e o Software Testing Study Guide v1.0.0. Estas referências opcionais conectam temas publicados do HTTP & API v1.0.0 aos outros guias. Cada guia permanece independente; aulas, manifestos e tags não mudam.
 
 ## Python
 
@@ -69,6 +69,15 @@ O HTTP & API Study Guide v1.0.0 está publicado no Ramon Rodriguez Learning Hub 
 | OpenAPI | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m07/openapi-reading/README.pt-BR.md) | [FastAPI](https://github.com/RamonRDR/fastapi-study-guide/blob/v1.0.0/modules/m09/openapi-generation/README.pt-BR.md) |
 | Versões da API | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m04/versioning/README.pt-BR.md) | [FastAPI](https://github.com/RamonRDR/fastapi-study-guide/blob/v1.0.0/modules/m09/versioning-strategies/README.pt-BR.md) |
 | Contratos de integração independentes | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/docs/specs/learning-hub-foundation/integration-contract.pt-BR.md) | [FastAPI](https://github.com/RamonRDR/fastapi-study-guide/blob/v1.0.0/docs/specs/learning-hub-foundation/integration-contract.pt-BR.md) |
+
+## Software Testing
+
+| Tema | Origem HTTP & API (v1.0.0) | Complemento Software Testing (v1.0.0) |
+| --- | --- | --- |
+| Testes de contrato | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m07/contract-testing/README.pt-BR.md) | [Software Testing](https://github.com/RamonRDR/software-testing-study-guide/blob/v1.0.0/modules/m05/contract-between-layers/README.pt-BR.md) |
+| Códigos de status em testes de API | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m02/status-code-classes/README.pt-BR.md) | [Software Testing](https://github.com/RamonRDR/software-testing-study-guide/blob/v1.0.0/modules/m05/api-tests/README.pt-BR.md) |
+| Dados inválidos | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m03/validating-payloads/README.pt-BR.md) | [Software Testing](https://github.com/RamonRDR/software-testing-study-guide/blob/v1.0.0/modules/m02/negative-cases/README.pt-BR.md) |
+| Contratos de integração independentes | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/docs/specs/learning-hub-foundation/integration-contract.pt-BR.md) | [Software Testing](https://github.com/RamonRDR/software-testing-study-guide/blob/v1.0.0/docs/adr/0007-integration-contract.pt-BR.md) |
 
 Os pares são os mesmos nos registros dos outros guias. Antes de cada atualização, verifique destinos das releases, paridade de idiomas e integridade canônica. Consumidores web devem usar os SHAs de conteúdo aprovados e contratos independentes, não estes links de apresentação.
 

@@ -22,4 +22,4 @@ The mark shows violet arrows for an HTTP request and response inside cyan braces
 
 Ramon Rodriguez created the visual identity for the Learning Hub. Original artwork is covered by the repository [MIT license](../../../LICENSE). Inter 4.1 (SIL OFL 1.1) was converted to outlines. The static artwork uses English and the three study badges use their respective languages.
 
-The 21 shared badges preserve the source bytes, including the original text in the Python and language badges. See [asset provenance](../../specs/visual-identity/asset-provenance.json).
+The 24 shared badges preserve the source bytes, including the original text in the Python and language badges. See [asset provenance](../../specs/visual-identity/asset-provenance.json).

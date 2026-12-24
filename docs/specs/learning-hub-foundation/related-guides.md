@@ -2,7 +2,7 @@
 
 [English](related-guides.md) · [Português](related-guides.pt-BR.md) · [Español](related-guides.es.md)
 
-HTTP & API Study Guide v1.0.0 is published in the Ramon Rodriguez Learning Hub together with Python Study Guide v2.0.0, Git Study Guide v1.0.0, SQL Study Guide v1.0.0, Terminal & CLI Study Guide v1.0.0 and FastAPI Study Guide v1.0.0. These optional references connect published HTTP & API v1.0.0 topics to the other guides. Every guide remains independently usable; lessons, manifests and tags do not change.
+HTTP & API Study Guide v1.0.0 is published in the Ramon Rodriguez Learning Hub together with Python Study Guide v2.0.0, Git Study Guide v1.0.0, SQL Study Guide v1.0.0, Terminal & CLI Study Guide v1.0.0, FastAPI Study Guide v1.0.0 and Software Testing Study Guide v1.0.0. These optional references connect published HTTP & API v1.0.0 topics to the other guides. Every guide remains independently usable; lessons, manifests and tags do not change.
 
 ## Python
 
@@ -69,6 +69,15 @@ HTTP & API Study Guide v1.0.0 is published in the Ramon Rodriguez Learning Hub t
 | OpenAPI | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m07/openapi-reading/README.md) | [FastAPI](https://github.com/RamonRDR/fastapi-study-guide/blob/v1.0.0/modules/m09/openapi-generation/README.md) |
 | API versions | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m04/versioning/README.md) | [FastAPI](https://github.com/RamonRDR/fastapi-study-guide/blob/v1.0.0/modules/m09/versioning-strategies/README.md) |
 | Independent integration contracts | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/docs/specs/learning-hub-foundation/integration-contract.md) | [FastAPI](https://github.com/RamonRDR/fastapi-study-guide/blob/v1.0.0/docs/specs/learning-hub-foundation/integration-contract.md) |
+
+## Software Testing
+
+| Topic | HTTP & API source (v1.0.0) | Software Testing complement (v1.0.0) |
+| --- | --- | --- |
+| Contract tests | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m07/contract-testing/README.md) | [Software Testing](https://github.com/RamonRDR/software-testing-study-guide/blob/v1.0.0/modules/m05/contract-between-layers/README.md) |
+| Status codes in API tests | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m02/status-code-classes/README.md) | [Software Testing](https://github.com/RamonRDR/software-testing-study-guide/blob/v1.0.0/modules/m05/api-tests/README.md) |
+| Invalid data | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/modules/m03/validating-payloads/README.md) | [Software Testing](https://github.com/RamonRDR/software-testing-study-guide/blob/v1.0.0/modules/m02/negative-cases/README.md) |
+| Independent integration contracts | [HTTP & API](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/docs/specs/learning-hub-foundation/integration-contract.md) | [Software Testing](https://github.com/RamonRDR/software-testing-study-guide/blob/v1.0.0/docs/adr/0007-integration-contract.md) |
 
 The pairs are the same in the registers of the other guides. Before each update, verify release destinations, language parity and canonical integrity. Web consumers must use approved content SHAs and independent contracts, not these presentation links.
 

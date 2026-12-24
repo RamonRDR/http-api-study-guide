@@ -22,4 +22,4 @@ A marca mostra setas violetas de requisição e resposta HTTP entre chaves ciano
 
 Ramon Rodriguez criou a identidade visual para o Learning Hub. A arte original segue a [licença MIT](../../../LICENSE) do repositório. A fonte Inter 4.1 (SIL OFL 1.1) foi convertida em contornos. A arte estática usa inglês e os três badges de estudo usam seus respectivos idiomas.
 
-Os 21 badges compartilhados preservam os bytes de origem, incluindo o texto original nos badges de Python e de idioma. Consulte a [proveniência dos arquivos](../../specs/visual-identity/asset-provenance.json).
+Os 24 badges compartilhados preservam os bytes de origem, incluindo o texto original nos badges de Python e de idioma. Consulte a [proveniência dos arquivos](../../specs/visual-identity/asset-provenance.json).

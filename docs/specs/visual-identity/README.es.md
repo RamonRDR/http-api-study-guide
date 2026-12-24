@@ -2,7 +2,7 @@
 
 [English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md)
 
-Candidata a identidad visual V1, con documentación trilingüe. El diseño usa la geometría aprobada de Git V1 con el glifo de solicitud y respuesta HTTP y el acento violeta. Las 22 exportaciones propias en SVG y PNG usan las dimensiones de Git V1. Los 21 badges compartidos son copias idénticas de los SVG de Learning Hub.
+Candidata a identidad visual V1, con documentación trilingüe. El diseño usa la geometría aprobada de Git V1 con el glifo de solicitud y respuesta HTTP y el acento violeta. Las 22 exportaciones propias en SVG y PNG usan las dimensiones de Git V1. Los 24 badges compartidos son copias idénticas de los SVG de Learning Hub.
 
 En el glifo, el violeta tiene un contraste de 4,48:1 sobre azul marino y de 3,87:1 sobre blanco suave. El texto usa colores neutros aprobados. A 24 px, los detalles del libro y del símbolo de código pierden nitidez. El arte usa formas propias y no implica el respaldo de terceros.
 
