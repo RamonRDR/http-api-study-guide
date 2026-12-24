@@ -25,8 +25,11 @@ GUIDES = (
     ("study-sql", "sql-study-guide", "SQL"),
     ("study-terminal", "terminal-cli-study-guide", "Terminal"),
 )
-# Published after this guide, so its badge follows the current one.
-LATER_GUIDES = (("study-fastapi", "fastapi-study-guide", "FastAPI"),)
+# Published after this guide, so their badges follow the current one.
+LATER_GUIDES = (
+    ("study-fastapi", "fastapi-study-guide", "FastAPI"),
+    ("study-software-testing", "software-testing-study-guide", "Software Testing"),
+)
 CREATOR = (
     ("LinkedIn", "https://www.linkedin.com/in/ramon-e-rodriguez/", "0A66C2"),
     ("Portfolio", "https://ramonrodriguez.com.br/", "334155"),
@@ -51,7 +54,7 @@ LABELS = {
                   "inside cyan code braces and hexagon, with an open book. Study. Understand. Practice.",
         "choose": "Choose your language", "available": "Available in 3 languages",
         "explore": "Explore Learning Hub", "study": "Study", "current": "Current guide",
-        "related": "Related learning topics: HTTP &amp; API, Python, Git, SQL, Terminal and FastAPI",
+        "related": "Related learning topics: HTTP &amp; API, Python, Git, SQL, Terminal, FastAPI and Software Testing",
         "creator": "Created and maintained by Ramon Rodriguez",
         "groups": ("Technology &amp; Continuous Integration", "Tools &amp; Dependencies", "Testing &amp; Execution",
                    "Documentation &amp; Repository Integrity", "Engineering &amp; Development"),
@@ -68,7 +71,7 @@ LABELS = {
                   "dentro de chaves de código e hexágono cyan, com livro aberto. Estude. Entenda. Pratique.",
         "choose": "Escolha seu idioma", "available": "Disponível em 3 idiomas",
         "explore": "Explore o Learning Hub", "study": "Estude", "current": "Guia atual",
-        "related": "Temas de estudo relacionados: HTTP &amp; API, Python, Git, SQL, Terminal e FastAPI",
+        "related": "Temas de estudo relacionados: HTTP &amp; API, Python, Git, SQL, Terminal, FastAPI e Software Testing",
         "creator": "Criado e mantido por Ramon Rodriguez",
         "groups": ("Tecnologia e integração contínua", "Ferramentas e dependências", "Testes e execução",
                    "Documentação e integridade do repositório", "Engenharia e desenvolvimento"),
@@ -85,7 +88,7 @@ LABELS = {
                   "dentro de llaves de código y hexágono cian, con un libro abierto. Estudia. Comprende. Practica.",
         "choose": "Elige tu idioma", "available": "Disponible en 3 idiomas",
         "explore": "Explora Learning Hub", "study": "Estudia", "current": "Guía actual",
-        "related": "Temas de estudio relacionados: HTTP &amp; API, Python, Git, SQL, Terminal y FastAPI",
+        "related": "Temas de estudio relacionados: HTTP &amp; API, Python, Git, SQL, Terminal, FastAPI y Software Testing",
         "creator": "Creado y mantenido por Ramon Rodriguez",
         "groups": ("Tecnología e integración continua", "Herramientas y dependencias", "Pruebas y ejecución",
                    "Documentación e integridad del repositorio", "Ingeniería y desarrollo"),
